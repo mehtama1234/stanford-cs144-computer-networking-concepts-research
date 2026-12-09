@@ -1,0 +1,218 @@
+[
+  {
+    "key": "21fa-final",
+    "url": "https://cs144.github.io/exams/21fa-final.pdf",
+    "file": "raw-material/auto-ingested/21fa-final.txt",
+    "sha256": "cbbde08fbd9ddebf47d8735e5f9247cf319a470b915060cdb0c07520627390bf",
+    "pages": 18,
+    "chars": 14616
+  },
+  {
+    "key": "21fa-final-ans",
+    "url": "https://cs144.github.io/exams/21fa-final-ans.pdf",
+    "file": "raw-material/auto-ingested/21fa-final-ans.txt",
+    "sha256": "9bc75cdac9aca513916b803abf8af40a16241ca735959fd206f76794c0bb6e42",
+    "pages": 18,
+    "chars": 19964
+  },
+  {
+    "key": "21fa-midterm",
+    "url": "https://cs144.github.io/exams/21fa-midterm.pdf",
+    "file": "raw-material/auto-ingested/21fa-midterm.txt",
+    "sha256": "db06fb446dc61138cd76dacf272af4c18207d1d6226cbf98168a1787a14a5293",
+    "pages": 15,
+    "chars": 11463
+  },
+  {
+    "key": "21fa-midterm-ans",
+    "url": "https://cs144.github.io/exams/21fa-midterm-ans.pdf",
+    "file": "raw-material/auto-ingested/21fa-midterm-ans.txt",
+    "sha256": "726683283316e318d85f839c78f213bfb0d5a914612e4140b66fcc5069930c7b",
+    "pages": 15,
+    "chars": 16763
+  },
+  {
+    "key": "Winstein-Bad-Attitude-Guide-8April2016",
+    "url": "https://cs144.github.io/handouts/Winstein-Bad-Attitude-Guide-8April2016.pdf",
+    "file": "raw-material/auto-ingested/winstein-bad-attitude-guide-8april2016.txt",
+    "sha256": "fed211749ddf42cee0381d0952e4828ddca5d98134505f2b5efd2c419eba051c",
+    "pages": 65,
+    "chars": 16800
+  },
+  {
+    "key": "check0",
+    "url": "https://cs144.github.io/assignments/check0.pdf",
+    "file": "raw-material/auto-ingested/check0.txt",
+    "sha256": "cd8aaa61773771e8ac8d395fb3baa2f4d68dc2f7cc5cd4da6b9dc2c544299585",
+    "pages": 12,
+    "chars": 29680
+  },
+  {
+    "key": "check1",
+    "url": "https://cs144.github.io/assignments/check1.pdf",
+    "file": "raw-material/auto-ingested/check1.txt",
+    "sha256": "25bd175ac8f5506dfa5ad32e68afddeb79926df9a2ac6e9d417a387c5ae01d4e",
+    "pages": 8,
+    "chars": 19683
+  },
+  {
+    "key": "check2",
+    "url": "https://cs144.github.io/assignments/check2.pdf",
+    "file": "raw-material/auto-ingested/check2.txt",
+    "sha256": "2de9a21b29b903d7d4775af11146264d23b1b92d59286b36bfe9c90cf3344ba8",
+    "pages": 9,
+    "chars": 20786
+  },
+  {
+    "key": "check3",
+    "url": "https://cs144.github.io/assignments/check3.pdf",
+    "file": "raw-material/auto-ingested/check3.txt",
+    "sha256": "0378f526663139b3243a49fe174527f1371b8da5529dc16b8e82e211b4bbc835",
+    "pages": 12,
+    "chars": 28886
+  },
+  {
+    "key": "check4",
+    "url": "https://cs144.github.io/assignments/check4.pdf",
+    "file": "raw-material/auto-ingested/check4.txt",
+    "sha256": "d9586f708aba57071149539d6483fad1696d05cccf0842698dee4b00bdc8afea",
+    "pages": 3,
+    "chars": 6628
+  },
+  {
+    "key": "check5",
+    "url": "https://cs144.github.io/assignments/check5.pdf",
+    "file": "raw-material/auto-ingested/check5.txt",
+    "sha256": "b036234e556d78c9b7b5eb7338e67e9a9b0ab24a8b4e0188594bfed953079763",
+    "pages": 7,
+    "chars": 14104
+  },
+  {
+    "key": "check6",
+    "url": "https://cs144.github.io/assignments/check6.pdf",
+    "file": "raw-material/auto-ingested/check6.txt",
+    "sha256": "0861879ab240a9fa55f03d21392233ff1658931319d8e8cbe37dbe314e68516b",
+    "pages": 7,
+    "chars": 13433
+  },
+  {
+    "key": "check7",
+    "url": "https://cs144.github.io/assignments/check7.pdf",
+    "file": "raw-material/auto-ingested/check7.txt",
+    "sha256": "2c55625be8214c24dae5a9b8d3dc160b90e2f593d1ecbe74f6e967ab770355e4",
+    "pages": 6,
+    "chars": 11267
+  },
+  {
+    "key": "logistics",
+    "url": "https://cs144.github.io/logistics.pdf",
+    "file": "raw-material/auto-ingested/logistics.txt",
+    "sha256": "156f8b22890ac160df1ea1990ffa8b3c8ebf3a4171b9ad075e289e9b3e4453ec",
+    "pages": 5,
+    "chars": 15884
+  },
+  {
+    "key": "mitres6_033_s09_textbook",
+    "url": "https://ocw.mit.edu/courses/res-6-004-principles-of-computer-system-design-an-introduction-spring-2009/mitres6_033_s09_textbook.pdf",
+    "file": "raw-material/auto-ingested/mitres6-033-s09-textbook.txt",
+    "sha256": "abbd3b7b7c569f9ac5588e5c6e5483fadb3927ba8b1587781c1857c7fbc2d568",
+    "pages": 829,
+    "chars": 2208902
+  },
+  {
+    "key": "routing-intro",
+    "url": "https://cs144.github.io/handouts/routing-intro.pdf",
+    "file": "raw-material/auto-ingested/routing-intro.txt",
+    "sha256": "d844770036536fd9c4d4c57898b86787b7a111b74e6125a4107765cde025f5c1",
+    "pages": 62,
+    "chars": 19250
+  },
+  {
+    "key": "sp23_final",
+    "url": "https://cs144.github.io/exams/sp23_final.pdf",
+    "file": "raw-material/auto-ingested/sp23-final.txt",
+    "sha256": "3fee1a69a65995ba54d4cfb7c9ade0b24b7460d081c3d23deec69ea3d127864e",
+    "pages": 15,
+    "chars": 12112
+  },
+  {
+    "key": "sp23_final-ans",
+    "url": "https://cs144.github.io/exams/sp23_final-ans.pdf",
+    "file": "raw-material/auto-ingested/sp23-final-ans.txt",
+    "sha256": "144380db5809a07fd2ed5ba58bf84b9981b5fb414eab85ca188f3cff24ac1f5f",
+    "pages": 15,
+    "chars": 17078
+  },
+  {
+    "key": "sp23_midterm",
+    "url": "https://cs144.github.io/exams/sp23_midterm.pdf",
+    "file": "raw-material/auto-ingested/sp23-midterm.txt",
+    "sha256": "61c8713959dcd6b5cffc4c8f2f946f5b5e899c0fddd11af758004c03decd2cc6",
+    "pages": 7,
+    "chars": 6432
+  },
+  {
+    "key": "sp23_midterm-ans",
+    "url": "https://cs144.github.io/exams/sp23_midterm-ans.pdf",
+    "file": "raw-material/auto-ingested/sp23-midterm-ans.txt",
+    "sha256": "111af7bc3c729a52a169477f1d9d01f69ad51105e72a2a6bd0de3bca3ca0ea22",
+    "pages": 7,
+    "chars": 8634
+  },
+  {
+    "key": "week-1-logistics",
+    "url": "https://cs144.github.io/handouts/week-1-logistics.pdf",
+    "file": "raw-material/auto-ingested/week-1-logistics.txt",
+    "sha256": "1edce37414c5e71906b9df81d1f936606627f513309e1e188602de2d7a1d6043",
+    "pages": 29,
+    "chars": 7807
+  },
+  {
+    "key": "week-1-reliability",
+    "url": "https://cs144.github.io/handouts/week-1-reliability.pdf",
+    "file": "raw-material/auto-ingested/week-1-reliability.txt",
+    "sha256": "96068174b2269b864ed30140e4e66139475ca0ea49da32ec4963974648f49b33",
+    "pages": 6,
+    "chars": 2003
+  },
+  {
+    "key": "week-2-tcp",
+    "url": "https://cs144.github.io/handouts/week-2-tcp.pdf",
+    "file": "raw-material/auto-ingested/week-2-tcp.txt",
+    "sha256": "b27c045555968b1ed1ceffdc91e3c910649d1a17ff38a5ba0d192afec30da2b4",
+    "pages": 8,
+    "chars": 1892
+  },
+  {
+    "key": "week-3-packet-switching-a",
+    "url": "https://cs144.github.io/handouts/week-3-packet-switching-a.pdf",
+    "file": "raw-material/auto-ingested/week-3-packet-switching-a.txt",
+    "sha256": "b97fb8893c95533848bcdd35704d735bdf2c85454db3e0b7c5ff494e5626411c",
+    "pages": 58,
+    "chars": 16309
+  },
+  {
+    "key": "week-4-how_congestion_control",
+    "url": "https://cs144.github.io/handouts/week-4-how_congestion_control.pdf",
+    "file": "raw-material/auto-ingested/week-4-how-congestion-control.txt",
+    "sha256": "8a0159dfd0d8891774cc22c5513295313223954021b0fd28b5e14875ff89e9a0",
+    "pages": 9,
+    "chars": 2584
+  },
+  {
+    "key": "week-4-what_congestion_control",
+    "url": "https://cs144.github.io/handouts/week-4-what_congestion_control.pdf",
+    "file": "raw-material/auto-ingested/week-4-what-congestion-control.txt",
+    "sha256": "89585a60ac528e7ae5af6f47c7bf2fc6bde90f0c37ecac800a761cba52726a81",
+    "pages": 8,
+    "chars": 2005
+  },
+  {
+    "key": "week-4-why_congestion_control",
+    "url": "https://cs144.github.io/handouts/week-4-why_congestion_control.pdf",
+    "file": "raw-material/auto-ingested/week-4-why-congestion-control.txt",
+    "sha256": "ee5ae5c83ffa347182295aa0ae099a1a3faadeafa14e7fabef63831ae58ec5fb",
+    "pages": 22,
+    "chars": 3195
+  }
+]

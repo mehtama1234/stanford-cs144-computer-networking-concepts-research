@@ -1,0 +1,636 @@
+SOURCE_URL: https://cs144.github.io/handouts/Winstein-Bad-Attitude-Guide-8April2016.pdf
+
+=== PAGE 1/65 ===
+The Bad-Attitude Guide to Computer Security
+Keith Winstein
+Stanford University
+https://cs.stanford.edu/~keithw
+
+=== PAGE 2/65 ===
+Bad (-attitude?) advice
+1.
+2.
+3.
+4.
+5.
+6.
+7.
+8.
+
+=== PAGE 3/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2.
+3.
+4.
+5.
+6.
+7.
+8.
+
+=== PAGE 4/65 ===
+Mosh (mobile shell)
+
+=== PAGE 5/65 ===
+Mosh deployment
+▶ Impetus: SSH for bad Wi-Fi
+▶ + intermittent connectivity
+▶ + roaming
+▶ + local echo
+▶ + security against forged RST
+▶ First release: 2012
+▶ Today: appx. 2–20 million users
+
+=== PAGE 6/65 ===
+Mosh protocol
+▶ Every datagram wrapped with AES-OCB
+▶ Every datagram represents idempotent operation
+▶ No TLS, no DTLS, no public-key crypto
+▶ No timestamps, no replay cache, no daemon
+▶ No cipher negotiation, no ﬁle IO, no root
+▶ Roaming: server replies to source address of
+highest-numbered authentic incoming datagram
+
+=== PAGE 7/65 ===
+Hacker News
+“One man band by the looks of
+it. . . Implements its own private crypto
+protocol (has it been vetted for replay
+attacks? padding attacks? [insert 20
+years of perplexing bugs confounding the
+greatest minds in computer science]?)”
+
+=== PAGE 8/65 ===
+Slashdot
+“Welcome to Yet Another Protocol
+Devised By Academics Who Have Not
+Been Near a Real Network in Twenty
+Years, If Ever.”
+
+=== PAGE 9/65 ===
+Twitter
+Dan Kaminsky: “Mosh being outside of SSH
+Transport makes academic perf code
+unauthenticated. . . Love MoSH, would love it
+much more if it operated inside SSH’s channel”
+Q: “any particular reason? Since quick
+recovery from packetloss is one of its main
+goals, UDP+OCB is needed.”
+Kaminsky: “It’s *tricky* to build new secure
+channels. Look at DTLS’s long and painful
+dev cycle.”
+
+=== PAGE 10/65 ===
+Twitter (cont.)
+Moxie Marlinspike: “I dunno, from a semantic
+sec perspective, it’d be hard to do worse than
+SSH. It’s in many ways worse than TLS.”
+Kaminsky: “Do you suspect it has
+BEAST-style bugs waiting to be found?”
+Moxie: “Already found. The CBC ciphersuites
+are totally oﬀ limits now because of chosen
+*ciphertext* attacks. Much wrse. . . Just like
+TLS. Bad protocol that keeps squeaking by in
+some circumstances. Slowly painting itself into
+a corner.”
+
+=== PAGE 11/65 ===
+Security holes in Mosh’s lifetime
+TLS: ▶ goto fail (Secure Transport)
+▶ GnuTLS verify (GnuTLS)
+▶ Heartbleed (OpenSSL)
+▶ Lucky Thirteen
+▶ BEAST
+▶ CRIME
+▶ POODLE
+▶ FREAK
+▶ Logjam
+▶ 2013 RC4 attacks
+SSH: ▶ memory corruption attack
+▶ X11 trust race condition
+▶ weak tty permissions
+▶ password limit circumvention
+▶ root password auth bug
+▶ unﬁnished roaming feature allows private key extraction
+▶ command injection to xauth
+Mosh: ▶ (no security holes that we know about, so far)
+
+=== PAGE 12/65 ===
+The lesson
+▶ Committees are the worst.
+▶ Small projects have a huge advantage.
+▶ Bugs are caused by features. Fewer features, fewer bugs.
+▶ Feynman-ish dictum: You’re not as good as the best
+contributor to a big project, but you’re probably better
+than the average contributor.
+▶ For security, the worst contributor may be what matters.
+
+=== PAGE 13/65 ===
+Advice that I really (mostly) believe
+After 20 years of committee design,
+SSL/TLS and its implementations are so
+hairy and so buggy that for a particular
+focused task, “doing your own” may
+sometimes be the more reasonable path,
+even if TLS would do the job.
+
+=== PAGE 14/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2.
+3.
+4.
+5.
+6.
+7.
+8.
+
+=== PAGE 15/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2.
+3.
+4.
+5.
+6.
+7.
+8.
+
+=== PAGE 16/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3.
+4.
+5.
+6.
+7.
+8.
+
+=== PAGE 17/65 ===
+Hacker News
+“Anyone doing security work in C in 2016 is in
+my opinion committing malpractice and
+putting user’s at risk because their ego’s can’t
+take not ﬁddling bits by hand.”
+
+=== PAGE 18/65 ===
+Security holes prevented by memory safety
+TLS: ▶ goto fail (Secure Transport)
+not prevented
+▶ GnuTLS verify (GnuTLS)
+not prevented
+▶ Heartbleed (OpenSSL)
+prevented
+▶ Lucky Thirteen
+not prevented
+▶ BEAST
+not prevented
+▶ CRIME
+not prevented
+▶ POODLE
+not prevented
+▶ FREAK
+not prevented
+▶ Logjam
+not prevented
+▶ 2013 RC4 attacks
+not prevented
+SSH: ▶ memory corruption attack
+prevented
+▶ X11 trust race condition
+not prevented
+▶ weak tty permissions
+not prevented
+▶ password limit circumvention
+not prevented
+▶ root password auth bug
+not prevented
+▶ roaming stub allows private key extraction
+prevented
+▶ command injection to xauth
+not prevented
+
+=== PAGE 19/65 ===
+Security holes prevented by memory safety
+TLS: ▶ goto fail (Secure Transport) not prevented
+▶ GnuTLS verify (GnuTLS) not prevented
+▶ Heartbleed (OpenSSL) prevented
+▶ Lucky Thirteen not prevented
+▶ BEAST not prevented
+▶ CRIME not prevented
+▶ POODLE not prevented
+▶ FREAK not prevented
+▶ Logjam not prevented
+▶ 2013 RC4 attacks not prevented
+SSH: ▶ memory corruption attack prevented
+▶ X11 trust race condition not prevented
+▶ weak tty permissions not prevented
+▶ password limit circumvention not prevented
+▶ root password auth bug not prevented
+▶ roaming stub allows private key extraction prevented
+▶ command injection to xauth not prevented
+
+=== PAGE 20/65 ===
+Popular memory-safe languages are way too powerful.
+▶ What you say: “memory-safe”
+▶ What you mean: “Haskell”
+▶ What people hear: “JavaScript, Python, or Ruby on Rails”
+▶ Any language with eval is apparently very tempted to use it.
+▶ Java security track record is also not great.
+
+=== PAGE 21/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3.
+4.
+5.
+6.
+7.
+8.
+
+=== PAGE 22/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3.
+4.
+5.
+6.
+7.
+8.
+
+=== PAGE 23/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4.
+5.
+6.
+7.
+8.
+
+=== PAGE 24/65 ===
+HTTPS’s sacred promise
+There exists a company from a list of 173
+companies, and that company at one point
+attested that the WHOIS contact email for the
+domain name in my URL bar belonged to the
+same person who now controls the server I’m
+talking to (unless its cert has been stolen).
+
+=== PAGE 25/65 ===
+HTTPS’s sacred promise
+There exists a company from a list of 173
+companies, and that company at one point
+attested that the WHOIS contact email for the
+domain name in my URL bar belonged to the
+same person who now controls the server I’m
+talking to (unless its cert has been stolen).
+
+=== PAGE 26/65 ===
+HTTPS’s promise is pretty lame.
+▶ Really should be verifying the ﬁle author, not just identity
+of the server maintainer.
+▶ After download, no way to authenticate a ﬁle, no record of
+who attested to server’s identity, and no proof.
+▶ Breaks even voluntary caching and virus-scanning.
+▶ Guarantee provided by any of 173 semi-savory companies.
+
+=== PAGE 27/65 ===
+Pinning to the rescue
+Browser Vendor: Use an HSTS header to pin a particular server
+cert!
+Site: That sounds like TOFU. What if a CA issues an evil cert
+before the user ﬁrst visits us?
+Vendor: Ask Google, Apple, Microsoft, and Mozilla to hardcode
+your server cert directly into the browser!
+
+=== PAGE 28/65 ===
+Pinning II
+Site: We did it. Except, some of our users are behind a ﬁrewall
+that seems to still be MITMing their sessions.
+Vendor: The pin is only honored for “public” root CAs. If the user
+installs a “private” root CA, that will override the pin, even if you
+get your cert hardcoded into the browser.
+Site: Why would the browser knowingly allow a man-in-the-middle
+attack?
+Vendor: Lots of companies use virus-scanning middleboxes, and the
+only way to do that with HTTPS is to completely MITM the
+sessions. Honoring the pin may be the right thing, but our browser
+will be perceived as broken and we’d lose market share. We’d only
+do this after our competitors had already done it.
+
+=== PAGE 29/65 ===
+Pinning III
+Site: When disregarding the pin, at least display a broken padlock
+and a warning:“Your session is being eavesdropped on by a private
+authority. Click here to disable.”
+Vendor: If we did that, we’d have to display the warning for all
+eternity because those resources will land in the cache and
+permanently corrupt it. So it wouldn’t be a very useful warning.
+Site: If the cache is “permanently corrupted,” you should display a
+warning for eternity!
+Vendor: Then our browser would be perceived as broken and we’ll
+lose market share. We’d only do this after the other vendors have.
+Site: Can you at least make this an option for paranoid people?
+Vendor: lol no
+
+=== PAGE 30/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4.
+5.
+6.
+7.
+8.
+
+=== PAGE 31/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4.
+5.
+6.
+7.
+8.
+
+=== PAGE 32/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5.
+6.
+7.
+8.
+
+=== PAGE 33/65 ===
+Password hashing is bad.
+▶ Password hashing is bad because it makes you think it’s okay
+for users to send you their passwords.
+▶ Users should not send you their passwords.
+▶ Your site security should not depend on your enforcement of a
+password complexity requirement.
+▶ You do not want a server compromise to expose anything that
+allows a bad guy to intercept or crack user passwords.
+▶ Better: Delegate. Use public-key auth, or “Log in with
+Google” / “Log in with Facebook” / OpenID Connect.
+
+=== PAGE 34/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5.
+6.
+7.
+8.
+
+=== PAGE 35/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5.
+6.
+7.
+8.
+
+=== PAGE 36/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6.
+7.
+8.
+
+=== PAGE 37/65 ===
+Forward secrecy deﬁned
+Forward secrecy
+In a communication between multiple parties, there exists a
+“ratchet” at time t and a later “deletion event” at time u.
+Forward secrecy: An exposure of secret material by a party
+after time u will not aid an eavesdropper in decoding ciphertext
+encoded before time t.
+(Colloquially, t might be the end of a session, and u is when all
+parties have erased the key or anything that can derive the key that
+protected the session.)
+
+=== PAGE 38/65 ===
+The problem: no way to communicate when u occurs
+▶ Websites are supposed to erase their key cache once a day.
+▶ How can a client learn if this has happened? No way to ask.
+▶ TLS 1.3 draft includes async key rotation, but no authenticated
+way to acknowledge the message.
+▶ My view: if you care about PFS, you should want
+authenticated PFS. Any operation worth doing is worth
+conﬁrming, including key rotation.
+
+=== PAGE 39/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6.
+7.
+8.
+
+=== PAGE 40/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6.
+7.
+8.
+
+=== PAGE 41/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6. End-to-end security is bad, and key escrow is good.
+7.
+8.
+
+=== PAGE 42/65 ===
+End-to-end security is bad.
+▶ I used to believe in end-to-end security.
+▶ But, I used to think of myself as the endpoint.
+▶ Now I own endpoints that communicate securely
+with their maker over Wi-Fi or their own LTE.
+▶ I deserve the right to listen in on what my
+own devices are saying about me.
+
+=== PAGE 43/65 ===
+End-to-end security is bad (cont.).
+▶ Today, end-to-end security means the endpoint
+is the only thing that can defend itself.
+▶ Hard to provide defense-in-depth or even detect
+attacks if you can only see ciphertext.
+▶ Every cheap device is a single point of failure.
+▶ Manufacturers will not keep up with security
+patches for a $10 device.
+
+=== PAGE 44/65 ===
+Proposed research agenda
+How can we build a ﬁrewall and auditor
+for encrypted communications in order
+to leave no single point of failure?
+(Ex. approaches: Blindbox, delayed key release,
+read-only keys)
+
+=== PAGE 45/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6. End-to-end security is bad, and key escrow is good.
+7.
+8.
+
+=== PAGE 46/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6. End-to-end security is bad, and key escrow is good.
+7.
+8.
+
+=== PAGE 47/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6. End-to-end security is bad, and key escrow is good.
+7. The Snowden docs shouldn’t have changed our behavior.
+8.
+
+=== PAGE 48/65 ===
+GNU emacs, May 1987
+;;; spook.el --- spook phrase utility for overloading the NSA line eater
+;; Just before sending mail, do M-x spook.
+;; A number of phrases will be inserted into your buffer, to help
+;; give your message that extra bit of attractiveness for automated
+;; keyword scanners. Help defeat the NSA trunk trawler!
+
+=== PAGE 49/65 ===
+European Union, July 2001
+
+=== PAGE 50/65 ===
+Bush admin. wins ﬁrst-ever FISA appeal, 2002
+
+=== PAGE 51/65 ===
+New York Times, December 2005
+
+=== PAGE 52/65 ===
+AT&T whistleblower, April 2006
+
+=== PAGE 53/65 ===
+USA Today, May 2006
+
+=== PAGE 54/65 ===
+Wall Street Journal, June 2006
+
+=== PAGE 55/65 ===
+FISA Amendments Act, July 2008
+
+=== PAGE 56/65 ===
+Obama supported FAA, Hillary Clinton opposed
+
+=== PAGE 57/65 ===
+Snowden documents, October 2013
+
+=== PAGE 58/65 ===
+“Google has started to encrypt,” November 2013
+
+=== PAGE 59/65 ===
+Microsoft looking to encrypt, November 2013
+
+=== PAGE 60/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6. End-to-end security is bad, and key escrow is good.
+7. The Snowden docs shouldn’t have changed our behavior.
+8.
+
+=== PAGE 61/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6. End-to-end security is bad, and key escrow is good.
+7. The Snowden docs shouldn’t have changed our behavior.
+8.
+
+=== PAGE 62/65 ===
+Bad (-attitude?) advice
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6. End-to-end security is bad, and key escrow is good.
+7. The Snowden docs shouldn’t have changed our behavior.
+8. Auto-updating without consent is bad, because we might
+become bad.
+
+=== PAGE 63/65 ===
+nytimes.com, February 2016
+
+=== PAGE 64/65 ===
+This is not something to be congratulated for.
+▶ Nobody congratulates the makers of SSH, GPG,
+OpenSSL, Apache, or Mosh for making a system
+“even they can’t hack.” And they shouldn’t.
+▶ Good design = even the designer has no special
+access.
+▶ When you retain the ability to auto-update user
+software without consent or public review, you
+become part of the attack surface.
+▶ Honor the user’s informed consent.
+
+=== PAGE 65/65 ===
+The Bad-Attitude Guide to Computer Security
+1. Do build your own cryptographic protocol.
+2. “Safe” languages aren’t that safe.
+3. HTTPS is bad.
+4. Password hashing is bad.
+5. Forward secrecy is usually secret, and that’s bad.
+6. End-to-end security is bad, and key escrow is good.
+7. The Snowden docs shouldn’t have changed our behavior.
+8. Auto-updating without consent is bad, because we might
+become bad.
+Keith Winstein
+https://cs.stanford.edu/~keithw

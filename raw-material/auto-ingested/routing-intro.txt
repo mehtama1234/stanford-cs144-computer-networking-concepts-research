@@ -1,0 +1,839 @@
+SOURCE_URL: https://cs144.github.io/handouts/routing-intro.pdf
+
+=== PAGE 1/62 ===
+
+
+=== PAGE 2/62 ===
+What’s this?
+2
+A router is a device that connects two or more networks or 
+subnetworks [Cloudfare]
+Routers guide and direct network data, using packets that contain 
+various kinds of data—such as files, communications, and simple 
+transmissions like web interactions [Cisco].
+A router is a gateway that passes data between one or more local area [Juniper].
+
+=== PAGE 3/62 ===
+What’s a router?
+3
+
+=== PAGE 4/62 ===
+Internet Routing
+• Internet service providers with varying different sizes
+• Large-scale: Thousands of autonomous networks called 
+Autonomous Systems (AS)
+• Competitive cooperation:
+– Must cooperate for global connectivity
+– Self-interest: Independent economic entities 4
+Comcast
+Level 3
+AT&T Cogent
+Endpoint
+Endpoint
+
+=== PAGE 5/62 ===
+Overview
+• The Internet is a global network of networks.
+– Connectivity is achieved by routers and routing 
+protocols
+• Interconnection refers to the various ways 
+networks attach and exchange traffic.
+– A collection of business practices and technical 
+mechanisms that allow individually managed 
+networks to connect together for this purpose
+5
+
+=== PAGE 6/62 ===
+Loose Coordination
+• There is no central authority that manages 
+Internet interconnection:
+– System made up of the many bilateral and multilateral 
+decisions made by various actors that interconnect
+• High bandwidth applications and changes in 
+the number of sources of content is altering 
+traffic growth rates on the Internet and the 
+methods to deliver traffic
+6
+
+=== PAGE 7/62 ===
+Interconnection Pre-1995
+• Initial form of the Internet in the US:
+– A single backbone network that was operated by the U.S. government. 
+– Smaller, regional networks connected to this network forming a simple 
+hierarchical structure. 
+– Traffic from one part of the Internet to another was handed off to this 
+backbone network, which carried it to the destination network.  
+7
+For many years, the technical 
+requirements on the routing 
+protocol providing this 
+function were simple, and 
+there was no need to deal 
+with business issues.
+
+=== PAGE 8/62 ===
+Interconnection Circa 1992
+• Initiative led by Al Gore (then VP)
+• Information Superhighway
+• Interconnection became politicized during the 1992 Clinton–Gore election campaign
+• 1990: just 313,000 computers on the Internet
+• 1996: 10 million
+8
+
+=== PAGE 9/62 ===
+Regional ISP
+ Regional ISP
+ Regional ISP
+ISP 1
+ ISP 3
+ ISP 4
+ …
+ISP 2
+Consumers and Business Customers
+National
+Backbone
+Operators
+Regional
+Access
+Providers
+Local
+Access
+Providers
+Customer IP
+Networks
+Peering
+Transit
+Backbone Provider
+Backbone Provider
+Interconnection Circa 1995-2005
+• The backbone eventually transitioned from a single government-operated backbone 
+to a federated backbone model comprised of multiple commercial network 
+operators.
+• A new routing protocol, called Border Gateway Protocol (BGP), was created, allowing 
+for commercial provision of backbone connectivity by multiple parties. 
+• BGP allowed network operators to manage this more complex and competitive 
+space, and to express at least a limited set of business constraints on routing. 
+9
+Using BGP a network operator 
+can specify how it prefers 
+traffic flow into and out of its 
+network.
+
+=== PAGE 10/62 ===
+Interconnection Today: 
+Consolidation and flattening due to content provider networks
+Flatter, highly interconnected
+No single large backbone network 
+Rise of content distribution networks
+https://www.bitag.org/documents/Interconnection-and-Traffic-Exchange-on-the-Internet.pdf
+10
+National 
+ISP
+Regional ISP
+Consumers and Business Customers
+National
+Backbone
+Operators
+Regional
+Access
+Providers
+Customer IP
+Networks
+Peering
+Transit
+Backbone Provider
+Backbone Provider
+Regional ISP
+ Regional ISP
+Regional ISP
+CDN
+CDN
+CDNCDN
+CDN
+Large Content, Consumer, Hosting CDN
+Content distribution networks
+Content providers (Google, Amazon, Meta, …)
+
+=== PAGE 11/62 ===
+Traffic and Interconnection
+• Hyperscaler dominance manifested in how traffic flows
+• Changes in Internet traffic patterns have coincided with a dramatic 
+change in the Internet connectivity model
+• In 2009 half of all Internet traffic from approx. 150 companies
+• In 2014, only 30 companies account for half of all traffic
+• In 2022, 65% of all internet traffic came from six companies 
+(Facebook, Amazon, Google, Apple, Netflix, and Microsoft )
+11
+
+=== PAGE 12/62 ===
+What is a routing prefix?
+12
+• Destinations on the Internet are aggregated together into routing prefixes
+• 18.31.0.82 is actually the 32 bit string
+00010010 00111110 00000000 01010010
+• Routers have forwarding table entries corresponding to an address prefix (a 
+range of addresses with common prefix bitstring)
+• 18.0.0.0/8 stands for all IP addresses in the range 00010010 00…0 to 
+00010010 11…1 (i.e., 224 addresses of the form 00010010*)
+
+=== PAGE 13/62 ===
+What is a routing prefix?
+13
+• 18.31.0.0/17 stands for a range of 215 consecutive IP addresses of the form 
+00010010001111100* (1st 17 bits are the same for each address in that 
+range) 
+• subnetworks may be of size 1, 2, 4, 8, … (maxing out at 224 usually), and 
+may be recursively divided further
+• Forwarding uses longest prefix match
+• At each router, routes are of the form “For this range of addresses, use this 
+route”
+• Pick the route that has the longest matching prefix with destination address
+
+=== PAGE 14/62 ===
+How has the Internet grown over time? 
+14
+https://www.cidr-report.org/
+• Destinations on the Internet are aggregated together into routing prefixes
+• A routing table contains routing information about the prefixes
+Routing table growth (IPv4)
+
+=== PAGE 15/62 ===
+Autonomous Systems (ASes)
+• Collection of networks with same policy
+• Single routing protocol
+• Usually under single administrative control
+• Have a unique ASN (used to be 16 bits but it’s now 32 bits)
+AS 3
+A
+15
+
+=== PAGE 16/62 ===
+AS Growth with Time
+16
+https://www.cidr-report.org/
+16 bits
+
+=== PAGE 17/62 ===
+Autonomous Systems (ASes)
+• Examples:
+– MIT: 3, CMU: 9
+– AT&T: 7018, 6341, 5074, … 
+– UUNET: 701, 702, 284, 12199, …
+– Sprint: 1239, 1240, 6211, 6242, …
+• How do ASes interconnect to provide global connectivity?
+• How does routing information get exchanged?
+17
+https://ipinfo.io/AS3
+
+=== PAGE 18/62 ===
+Rest of today
+• Understanding the Internet business model
+– Internet routing is only incidentally about forwarding packets
+– It’s mostly about money
+– Almost everything in BGP can be justified with incentives and 
+economics
+– Think: Which way is the money flowing?
+• Details of routing table entries
+18
+
+=== PAGE 19/62 ===
+Internet Business Model (Simplified)
+• Money flows from customer to provider
+• What does the customer get in return?
+• The customer gets access to routes.
+• The provider gives the customer the visibility into their routing tables in exchange 
+for money.
+• It’s in the provider’s interest to give the customer their entire routing table. 
+Because the provider can send/receive more traffic through customer 
+19
+Provider
+Peer
+Customer
+ Destination
+Pay to use
+Get paid 
+to use
+Free to use
+
+=== PAGE 20/62 ===
+Internet Business Model (Simplified)
+• Why do we have peering then?
+20
+Provider
+Peer
+Customer
+ Destination
+Pay to use
+Get paid 
+to use
+Free to use
+
+=== PAGE 21/62 ===
+Internet Business Model (Simplified)
+• Why do we have peering then?
+• Because there is no single uber provider at the top of the tree.
+• At least at the top of the hierarchy, we need a few providers who peer with each 
+other and they don’t pay money to each other.
+• Settlement-free peering: Two ASes exchange routers with one another.
+21
+Provider
+Peer
+Customer
+ Destination
+Pay to use
+Get paid 
+to use
+Free to use
+
+=== PAGE 22/62 ===
+Transit
+• Just a technical word to reflect the customer/provider 
+relationship
+• If an AS provides “transit” service for a customer AS, it can 
+carry traffic between that customer’s network and all other 
+Internet endpoints. 
+• Transit relationships may be:
+– “full” – the customer receives routes for all Internet destinations from 
+its transit provider), or 
+– “partial” – the customer receives routes for some subset of all 
+Internet endpoints.
+• Transit is usually thought of as a service offered for a fee. 
+22
+
+=== PAGE 23/62 ===
+23
+Implementing Transit
+Filtering
+– Routes from customer: 
+• Announce to everyone 
+• Because it will increase the likelihood of using your customer ($$)
+providers
+customer
+advertisements
+traffic
+
+=== PAGE 24/62 ===
+24
+N
+Implementing Transit
+Filtering
+– Routes from customer: 
+• Announce to everyone 
+• Because it will increase the likelihood of using your customer ($$)
+– Routes from provider: 
+customer
+provider
+customer
+provider
+Route advertisement
+Who should N announce the routes to?
+• only to customers
+• Because otherwise N will not make money from it, no incentive to 
+announce it to anyone beside its customers
+
+=== PAGE 25/62 ===
+25
+Implementing Transit
+Filtering
+– Routes from customer: announce to everyone 
+– Routes from provider: only to customers
+providers
+customer
+advertisements
+traffic
+customer
+providers
+
+=== PAGE 26/62 ===
+Peering incentives
+26
+MIT
+customer
+provider
+customer
+provider
+Harvard
+customer
+ customer
+MIT is paying the providers Harvard is also paying the providers
+• Research collaboration between the university with massive amount of traffic
+What’s a better approach?
+
+=== PAGE 27/62 ===
+Peering
+27
+MIT
+customer
+ customer
+Harvard
+customer
+ customer
+• Peering tends to happen when there is a lot of traffic exchange between two 
+ASes, and the traffic is somewhat symmetric
+• Does it make sense for MIT to peer with YouTube?
+provider
+ provider
+
+=== PAGE 28/62 ===
+Peering
+• If an AS “peers” with another AS, the two ASes agree to 
+exchange traffic only between their own endpoints and the 
+endpoints in their customers’ networks.
+– This agreement can be formal or informal. 
+– Where a peering agreement is formalized, it will usually include confidentiality and non-
+disclosure terms 
+• Peering agreements have historically been informal “hand shake” 
+agreements but appear to increasingly involve contractual relationships.
+• In a transit relationship, a transit provider will typically advertise all of its 
+routes to a customer, whereas in a peering relationship, a peer will only 
+advertise its customer routes and its own routes to another peer.
+28
+
+=== PAGE 29/62 ===
+29
+Implementing Peering
+Filtering 
+– Announce your own prefixes in your network and 
+routes from customers to your peers
+– Routes from peer: only to customers
+advertisements
+traffic
+customer
+ customer
+peer peer
+
+=== PAGE 30/62 ===
+Policy with BGP
+• BGP provides capability for enforcing various policies
+• Policies are not part of BGP: they are provided to BGP as 
+configuration information
+• BGP enforces policies by choosing paths from multiple alternatives 
+and controlling advertisement to other ASes
+30
+
+=== PAGE 31/62 ===
+Import and Export policies
+• Import policy
+– What to do with routes learned from neighbors?
+– Select best path 
+• Export policy
+– What routes to announce to neighbors?
+– Depends on relationship with neighbor
+31
+
+=== PAGE 32/62 ===
+Export Policy
+• To Customers
+– Announce all routes learned from peers, providers 
+and customers, and self-origin routes
+• To Providers
+– Announce routes learned from customers and self-
+origin routes
+• To Peers
+– Announce routes learned from customers and self-
+origin routes
+32
+
+=== PAGE 33/62 ===
+Import Routes (routes learned 
+from neighbors) 
+From
+peer
+From
+peer
+From
+provider
+From
+provider
+From 
+customer From customer
+provider route customer routepeer route Self-origin routes
+33
+
+=== PAGE 34/62 ===
+Import Routes (routes learned 
+from neighbors) 
+From
+peer
+From
+peer
+From
+provider
+From
+provider
+From 
+customer From customer
+34
+provider route customer routepeer route Self-origin routes
+
+=== PAGE 35/62 ===
+Export Routes: routes to announce 
+to neighbors 
+To
+peer
+To
+peer
+To
+customer
+To
+customer
+To
+provider
+To 
+provider
+35
+provider route customer routepeer route Self-origin routes
+
+=== PAGE 36/62 ===
+To
+peer
+To
+peer
+To
+customer
+To
+customer
+To
+provider
+To 
+provider
+filters
+block 
+36
+provider route customer routepeer route Self-origin routes
+Export Routes: routes to announce 
+to neighbors
+
+=== PAGE 37/62 ===
+Physical Facilities for Interconnection
+• For networks to interconnect, they have to 
+physically connect their networking 
+equipment with each other. 
+– This requires the networks to meet in a common location, 
+in facilities capable of supporting the equipment required 
+for interconnection. 
+– These colocation facilities lease their customers secure 
+space to locate and operate equipment
+• Point of Presence (PoP)
+– An access point to a communication provider’s network. 
+37
+
+=== PAGE 38/62 ===
+Interconnection: Public & Private
+• Interconnecting two networks requires both:
+– (1) physical connectivity, and 
+– (2) network connectivity. 
+• Common options for interconnection are 
+either:
+– Direct interconnection:
+• Private bilateral arrangement between two 
+networks using a dedicated physical connection 
+– Public connection:
+• A multilateral arrangement where all networks 
+connect into a public Internet Exchange switch.
+38
+
+=== PAGE 39/62 ===
+Public and Private Interconnection
+• At left:  Simple colocation facility with direct 
+interconnects
+• At right:  colocation facility that also offers IX through 
+a public switch (or “switching fabric”)
+39
+
+=== PAGE 40/62 ===
+
+
+=== PAGE 41/62 ===
+
+
+=== PAGE 42/62 ===
+How does BGP implement these 
+routing policies? 
+46
+
+=== PAGE 43/62 ===
+Internet Routing Protocol: BGP
+47
+Route Advertisement
+Autonomous Systems (ASes)
+Session
+Traffic
+Destination  Next-hop             AS Path
+130.207.0.0/16
+130.207.0.0/16
+192.5.89.89
+66.250.252.44
+10578,..,2637
+174,…  ,2637
+Directly connected
+
+=== PAGE 44/62 ===
+BGP: Path-Vector Routing
+• Extension of distance-vector routing
+– Support flexible routing policies
+• Key idea: advertise the entire path
+– Distance vector: send distance metric per dest d
+– Path vector: send the entire path for each dest d
+3
+ 2
+ 1
+d
+“d: path (2,1)” “d: path (1)”
+data traffic data traffic
+Used in BGP
+48
+
+=== PAGE 45/62 ===
+Path-Vector: Flexible Policies
+• Each node can apply local policies
+– Selection: Which path to use?
+– Export: Which paths to advertise?
+2
+ 3
+1
+2
+ 3
+1
+Node 2 prefers      
+“2, 3, 1” over “2, 1”
+Node 1 doesn’t let 3 
+hear the path “1, 2”
+X
+50
+
+=== PAGE 46/62 ===
+Two Flavors of BGP
+• External BGP (eBGP): exchanging routes between ASes
+• Internal BGP (iBGP): distributing routes to external 
+destinations among routers within an AS
+• Interior Gateway Protocol (IGP): distributing routes to 
+interior destinations among routers within an AS (not BGP)
+51
+eBGPiBGP
+
+=== PAGE 47/62 ===
+iBGP
+• Full mesh: each eBGP router has an iBGP 
+session with every other router in the AS
+• Route reflection: each eBGP router has an iBGP 
+session with a (logically central) route reflector, 
+and each router has an iBGP session with the 
+route reflector
+52
+
+=== PAGE 48/62 ===
+Example BGP Routing Table
+53
+> show ip bgp
+ Network          Next Hop       Metric LocPrf Weight Path
+*>i3.0.0.0        4.79.2.1            0    110      0 3356 701 703 80 i
+*>i4.0.0.0        4.79.2.1            0    110      0 3356 i
+*>i4.21.254.0/23  208.30.223.5       49    110      0 1239 1299 10355 10355 i
+* i4.23.84.0/22   208.30.223.5      112    110      0 1239 6461 20171 i
+The full routing table
+> show ip bgp 130.207.7.237
+BGP routing table entry for 130.207.0.0/16
+Paths: (1 available, best #1, table Default-IP-Routing-Table)
+  Not advertised to any peer
+  10578 11537 10490 2637
+    192.5.89.89 from 18.168.0.27 (66.250.252.45)
+      Origin IGP, metric 0, localpref 150, valid, internal, best
+      Community: 10578:700 11537:950
+      Last update: Sat Jan 14 04:45:09 2006
+Specific entry. Can do longest prefix lookup:
+Prefix
+AS path Next-hop
+
+=== PAGE 49/62 ===
+Routing Attributes and Route Selection
+• Local preference (“LOCALPREF”): numerical value assigned by 
+routing policy.  Higher values are more preferred.
+• AS path length: number of AS-level hops in the path
+• Multiple exit discriminator (“MED”): allows one AS to specify that 
+one exit point is more preferred than another. Lower values are 
+more preferred.
+• eBGP over iBGP
+• Shortest IGP path cost to next hop: shortest way to get out of the 
+AS en route to the destination (“hot-potato” routing)
+• Router ID tiebreak: arbitrary tiebreak, since only a single “best” 
+route can be selected
+54
+BGP routes have the following attributes, on which 
+the route selection process is based:
+
+=== PAGE 50/62 ===
+Local Preference
+• Control over outbound traffic
+• Not transitive across ASes
+• Coarse hammer to implement route preference
+• Useful for preferring routes from one AS over another 
+(e.g., primary-backup semantics) 56
+Primary
+Backup
+Higher local pref
+Lower local pref
+Destination
+
+=== PAGE 51/62 ===
+AS Path Length
+• Among routes with highest local preference, 
+select route with shortest AS path length
+• Shortest AS path != shortest path, for any 
+interpretation of “shortest path” 57
+Destination
+Traffic
+
+=== PAGE 52/62 ===
+Hot-Potato Routing
+• Prefer route with shorter IGP path cost to next-hop
+• Idea: traffic leaves AS as quickly as possible
+58
+I
+New York Atlanta
+Washington, DC
+5 10
+Dest.
+Common practice: 
+Set IGP weights in 
+accordance with 
+propagation delay 
+(e.g., miles, etc.)
+Traffic
+
+=== PAGE 53/62 ===
+Problems with Hot-Potato Routing
+59
+• Small changes in IGP weights can cause large traffic shifts
+I
+San Fran New York
+LA
+5 10
+Dest.
+Traffic
+11
+
+=== PAGE 54/62 ===
+Multi-Exit Discriminator
+60
+
+=== PAGE 55/62 ===
+BGP Complexity
+• BGP is a very complicated protocol
+– Too many knobs
+– Need to accommodate (sub-optimal) 
+ISP policies
+– Requires complex, human 
+configuration
+Headache!
+62
+
+=== PAGE 56/62 ===
+BGP Pitfalls and Problems
+• Pitfalls and problems
+– No authentication
+– Misconfiguration
+– Convergence
+– Performance
+– Reliability
+– Stability
+– Security
+– And the list goes on…
+63
+
+=== PAGE 57/62 ===
+Lack of authentication in BGP
+146.115.0.0/16
+24.0.0.0/12
+23.5.0.0/20
+2.255.248.0/21
+18.0.0.0/16
+▸ Design flaw:
+No authentication nor 
+validation mechanism.
+18.0.0.0/16
+1
+5
+43
+2
+6 7
+1211
+1098
+151413
+16 17 18
+Slides credit: Cecilia Testart
+
+=== PAGE 58/62 ===
+18.0.0.0/16
+??
+18.0.0.0/16
+?
+1
+5
+43
+2
+6 7
+1211
+1098
+151413
+16 17 18
+▸ Design flaw:
+No authentication nor 
+validation mechanism.
+Slides credit: Cecilia Testart
+Lack of authentication in BGP
+
+=== PAGE 59/62 ===
+66
+▸ Harms:
+1. Loss of availability
+2. Abuse of IP addresses
+3. Fake end point
+??
+1
+5
+43
+2
+6 7
+1211
+1098
+151413
+16 17 18
+18.0.0.0/16
+18.0.0.0/16
+?
+Slides credit: Cecilia Testart
+Lack of authentication in BGP
+
+=== PAGE 60/62 ===
+Using BGP hijacks to steal cryptocurrencies
+https://www.theverge.com/2018/4/24/17275982/myetherwallet-hack-bgp-dns-hijacking-stolen-ethereum
+
+=== PAGE 61/62 ===
+68
+205.251.192.0/23
+myetherwallet.com
+Amazon
+DNS Server
+Fake
+DNS Server
+Fake
+myetherwallet.com
+Using BGP hijacks to steal cryptocurrencies
+eNET
+▸ Amazon BGP hijack:
+eNET announced part of 
+Amazon address space 
+for hours.
+Amazon
+AMZ
+eNT 205.251.192.0/24 
+Slides credit: Cecilia Testart
+Stole $17M in Etherium
+
+=== PAGE 62/62 ===
+Favorite Scapegoat!
+BGP
+Networking
+community
+69

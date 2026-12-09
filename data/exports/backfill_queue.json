@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-09T15:38:25+00:00",
+  "domain_id": "stanford-cs144-computer-networking-concepts-research",
+  "source_type": "course",
+  "drive_subfolder": "stanford-cs144-computer-networking-concepts-research",
+  "files_scanned": 27,
+  "new_files": 27,
+  "changed_files": 0,
+  "unchanged_files": 0,
+  "existing_mml_packets": 0,
+  "cluster_count": 1,
+  "wave_size": 4,
+  "waves": [
+    {
+      "wave": 1,
+      "clusters": [
+        "raw-material"
+      ]
+    }
+  ],
+  "clusters": [
+    {
+      "cluster": "raw-material",
+      "file_count": 27,
+      "new_or_changed": 27,
+      "total_kb": 2517.4,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "raw-material/auto-ingested/21fa-final-ans.txt",
+        "raw-material/auto-ingested/21fa-final.txt",
+        "raw-material/auto-ingested/21fa-midterm-ans.txt",
+        "raw-material/auto-ingested/21fa-midterm.txt",
+        "raw-material/auto-ingested/check0.txt"
+      ],
+      "all_files": [
+        "raw-material/auto-ingested/21fa-final-ans.txt",
+        "raw-material/auto-ingested/21fa-final.txt",
+        "raw-material/auto-ingested/21fa-midterm-ans.txt",
+        "raw-material/auto-ingested/21fa-midterm.txt",
+        "raw-material/auto-ingested/check0.txt",
+        "raw-material/auto-ingested/check1.txt",
+        "raw-material/auto-ingested/check2.txt",
+        "raw-material/auto-ingested/check3.txt",
+        "raw-material/auto-ingested/check4.txt",
+        "raw-material/auto-ingested/check5.txt",
+        "raw-material/auto-ingested/check6.txt",
+        "raw-material/auto-ingested/check7.txt",
+        "raw-material/auto-ingested/logistics.txt",
+        "raw-material/auto-ingested/mitres6-033-s09-textbook.txt",
+        "raw-material/auto-ingested/routing-intro.txt",
+        "raw-material/auto-ingested/sp23-final-ans.txt",
+        "raw-material/auto-ingested/sp23-final.txt",
+        "raw-material/auto-ingested/sp23-midterm-ans.txt",
+        "raw-material/auto-ingested/sp23-midterm.txt",
+        "raw-material/auto-ingested/week-1-logistics.txt",
+        "raw-material/auto-ingested/week-1-reliability.txt",
+        "raw-material/auto-ingested/week-2-tcp.txt",
+        "raw-material/auto-ingested/week-3-packet-switching-a.txt",
+        "raw-material/auto-ingested/week-4-how-congestion-control.txt",
+        "raw-material/auto-ingested/week-4-what-congestion-control.txt",
+        "raw-material/auto-ingested/week-4-why-congestion-control.txt",
+        "raw-material/auto-ingested/winstein-bad-attitude-guide-8april2016.txt"
+      ]
+    }
+  ]
+}

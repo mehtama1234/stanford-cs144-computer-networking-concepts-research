@@ -1,0 +1,175 @@
+SOURCE_URL: https://cs144.github.io/exams/sp23_midterm.pdf
+
+=== PAGE 1/7 ===
+SUNetID:
+CS144
+Introduction to Computer Networking
+Midterm Exam — Thursday, May 11th, 2023
+Rules: 2 note pages, closed book, no Internet, computers off
+Your Name:
+SUNet ID: @stanford.edu
+On my honor, and in accordance with the letter
+and spirit of the Stanford Honor Code, I neither
+received nor provided any assistance on this exam.
+Signature:
+Check if you would like exam routed back via SCPD:
+• The exam has 4 questions totaling 58 points.
+• You have 90 minutes to complete them.
+• Please keep your answers concise. You may lose
+points for a correct answer that also includes
+incorrect or irrelevant information.
+• If you would like to make any additional commentary
+on a multiple-choice answer, please write it below the
+answer section, but nothing additional is necessary to
+receive full credit.
+• Please box your final answers.
+1 /19
+2 /15
+3 /12
+4 /12
+Total /58
+
+=== PAGE 2/7 ===
+SUNetID:
+I TCP
+1. [19 points]:
+Alice initiates a TCP connection with Bob and wants to transmit the 12-byte
+stream “Good morning” (including the space) in as few segments as possible.
+Bob wants to transmit the 5-byte stream “Hello” to Alice, also in as few seg-
+ments as possible. These strings represent the entire stream that each peer
+wants to send. Alice assumes that Bob’s initial window size is 1. This is the
+first segment that Alice sends to Bob:
+seqno=10 ACK=false
+SYN=true ackno=∅
+data=”” window size=4
+FIN=false
+(a) What should Bob send in response to Alice? Fill in the blanks.
+seqno=42 ACK=true
+SYN=true ackno=
+data= window size=3
+FIN=
+(b) What are the next two segments they should exchange? Assume no packets
+are dropped.
+From Alice:
+seqno= ACK=
+SYN= ackno=
+data= window size=4
+FIN=
+From Bob:
+seqno= ACK=
+SYN= ackno=
+data= window size=3
+FIN=
+
+=== PAGE 3/7 ===
+SUNetID:
+(c) Consider the connection to be complete when both Alice and Bob have
+received an acknowledgement for their FIN flag from the other party.
+If Alice always advertises a window size of 4, and Bob always advertises a
+window size of 3, then: what’s the smallest number of segments Alice can
+send (including the first segment and any acknowledgment-only segments)
+before the connection is complete? What about for Bob?
+Alice sends: segments in total
+Bob sends: segments in total
+(d) What is the smallest number of segments that each party could send in
+the entire connection, if instead Alice assumed that Bob’s initial window
+size was 1000, and Alice advertised a window size of 1000 in her outgoing
+segments?
+Alice:
+Bob:
+
+=== PAGE 4/7 ===
+SUNetID:
+II Packet Switching
+In this problem, we’ll consider a single flow over a top-hop network path. The router
+is “normal” and processes each packet as a unit (the entire packet must arrive before
+it can begin being sent on an outgoing link).
+Sender Router Receiver
+r1 = 10 Mbit/s
+l1 = 1 × 107 m
+c1 = 2 × 108 m/s
+r2 = 1 Mbit/s
+l2 = 2 × 107 m
+c2 = 2 × 108 m/s
+Arithmetic helper: 107m 2×108m/s = 10−1 2 s = 0.05 s = 50 ms
+2. [15 points]:
+(a) Assume there is no other traffic in the network. If the sender sends a single
+packet of size 10 kbit to the receiver, how long does it take until the packet
+fully arrives? (In other words, what is its total end-to-end delay?) Please
+express your answer in milliseconds.
+(b) If the sender sends two packets back to back, both of size 10 kbit, how long
+does it take until the second packet fully arrives at the receiver? Again,
+please express your answer in milliseconds.
+(c) In question (b), what is the queueing delay that packet p2 experiences at
+the router (in milliseconds)?
+
+=== PAGE 5/7 ===
+SUNetID:
+III Congestion Control
+Let’s again consider our single flow over the same two-hop network path. Assume
+that the total propagation delay is symmetric, so the delay for an acknowledgement
+to go from the receiver back to the sender is equal to the forward-path propagation
+delay (i.e., no queuing delays in the reverse path), and that the size of any individual
+packet is negligible.
+Sender Router Receiver
+r1 = 10 Mbit/s
+l1 = 1 × 107 m
+c1 = 2 × 108 m/s
+r2 = 1 Mbit/s
+l2 = 2 × 107 m
+c2 = 2 × 108 m/s
+Arithmetic helper: 107m 2×108m/s = 10−1 2 s = 0.05 s = 50 ms
+3. [12 points]:
+(a) If the Sender uses a constant congestion window size, what would be the
+“ideal” window size for it to choose? (A value that keeps the link fully
+utilized, with zero queueing.) Please express your answer in kilobits.
+(b) Assume the Sender uses the Additive Increase Multiplicative Decrease
+congestion-control method we learned in class. When encountering a loss,
+the Sender cuts its congestion window size in half. When receiving an
+acknowledgment for newly received data, the sender slowly increases its
+window size (by 1 full-sized segment every RTT).
+Given this, what is the “ideal” buffer size for the Router to have (maximum
+queue occupancy before packets are dropped) such that the link remains
+always fully utilized, but queueing is as small as possible?
+Express your answer in kilobits.
+(c) How much data “in flight” would you expect the Sender to have immedi-
+ately before it experiences a loss? Again, please express your answer in
+kilobits.
+
+=== PAGE 6/7 ===
+SUNetID:
+IV Routing
+4. [12 points]:
+Please see the network diagram below. The nodes represent routers, and the
+numbers next to each link represent the link’s cost. Throughout the following
+questions, you can interpret “shortest” and “longest” to mean “lowest-cost”
+and “highest-cost.”
+A
+B C
+D
+EF
+5
+1
+2
+3
+4
+2
+5
+2
+(a) For which pair of routers is the lowest-cost path between them the largest?
+Please give your answer as a pair of router names; for example (A, B).
+(b) What is the cost of this path (the lowest-cost path between the two routers
+you identified in part (a))? Please give your answer as a single positive
+integer.
+(c) What is the minimum number of links that would need to fail at the same
+time to prevent a pair of routers from being able to communicate with
+each other?
+
+=== PAGE 7/7 ===
+SUNetID:
+(d) Imagine this network uses the simplified form of the Bellman-Ford algo-
+rithm that we saw in lecture to build its routing tables, in which all routers
+exchange information with their neighbors in lock-step. If all routers start
+from scratch (i.e., distance vectors initialized to infinity), how many steps
+will it take for the network to reach its final routing table configuration?
+Please give your answer as a single positive integer.

@@ -1,0 +1,279 @@
+SOURCE_URL: https://cs144.github.io/handouts/week-1-logistics.pdf
+
+=== PAGE 1/29 ===
+CS144 Course Intro (Fall 2026)
+Keith Winstein
+
+=== PAGE 2/29 ===
+1964
+US Government 
+starts “ARPANET” 
+project
+1965 1966
+1st network 
+connects two 
+computers
+1968
+Four nodes connected 
+(UCLA, SRI, UCSB, Utah)
+1969
+Paul 
+Baran
+“A network to 
+survive nuclear attack.”
+Wireless Communications: 
+1964
+
+=== PAGE 3/29 ===
+“router
+”
+“end 
+host”
+“link
+”
+The Internet in 1969
+Also in 1969
+
+=== PAGE 4/29 ===
+“router
+”
+“end 
+host”
+“link
+”
+1. Sending files between scientists: “Here is a big file of astronomy 
+data!”
+2. Email: “Where shall we have lunch today?”
+3. Remote login to another computer.
+What did they use it for?
+
+=== PAGE 5/29 ===
+First email typed here
+“QWERTYUIOP
+”
+…and printed here
+197
+1
+
+=== PAGE 6/29 ===
+“router
+”
+“end 
+host”
+“link
+”
+1969
+4 “end 
+hosts”
+1988 
+10,000 “end 
+hosts”
+1993 
+1,000,000 “end 
+hosts”
+Network Systems: 1984
+
+=== PAGE 7/29 ===
+Then in 1993 something 
+even BIGGER happened!!!
+
+=== PAGE 8/29 ===
+1993: The first web browser (Mosaic)
+Marc Andreessen
+
+=== PAGE 9/29 ===
+The number of Internet users in the world
+Source: 
+http://www.internetlivestats.com/
+3.6B people
+~ 40% of world
+
+=== PAGE 10/29 ===
+
+
+=== PAGE 11/29 ===
+How does it all work?
+Why was it designed this way?
+
+=== PAGE 12/29 ===
+CS144
+Isn’t it really difficult….?
+
+=== PAGE 13/29 ===
+Goals
+1. To learn how the Internet works.
+2. To learn why the Internet was designed this way.
+3. To learn how to use the Internet.
+4. To build some significant pieces of the Internet.
+5. To learn the underlying principles and technologies of networking.
+
+=== PAGE 14/29 ===
+Class overview
+CS144 is a fast-paced lab class.
+Each week has TWO lectures, ONE lab session, and ONE tutorial.
+The is divided into week-long units, devoted to a particular topic. 
+e.g. the 1st week is about Basic Principles, then (2) Transport, (3) Packet Switching, (4) 
+Congestion Control, (5) the practical Internet, (6) Applications, (7) Routing, ...
+There is ONE BIG LAB ASSIGNMENT (“you build most of the 
+Internet”) with 8 “checkpoints,” #0 through #7.
+
+=== PAGE 15/29 ===
+Laptops
+• We discourage laptop use in 
+class, especially use that will 
+distract others behind you.
+• Except for specific in-class 
+exercises (we will ask you to 
+bring your laptop).
+
+=== PAGE 16/29 ===
+How we calculate your grade
+1. (weights on website)
+Q: “What does it take to earn an A?”
+
+=== PAGE 17/29 ===
+Common questions
+Q: Can I take CS144 without the CS111 prereq?
+A: We really don’t encourage it! Ultimately prereqs 
+are enforced by you, and if you choose to waive this 
+rule, please don’t make yourself a burden on the 
+teaching staff.
+Q: Can I take a conflicting class?
+A: We really don’t encourage it! You will be more 
+likely to learn the material for real if you’re here in 
+lecture. Ultimately this is enforced by you, and if you 
+choose to waive this rule, please don’t make 
+yourself a burden on the teaching staff (don’t ask for 
+a special final administered for you).
+
+=== PAGE 18/29 ===
+Exam Policy
+Exams are closed-book, closed-note, closed-laptop etc.
+But you may bring 1 double-sided piece of 8.5” x 11” paper 
+of your own design to the Midterm, and 2 double-sided 
+pieces of paper to the Final.
+18
+
+=== PAGE 19/29 ===
+COVID
+This quarter may suck present lousy circumstances. :-(
+My job is to help you learn. I really want that to happen.
+We’re going to have to react to curveballs and we will do 
+our best.
+If you have to quarantine, we will be there for you (online) to 
+help you avoid falling behind.
+19
+
+=== PAGE 20/29 ===
+Lab
+• Programming is in modern C++
+• CS111 and C++ comfort are prerequisites.
+• You want to go to the lab sessions + have started already
+• Attendance is required:
+ For 4/9 lab sessions, and
+ any lab session if you’re behind on the checkpoints
+• Deadline policy: 
+• Lab checkpoints are due Sundays, 11:59 p.m. (except week 6)
+• If you turn checkpoint in on time, we will get you subjective feedback in your tutorial (before next checkpoint 
+is due).
+• Late/extension deadline is Wednesday, 7 p.m. (just before lab session). We can’t guarantee a grading 
+timeline for these, but you can always ask for feedback at lab session.
+• Functionality/correctness: no-penalty regrades until end of class.
+20
+
+=== PAGE 21/29 ===
+Lab grading
+• New this year: the “subjective” portion of the lab grade will 
+be autograded to free the CAs up to run tutorials
+• The autograder will be a reproducible deterministic 
+process (not an LLM service, but may include a local 
+deterministic LLM).
+• Please bear with us as we get this running reliably; 
+disagreements/regrade requests are welcomed and will 
+be happily heard in lab.
+• Regrade request will examine your whole submission 
+(including writeup).
+21
+
+=== PAGE 22/29 ===
+Win Certificates!!!
+1. Certificate for BEST checkpoint submission
+2. Certificate for BEST help (credited in lab writeups)
+3. Certificate for BEST help (on Ed)
+22
+Your name here
+
+=== PAGE 23/29 ===
+Workload
+• This is a 4-unit workload, which 
+means a workload of about 12hrs/week
+• Our estimate based on previous years
+1. Lab+tutorial time: 3.7hrs/week
+2. Labs: Avg 6hrs/week
+ wide variance between checkpoints and between students
+ read the whole checkpoint BEFORE coding
+3. Average overall ~12hrs/week
+
+=== PAGE 24/29 ===
+Contact
+For anything non-private: Ed
+If private: Private Ed posting
+(If it’s a mega-emergency, Keith’s cell phone number is on his Web page.)
+
+=== PAGE 25/29 ===
+The Honor Code
+• We take it seriously and we expect you to take it seriously too.
+• AI services have obviously made cheating more common. 
+Generally students don’t exactly set out to cheat: They had 
+other priorities. They had a sick partern. They asked friends for 
+“help” and got tempted by their screens. Or they had other 
+deadlines and found Claude Code (trained on our solutions) 
+too tempting.
+• Please, let’s have a zero-violation year. The Honor Code was 
+an amazing commitment by the students to govern and deter 
+cheating themselves because you don’t want the faculty to 
+police you. Please show that student self-government and 
+mutual deterrence works so we can keep faculty out of it.
+
+=== PAGE 26/29 ===
+The Honor Code
+Permitted Collaboration: The following items are 
+encouraged and allowed at all times for all students in this 
+class:
+• Discussion of material covered during lecture, problem sessions, or in 
+handouts
+• Discussion of the requirements of an assignment
+• Discussion of the use of tools or development environments
+• Discussion of general approaches to solving problems
+• Helping others at the lab session (without looking at code!)
+• Discussion of general techniques of coding or debugging
+26
+
+=== PAGE 27/29 ===
+The Honor Code
+Unpermitted Collaboration: All submissions must represent 
+original, independent work. Some examples of activities 
+that do not represent original work include:
+• Copying solutions from others or knowingly allowing others to copy your solution. 
+• Use of solutions posted to websites. 
+• Looking at another student’s code (unless handwritten, not CS144-specific, and credited).
+• Placing your source code in a public repository where others can copy it.
+• Debugging code for someone else. 
+• Collaborating on or discussing the online graded quizzes before you have completed them.
+• Using output from a code-synthesis tool (e.g. ChatGPT/Claude/Gemini/GLM/etc.) trained on 
+past students’ solutions.
+ 
+• Honor code exercise: can you stump the teaching staff? 
+27
+
+=== PAGE 28/29 ===
+What to do next
+• Look around and get familiar with https://cs144.stanford.edu
+• See you tonight at the lab session!
+• Lab assignment will be posted shortly after lecture. Doesn’t 
+hurt to start downloading VM (Wi-Fi may be congested 
+tonight).
+28
+
+=== PAGE 29/29 ===
+TCP/IP Header Formats in Lego

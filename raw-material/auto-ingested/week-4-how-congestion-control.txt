@@ -1,0 +1,70 @@
+SOURCE_URL: https://cs144.github.io/handouts/week-4-how_congestion_control.pdf
+
+=== PAGE 1/9 ===
+How congestion control?
+How to ﬁnd the right window?
+
+=== PAGE 2/9 ===
+5 Mbit/s
+RTT = 100 ms
+
+=== PAGE 3/9 ===
+What is the right congestion window?
+● Ideal total number of bytes outstanding = bandwidth x delay product (BDP).
+○ Keeps the link always busy, with nothing in the bottleneck queue.
+● With one ﬂow, BDP is ideal window for that ﬂow.
+(N ﬂows: each ﬂow could use cwnd = BDP/N)
+● “No loss” window: anything less than BDP + max queue size.
+
+=== PAGE 4/9 ===
+But… values for “ideal” cwnd are unknown at runtime!
+TCP sender doesn’t know:
+● bottleneck link rate
+● minimum RTT (without queueing)
+● number of other ﬂows contending for the same bottleneck
+So… how to approximate the “right” congestion window without omniscience?
+
+=== PAGE 5/9 ===
+One possibility: increase on success, decrease on loss
+● Start with cwnd at small value (e.g. 3 segments)
+● On success (segment fully acknowledged), increase by 1 segment per RTT
+○ On each byte acknowledged: cwnd += (segment size)/cwnd
+● On loss, assume congestion. Cut cwnd in half!
+○ Loss inferred when:
+■ segment was sent a long time ago, still not acknowledged
+■ or several later-sent segments have been acknowledged
+This is called the “Additive Increase, Multiplicative Decrease” algorithm (AIMD).
+AI = +1, MD = /2
+Q: Why such a big decrease on loss?
+
+=== PAGE 6/9 ===
+One possibility: increase on success, decrease on loss
+● Start with cwnd at small value (e.g. 3 segments)
+● On success (segment fully acknowledged), increase by 1 segment per RTT
+○ On each byte acknowledged: cwnd += (segment size)/cwnd
+● On loss, assume congestion. Cut cwnd in half!
+○ Loss inferred when:
+■ segment was sent a long time ago, still not acknowledged
+■ or several later-sent segments have been acknowledged
+This is called the “Additive Increase, Multiplicative Decrease” algorithm (AIMD).
+AI = +1, MD = /2
+Q: Why such a big decrease on loss?
+
+=== PAGE 7/9 ===
+Slow-start: exponential growth at the beginning!
+● It’s really slow to start with cwnd=3 segments and grow at 1 segment/RTT
+● But it’s unacceptable to start with cwnd=receiver window!
+● Happy medium is called “slow-start”:
+○ Start cwnd = 3 segments
+○ On success (segment fully acknowledged), increase by 1 byte per byte
+■ On each byte acknowledged: cwnd++
+○ On ﬁrst loss, cut cwnd in half and revert to AIMD.
+
+=== PAGE 8/9 ===
+Q: What is the ideal value for the router’s buffer (max queue)?
+5 Mbit/s
+RTT = 100 ms
+
+=== PAGE 9/9 ===
+What about with lots of TCP ﬂows?
+Watch online (video 4-4).

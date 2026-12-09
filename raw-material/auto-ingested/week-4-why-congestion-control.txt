@@ -1,0 +1,115 @@
+SOURCE_URL: https://cs144.github.io/handouts/week-4-why_congestion_control.pdf
+
+=== PAGE 1/22 ===
+Why congestion control?
+Part 1: model & collapse
+
+=== PAGE 2/22 ===
+● TCP provides a ﬂow-controlled bidirectional byte stream
+● “Flow-controlled”: sender respects receiver’s capacity
+● But… what about the network’s capacity?
+TCP and ﬂow control
+
+=== PAGE 3/22 ===
+Single-ﬂow, single-hop model
+
+=== PAGE 4/22 ===
+From sender’s perspective, three places packets can be
+1. In the bottleneck queue
+2. In transit on the link
+3. At receiver, with acknowledgment in transmit back to sender
+
+=== PAGE 5/22 ===
+
+
+=== PAGE 6/22 ===
+
+
+=== PAGE 7/22 ===
+
+
+=== PAGE 8/22 ===
+Windows: cap on number of bytes “outstanding”
+● The receiver’s window size caps the number of bytes 
+outstanding from sender’s perspective.
+● “Outstanding” means sent, and not acked or judged lost.
+● Q: What if the window size is really small (e.g. 1 byte)?
+● Q: What if the window size is really big?
+
+=== PAGE 9/22 ===
+What if the receiver’s window size is really big?
+● Sender transmits too many segments. Most overﬂow 
+router’s queue and are dropped.
+● We call this “congestion.”
+● Sender must resend the same bytes again and again. 
+Eventually, stream comes out of receiver’s TCP correctly.
+● Q: Why is this bad?
+
+=== PAGE 10/22 ===
+The problem with unlimited sending: collapse and fairness
+1. Forcing routers to drop lots of packets can lead to 
+“congestion collapse.”
+○ Lots of demand, but network not doing useful work.
+2. When some ﬂows send too much, others are starved.
+○ Network exhibits bad “fairness.”
+
+=== PAGE 11/22 ===
+Collapse!
+
+=== PAGE 12/22 ===
+Collapse!
+
+=== PAGE 13/22 ===
+An easy way to get collapse
+
+=== PAGE 14/22 ===
+Why congestion control?
+Part 2: fairness & objectives
+
+=== PAGE 15/22 ===
+The problem with unlimited sending: collapse and fairness
+1. Forcing routers to drop lots of packets can lead to 
+“congestion collapse.”
+○ Lots of demand, but network not doing useful work.
+2. When some ﬂows send too much, others are starved.
+○ Network exhibits bad “fairness.”
+
+=== PAGE 16/22 ===
+Fairness: what’s the right way to divide the network?
+● Network resources are limited.
+● Flows share the same network. They can’t all get all of it.
+● What’s the best way to divide up the pie?
+
+=== PAGE 17/22 ===
+
+
+=== PAGE 18/22 ===
+A→a B→b C→c Total
+20 10 0 30 (max utilization)
+10 0 10 20 (best for C)
+0 0 20 10 10 (collapse!)
+15 5 5 25 (max-min fair: worst outcome is as good as possible)
+16 6 4 26 (proportionally fair: improvement by x requires harm of >1/x)
+
+=== PAGE 19/22 ===
+The mathematics of resource allocation
+
+=== PAGE 20/22 ===
+Alpha-fairness
+
+=== PAGE 21/22 ===
+Other “group” objectives
+● Minimize ﬂow completion time (of average download)
+● Minimize page load time (of website with many downloads)
+● Maximize “power” (= throughput / delay)
+● ...
+
+=== PAGE 22/22 ===
+Rest of this unit
+● The algorithms that let ﬂows share the network and 
+prevent collapse are called “congestion control.”
+● In networking, almost any problem that involves 
+decentralized resource allocation = congestion control.
+● Big questions to come:
+○ what should be the window size?
+○ how should ﬂows learn the right window size?
