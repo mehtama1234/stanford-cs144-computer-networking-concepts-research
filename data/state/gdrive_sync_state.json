@@ -1,0 +1,128 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "1ivfmKvuNM2IJFTlMBkCd0neYE0i2GPMO",
+  "files": {
+    "01-byte-stream-reassembly-clean-writeup.md": {
+      "id": "16hnydqKjUSUmLJuwMmv7XUshkhm_tB06-5STWO5UHkU",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:07:41+00:00"
+    },
+    "01-byte-stream-reassembly-notebooklm-source.md": {
+      "id": "1cfOkcDc-aCo547ReAWxy6PreThhIlWES8dCLWhHy43I",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:07:45+00:00"
+    },
+    "02-tcp-receiver-wraparound-and-flow-control-clean-writeup.md": {
+      "id": "1mVWeyfHhSOBdhtTmNEC52AL2233W9SpUvjfN5utXqGY",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:07:48+00:00"
+    },
+    "02-tcp-receiver-wraparound-and-flow-control-notebooklm-source.md": {
+      "id": "1RJJIiV0va2N8cKDgxSCmeyCta0EI4u4lXKxqJ10KTII",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:07:52+00:00"
+    },
+    "03-tcp-sender-retransmission-and-rtt-feedback-clean-writeup.md": {
+      "id": "1vc_ImIApywq8s0H1d-heAWDWA5n6Zfi2XDkJRvytoAg",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:07:55+00:00"
+    },
+    "03-tcp-sender-retransmission-and-rtt-feedback-notebooklm-source.md": {
+      "id": "1KPUgJ8dyN1QqfuJvhZAqa_3MmoR1gfqKxk4R2yOelr4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:07:58+00:00"
+    },
+    "04-packet-switching-buffers-and-queueing-clean-writeup.md": {
+      "id": "1o6swYiDcklTKMXtQl-m1xHOeWWuwn1jXJsGb7vd-UYE",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:08:01+00:00"
+    },
+    "04-packet-switching-buffers-and-queueing-notebooklm-source.md": {
+      "id": "1u4pjlXvy0cCKQTgnKLe_qCLJ6Gjak4Vc599VuLmW8JQ",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:08:04+00:00"
+    },
+    "05-congestion-control-aimd-bbr-and-fairness-clean-writeup.md": {
+      "id": "1i01p-oRPPvLG3hpUjaFUGZgUgYzKTKxxVni-ZLXagsc",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:08:07+00:00"
+    },
+    "05-congestion-control-aimd-bbr-and-fairness-notebooklm-source.md": {
+      "id": "1SYJ9eW1g5jz7KhhmKWCez2D8j_GuGpLfz0xJHYy7m4o",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:08:10+00:00"
+    },
+    "06-arp-link-layer-and-network-interface-clean-writeup.md": {
+      "id": "1r7MrTObx5RoLGN53UDzhJ3Mi-5o4YRhHVadjOeh6ZqQ",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:08:12+00:00"
+    },
+    "06-arp-link-layer-and-network-interface-notebooklm-source.md": {
+      "id": "16fF3VaNX8Ic8oE6pSsCVeiG5H4qvSROp_Y7coISSqto",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:08:15+00:00"
+    },
+    "07-ip-routing-lpm-and-bgp-internet-clean-writeup.md": {
+      "id": "1uZ5ZOmUZBDraoUHqf4WwoR-DQpO4gUrgupomUktSjVY",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:08:18+00:00"
+    },
+    "07-ip-routing-lpm-and-bgp-internet-notebooklm-source.md": {
+      "id": "12NccplSUXZ5ZFzEVhMC6lmohsq3oC9xvpBf2ScliP6k",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:08:21+00:00"
+    },
+    "08-internet-security-tls-and-trust-boundaries-clean-writeup.md": {
+      "id": "1r4qePCsCSTmH_psNHNB30bEPl45w_cnLmfn9Bv_YiS8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:08:24+00:00"
+    },
+    "08-internet-security-tls-and-trust-boundaries-notebooklm-source.md": {
+      "id": "19u-6HarpEvbBNVA9vGqf0GXvvoD7qaZ9IwTIIKH1tcA",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:08:27+00:00"
+    },
+    "01-byte-stream-reassembly-podcast-prompt.txt": {
+      "id": "1aRXxWILrHG2WUWSyOrwAdzFNbBNYAfez",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:08:27+00:00"
+    },
+    "02-tcp-receiver-wraparound-and-flow-control-podcast-prompt.txt": {
+      "id": "1pJ0ztO6N9reKvHGJFwRclLGyeCBMyzmd",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:08:28+00:00"
+    },
+    "03-tcp-sender-retransmission-and-rtt-feedback-podcast-prompt.txt": {
+      "id": "1gxBUFO8GGWFJEe-Xpqbd2uyNS2DJ88Rg",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:08:29+00:00"
+    },
+    "04-packet-switching-buffers-and-queueing-podcast-prompt.txt": {
+      "id": "1FzcuxP9C2y6QeaqFVv1kJMgMe3A_r0IN",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:08:30+00:00"
+    },
+    "05-congestion-control-aimd-bbr-and-fairness-podcast-prompt.txt": {
+      "id": "199rRnHkaGXvUX_XL8mDA5W3E9xGAUtNj",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:08:31+00:00"
+    },
+    "06-arp-link-layer-and-network-interface-podcast-prompt.txt": {
+      "id": "1FAWBfgVB2Q8jIP_CGN5L01kkl2sWJ4jR",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:08:32+00:00"
+    },
+    "07-ip-routing-lpm-and-bgp-internet-podcast-prompt.txt": {
+      "id": "1AqLVJPzgfHQwK-6yNav0CFAFNiZbEU-b",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:08:33+00:00"
+    },
+    "08-internet-security-tls-and-trust-boundaries-podcast-prompt.txt": {
+      "id": "1BW939M1Q2s5q63p6uATjneXReY8tposB",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:08:34+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/1ivfmKvuNM2IJFTlMBkCd0neYE0i2GPMO",
+  "updated_at": "2026-12-09T16:08:34+00:00"
+}
