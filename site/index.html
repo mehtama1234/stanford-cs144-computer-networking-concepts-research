@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Desk Studio — Stanford CS144 Computer Networking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --ink: #1d1815;
+  --paper: #f7f4ee;
+  --surface: #fbf7f0;
+  --sand: #ece4d5;
+  --rust: #c8522a;
+  --rust-dark: #933818;
+  --rust-soft: #f7e6de;
+  --green: #456657;
+  --green-soft: #e6efea;
+  --rule: #c9c0b1;
+  --rule-strong: #8f7d69;
+  --muted: #635c53;
+  --espresso: #2b231d;
+  --on-espresso: #f7f4ee;
+  --peach: #e3b98f;
+  --peach-soft: #f5e6d3;
+
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-cond: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --shadow-float: 0 12px 32px -8px rgba(29, 24, 21, 0.24);
+  --wrap: 1320px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+a { color: var(--rust-dark); text-underline-offset: 3px; }
+a:hover { color: var(--rust); }
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ─── Masthead ─── */
+.masthead {
+  background: var(--surface);
+  border-bottom: 2px solid var(--ink);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.masthead-top {
+  background: var(--espresso);
+  color: var(--on-espresso);
+  font-family: var(--font-cond);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 0;
+}
+
+.masthead-top-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.gov-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--peach);
+  border-radius: 999px;
+  background: rgba(200, 82, 42, 0.22);
+  color: #fde9d8;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.gov-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rust);
+  display: inline-block;
+  box-shadow: 0 0 0 2px rgba(200, 82, 42, 0.4);
+}
+
+.masthead-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brand-kicker {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  min-height: 38px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.btn:hover {
+  background: var(--sand);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.btn-primary {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--on-espresso);
+}
+
+.btn-primary:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-espresso);
+}
+
+.btn-rust {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #fff;
+}
+
+.btn-rust:hover {
+  background: var(--rust-dark);
+  border-color: var(--rust-dark);
+  color: #fff;
+}
+
+.btn-green {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--sand);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+}
+
+/* ─── Hero Banner ─── */
+.hero {
+  padding: 28px 0 22px;
+  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--paper) 100%);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: end;
+}
+
+.eyebrow {
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin: 0 0 6px;
+}
+
+.hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+}
+
+.hero-deck {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+  max-width: 64ch;
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--espresso);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.stat-num {
+  font-family: var(--font-cond);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.stat-label {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ─── Fundamental Limits Bar ─── */
+.limits-section {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--sand);
+}
+
+.limits-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.limits-title {
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.limits-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.limits-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.limit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 120ms ease;
+}
+
+.limit-pill:hover {
+  border-color: var(--ink);
+  background: var(--peach-soft);
+}
+
+.limit-pill.active {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--on-espresso);
+}
+
+.limit-pill .cnt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(29, 24, 21, 0.1);
+}
+
+.limit-pill.active .cnt {
+  background: rgba(247, 244, 238, 0.2);
+}
+
+/* ─── Badges & Tags ─── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--rule-strong);
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.badge-rust {
+  background: var(--rust-soft);
+  border-color: var(--rust);
+  color: var(--rust-dark);
+}
+
+.badge-green {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.badge-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+/* ─── Main Studio Explorer ─── */
+.section {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-head h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.explorer-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.theme-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-card-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-left: 4px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  transition: all 120ms ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theme-card-btn:hover {
+  border-color: var(--rule-strong);
+  background: #fffdf9;
+}
+
+.theme-card-btn.active {
+  border-color: var(--espresso);
+  border-left-color: var(--rust);
+  background: var(--peach-soft);
+}
+
+.theme-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theme-num {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+}
+
+.theme-card-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.pin-btn {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--muted);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-family: var(--font-cond);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pin-btn.pinned {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #fff;
+}
+
+/* ─── Detail Sheet ─── */
+.detail-sheet {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-top: 4px solid var(--espresso);
+  border-radius: var(--radius);
+  padding: 24px;
+  min-width: 0;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.detail-title {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+.detail-purpose {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 2px solid var(--rule);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  padding: 8px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: all 120ms ease;
+}
+
+.tab-btn:hover {
+  border-color: var(--ink);
+  background: var(--sand);
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--on-espresso);
+}
+
+.tab-panel { min-width: 0; }
+
+.word-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.word-pill {
+  background: var(--peach-soft);
+  border: 1px solid var(--rust);
+  color: var(--rust-dark);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.prose-lead {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0 0 18px;
+}
+
+.callout {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin: 14px 0;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--espresso);
+  background: var(--paper);
+}
+
+.callout-rust {
+  background: var(--rust-soft);
+  border-color: #e4b6a4;
+  border-left-color: var(--rust);
+}
+
+.callout-green {
+  background: var(--green-soft);
+  border-color: #b7cfc3;
+  border-left-color: var(--green);
+}
+
+.callout-label {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin: 0 0 5px;
+  color: var(--espresso);
+}
+
+.callout-rust .callout-label { color: var(--rust-dark); }
+.callout-green .callout-label { color: var(--green); }
+
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.concept-item {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.concept-item strong {
+  display: block;
+  font-family: var(--font-cond);
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+  margin-bottom: 3px;
+}
+
+/* ─── 5-Rung Why-Ladder ─── */
+.ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.rung {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 0;
+  position: relative;
+}
+
+.rung:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 44px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--rule-strong);
+}
+
+.rung-num {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--espresso);
+  color: var(--on-espresso);
+  font-family: var(--font-cond);
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.rung-5 .rung-num { background: var(--rust); }
+
+.rung-body {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+
+.rung-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.rung-label {
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+}
+
+.rung-text {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ─── Formal Terms & Lab Card ─── */
+.term-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.term-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.term-name {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.term-anchor {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.lab-panel {
+  background: var(--paper);
+  border: 1.5px solid var(--green);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.metric-chip {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.metric-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+/* ─── TCP Bufferbloat & AIMD Live Toy ─── */
+.toy-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.toy-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.slider-group {
+  margin-bottom: 16px;
+}
+
+.slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5px;
+}
+
+.slider-label {
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.slider-val {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rust-dark);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--rust);
+  height: 6px;
+  cursor: pointer;
+}
+
+.gauge-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.trip-banner {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-cond);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.trip-safe {
+  background: var(--green-soft);
+  border: 1.5px solid var(--green);
+  color: var(--green);
+}
+
+.trip-warn {
+  background: var(--peach-soft);
+  border: 1.5px solid var(--rust);
+  color: var(--rust-dark);
+}
+
+.trip-fail {
+  background: var(--rust);
+  border: 1.5px solid var(--rust-dark);
+  color: #fff;
+}
+
+/* ─── Evidence Ledger Table ─── */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+
+.input-field {
+  padding: 8px 12px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  min-height: 38px;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+  font-size: 14px;
+}
+
+th {
+  background: var(--sand);
+  text-align: left;
+  padding: 10px 12px;
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--rule-strong);
+}
+
+td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(236, 228, 213, 0.45); }
+
+.sha-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  display: inline-block;
+  margin-top: 4px;
+}
+
+/* ─── NotebookLM Grid & Reading Queue ─── */
+.nlm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.nlm-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.nlm-card h4 {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.nlm-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nlm-file-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  padding: 5px 8px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.queue-drawer {
+  background: var(--surface);
+  border: 1.5px solid var(--rust);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+/* ─── Command-K Modal ─── */
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(29, 24, 21, 0.62);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8vh 16px 16px;
+  z-index: 60;
+}
+
+.modal-scrim.open { display: flex; }
+
+.modal-box {
+  width: 100%;
+  max-width: 680px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1.5px solid var(--rule);
+  background: var(--paper);
+}
+
+.modal-head input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 17px;
+  outline: none;
+}
+
+.modal-results {
+  max-height: 56vh;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.search-hit {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.search-hit:hover, .search-hit.selected {
+  background: var(--peach-soft);
+  border-color: var(--rust);
+}
+
+.search-hit-meta {
+  font-family: var(--font-cond);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+}
+
+.search-hit-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.search-hit-snip {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ─── Footer ─── */
+.footer {
+  background: var(--espresso);
+  color: var(--on-espresso);
+  padding: 28px 0;
+  margin-top: 24px;
+  font-size: 14px;
+}
+
+.footer a { color: var(--peach); }
+
+/* ─── Practice Deck (learn.html) ─── */
+.deck-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.deck-card {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-top: 4px solid var(--rust);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.deck-textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.grade-btn {
+  flex: 1 1 130px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--rule-strong);
+  background: var(--paper);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.grade-btn.strong.active { background: var(--green); border-color: var(--green); color: #fff; }
+.grade-btn.partial.active { background: #a86b2d; border-color: #a86b2d; color: #fff; }
+.grade-btn.review.active { background: var(--rust); border-color: var(--rust); color: #fff; }
+
+.step-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.step-dot {
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.step-dot.current { border-color: var(--ink); background: var(--espresso); color: #fff; }
+.step-dot.g-strong { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.step-dot.g-partial { border-color: #a86b2d; background: var(--peach-soft); color: #7a4b19; }
+.step-dot.g-review { border-color: var(--rust); background: var(--rust-soft); color: var(--rust-dark); }
+.step-dot.current.g-strong,
+.step-dot.current.g-partial,
+.step-dot.current.g-review { box-shadow: 0 0 0 2px var(--ink); }
+
+/* ─── Responsive ─── */
+@media (max-width: 980px) {
+  .hero-grid, .explorer-grid, .toy-grid, .deck-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .wrap { padding: 0 14px; }
+  .detail-sheet, .toy-panel, .deck-card { padding: 16px; }
+  .masthead-main { padding: 10px 0; }
+}
+
+/* ─── Print Study Sheet ─── */
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .masthead-top, .nav-actions, .limits-section, .theme-rail, .tabs-bar,
+  .modal-scrim, .toy-section, .filter-bar, .pin-btn, .footer, .no-print {
+    display: none !important;
+  }
+  .masthead { position: static; border-bottom: 2px solid #000; background: #fff; }
+  .explorer-grid { display: block; }
+  .detail-sheet { border: 1px solid #000; padding: 14pt; background: #fff; }
+  .callout { break-inside: avoid; }
+  .table-wrap { overflow: visible; border: 1px solid #000; }
+  table { min-width: 0; font-size: 9pt; }
+}
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-top">
+      <div class="wrap masthead-top-inner">
+        <span>Signal Desk Studio · First-Principles Course Edition · stanford-cs144-computer-networking-concepts-research</span>
+        <span class="gov-seal" title="Human Meaning Review pending before external claims">
+          <span class="gov-dot" aria-hidden="true"></span>
+          DRAFT_ONLY · claims_allowed: false
+        </span>
+      </div>
+    </div>
+    <div class="wrap masthead-main">
+      <a class="brand" href="index.html">
+        <span class="brand-kicker">Stanford CS144 · Introduction to Computer Networking</span>
+        <span class="brand-title">Signal Desk Studio Reader</span>
+      </a>
+      <nav class="nav-actions" aria-label="Primary actions">
+        <button type="button" class="btn" id="openSearchBtn" aria-label="Open instant search">
+          <span>Search</span> <span class="kbd">⌘K</span>
+        </button>
+        <button type="button" class="btn" id="toggleQueueBtn">
+          <span>Reading Queue</span> <span class="kbd" id="queueCount">0</span>
+        </button>
+        <button type="button" class="btn" id="printBtn">Print Study Sheet</button>
+        <a class="btn btn-rust" href="learn.html">Practice Deck →</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Evidence-Pinned · 5-Rung Why-Ladder · 3-Layer MML</p>
+        <h1>Computer Networking from First Principles</h1>
+        <p class="hero-deck">
+          Every protocol mechanism starts in plain everyday words, climbs five causal rungs down to
+          one of six fundamental limits, names where its analogy breaks, and pins exact SHA-256
+          CS144 checkpoints, IETF RFCs, and deterministic Zero-GPU verification labs.
+        </p>
+      </div>
+      <div class="stat-strip" aria-label="Repository inventory">
+        <div class="stat-box">
+          <div class="stat-num">8</div>
+          <div class="stat-label">MML Themes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">16</div>
+          <div class="stat-label">Ledger Findings</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Zero-GPU Labs</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">24</div>
+          <div class="stat-label">NotebookLM Files</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="limits-section" aria-label="Six Fundamental Limits Filter">
+    <div class="wrap">
+      <div class="limits-header">
+        <h2 class="limits-title">Six Fundamental Limits</h2>
+        <p class="limits-sub" id="limitHint">Click any limit to filter the 8 CS144 themes and highlight the constraint it hits.</p>
+      </div>
+      <div class="limits-bar" id="limitsBar"></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="section" id="explorer">
+      <div class="wrap">
+        <div id="queueDrawer" class="queue-drawer no-print" hidden></div>
+
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Interactive 3-Layer MML &amp; 5-Rung Why-Ladder</p>
+            <h2>Course Concept Explorer</h2>
+          </div>
+          <span class="badge badge-mono" id="activeFilterTag">Showing all 8 themes</span>
+        </div>
+
+        <div class="explorer-grid">
+          <aside class="theme-rail" id="themeRail" aria-label="Course themes"></aside>
+          <article class="detail-sheet" id="detailSheet" aria-live="polite"></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section toy-section" id="live-toy">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Labs 04–05 · Little's Law Queueing &amp; AIMD Convergence</p>
+            <h2>TCP Bufferbloat &amp; AIMD Fairness Live Toy</h2>
+          </div>
+          <span class="badge badge-rust">Disproof Trips: Bufferbloat &gt; 5× OR Jain Fairness &lt; 0.80</span>
+        </div>
+
+        <div class="toy-grid" id="tcpLiveToy">
+          <div class="toy-panel">
+            <div class="slider-group">
+              <div class="slider-row">
+                <label class="slider-label" for="sl-buffer">Buffer Depth (BDP)</label>
+                <span class="slider-val" data-val="buffer">2.0× BDP</span>
+              </div>
+              <input id="sl-buffer" data-slider="buffer" type="range" min="0.5" max="12.0" step="0.5" value="2.0" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <label class="slider-label" for="sl-rtt">Base RTT (ms)</label>
+                <span class="slider-val" data-val="rtt">40 ms</span>
+              </div>
+              <input id="sl-rtt" data-slider="rtt" type="range" min="10" max="200" step="5" value="40" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <label class="slider-label" for="sl-aggr">Competing Flow Aggressiveness</label>
+                <span class="slider-val" data-val="aggr">Polite AIMD (β=0.50)</span>
+              </div>
+              <input id="sl-aggr" data-slider="aggr" type="range" min="0.50" max="0.98" step="0.02" value="0.50" />
+            </div>
+            <p style="font-size:13px;color:var(--muted);margin:0;">
+              Mirrors <code>labs/lab04_packet_switching_buffers.py</code> and
+              <code>labs/lab05_congestion_control_aimd_bbr.py</code>: two flows start at an 80/20 split
+              over a shared FIFO bottleneck. Crank <strong>Buffer Depth</strong> to trigger Little's Law
+              bufferbloat (&gt; 5× RTT) or raise <strong>Competing Flow Aggressiveness</strong> to starve
+              the polite AIMD flow (Jain &lt; 0.80).
+            </p>
+          </div>
+
+          <div class="toy-panel">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 220 122" width="240" height="132" role="img" aria-label="TCP Bufferbloat and AIMD Falsifier Gauge">
+                <path d="M 22 105 A 88 88 0 0 1 82 22" fill="none" stroke="#456657" stroke-width="14" stroke-linecap="round" />
+                <path d="M 86 21 A 88 88 0 0 1 138 22" fill="none" stroke="#e3b98f" stroke-width="14" />
+                <path d="M 142 23 A 88 88 0 0 1 198 105" fill="none" stroke="#c8522a" stroke-width="14" stroke-linecap="round" />
+                <g data-gauge-needle transform="rotate(-30 110 105)">
+                  <line x1="110" y1="105" x2="110" y2="28" stroke="#1d1815" stroke-width="3.5" stroke-linecap="round" />
+                  <circle cx="110" cy="105" r="7" fill="#1d1815" />
+                </g>
+                <text x="110" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#635c53" data-gauge-score></text>
+              </svg>
+              <div class="trip-banner trip-safe" data-trip-banner></div>
+              <div class="metrics-grid" style="width:100%;" data-toy-metrics></div>
+              <div style="width:100%;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;">
+                  <span>Window &amp; Queue Dynamics (90 RTTs)</span>
+                  <span><strong style="color:#456657;">— Polite AIMD</strong> · <strong style="color:#c8522a;">— Competing Flow</strong> · -- Queue</span>
+                </div>
+                <svg data-trace-svg viewBox="0 0 420 136" width="100%" height="136" style="background:var(--paper);border:1px solid var(--rule);border-radius:4px;"></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ledger">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">SHA-256 Pinned · draft_awaiting_meaning_review · claims_allowed: false</p>
+            <h2>Evidence Findings Ledger (16 Entries)</h2>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input type="search" id="ledgerSearch" class="input-field" placeholder="Filter RFCs, CS144 checkpoints, mechanisms, failure modes..." style="flex:1 1 240px;" />
+          <select id="ledgerLimitFilter" class="input-field" aria-label="Filter by fundamental limit">
+            <option value="all">All Fundamental Limits</option>
+          </select>
+          <select id="ledgerLensFilter" class="input-field" aria-label="Filter by evidence lens">
+            <option value="all">All Lenses (Course + Frontier)</option>
+            <option value="course">Course (CS144)</option>
+            <option value="academia">Academia</option>
+            <option value="industrial_lab">Industrial Lab</option>
+            <option value="industry">Industry</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">Finding &amp; Source SHA-256</th>
+                <th style="width:14%;">Limit &amp; Lens</th>
+                <th style="width:22%;">What Changed</th>
+                <th style="width:20%;">Measured Delta</th>
+                <th style="width:20%;">Where It Breaks</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="notebooklm">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Audio &amp; Study Companion · 24 Generated Kit Files</p>
+            <h2>NotebookLM Podcast Kit Index</h2>
+          </div>
+          <span class="badge badge-mono">data/exports/notebooklm/</span>
+        </div>
+        <div class="nlm-grid" id="nlmGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
+      <div>
+        <strong>Signal Desk Studio</strong> · stanford-cs144-computer-networking-concepts-research · Compiled 2026-12-09 15:53 UTC
+        <div style="color:#d6cab9;margin-top:4px;">
+          Governance: <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> ·
+          Source course: <a href="https://cs144.github.io/" target="_blank" rel="noopener">https://cs144.github.io/</a>
+        </div>
+      </div>
+      <div>
+        <a href="learn.html">Open Active Learning Practice Deck →</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ⌘K Instant Search Modal -->
+  <div class="modal-scrim" id="searchModal" role="dialog" aria-modal="true" aria-label="Instant search">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="kbd">⌘K</span>
+        <input type="text" id="searchInput" placeholder="Search 8 CS144 themes, 16 ledger findings, and 8 Zero-GPU labs..." autocomplete="off" />
+        <button type="button" class="btn" id="closeSearchBtn" style="min-height:30px;padding:4px 10px;">Esc</button>
+      </div>
+      <div class="modal-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <script id="signalDeskData" type="application/json">{"repo":"stanford-cs144-computer-networking-concepts-research","course_url":"https://cs144.github.io/","generated_at":"2026-12-09 15:53 UTC","governance":{"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"seal_text":"DRAFT_ONLY · claims_allowed: false"},"limits":[{"id":"information","label":"Information","short":"Hidden order, MACs & keys","desc":"Unordered datagrams, unknown local link addresses, and passive metadata leakage that constrain what endpoints can know."},{"id":"waiting_or_movement","label":"Waiting / Movement","short":"Propagation & bufferbloat","desc":"Speed-of-light propagation delay, Little's Law router queueing inflation, head-of-line blocking, and wire-header overhead."},{"id":"feedback_or_delay","label":"Feedback / Delay","short":"RTT lag & loss inference","desc":"Delayed ACKs, retransmission ambiguity, RTT variance spikes, and stale bandwidth/loss signals across wide-area loops."},{"id":"sample_support","label":"Sample Support","short":"Sparse path probing","desc":"Limited in-flight samples during short or application-limited flows that leave bottleneck rate or RTT estimates stale."},{"id":"boundary_constraint","label":"Boundary Constraint","short":"Wrap32, TTL & fabric walls","desc":"32-bit sequence half-cycles (2^31), 16-bit window caps, hop-count TTL limits, and low-entropy ECMP fabric hash collisions."},{"id":"incentive_or_proxy_gap","label":"Incentive / Proxy Gap","short":"Voluntary CC & trust roots","desc":"Voluntary AIMD compliance vs. uncooperative cheaters, flat CA trust blast radius, and RFC ambiguity breaking RPKI determinism."}],"themes":[{"index":1,"num":"01","slug":"01-byte-stream-reassembly","short_label":"01 · Byte Stream Reassembly","id":"domain_synthesis:01-byte-stream-reassembly","title":"How do you rebuild a book in exact order from shuffled, repeated pages on a tiny desk?","question_and_purpose":"How can a reader rebuild a long message in exact order when pieces arrive shuffled, repeated, or missing, while using only a small desk?","everyday_words":["slot","gap","desk","copy","order"],"layer_1_plain_answer":"Give every piece a numbered slot so you can place it in exact order. Keep only one copy of each early piece on your small desk while waiting for a missing gap. Hand off pieces the moment the gap closes, and drop pieces that do not fit on the desk. This fails if two arriving pieces claim different words for the same slot, because numbering alone cannot tell which version is true.","answer_changing_condition":"If incoming pieces can disagree on the content of the same slot (corrupted or tampered data), positional numbering alone cannot rebuild the true message and an integrity check is required.","boundary":"Assumes every arriving excerpt is an accurate slice of one unique underlying stream (no conflicting bytes at the same index) and that a single thread drives writes and reads.","why_ladder":{"what_changed":"Separated incoming data into a fixed-capacity ByteStream plus a Reassembler that indexes every byte by its 64-bit stream position, deduplicates overlapping substrings, pushes contiguous prefixes immediately, and discards bytes past the shared capacity window.","why_it_helps":"Tagging every byte with a unique position lets out-of-order arrivals wait in exact slots without blocking later arrivals, while coalescing overlaps prevents duplicate bytes from consuming finite buffer memory.","why_that_matters":"Eliminates ordering loss and unbounded memory growth under packet reordering and duplication by ensuring every stored byte represents unique, unpushed information inside the receiver's memory cap.","fundamental_limit":"information","simple_picture":"A postal clerk with a 10-slot sorting tray receives numbered pages out of order: pages for the next missing slot go straight into the binder, future pages within 10 slots wait in their exact slot with duplicates tossed, and pages beyond slot 10 are rejected until the binder advances.","disproof_test":"Feed overlapping, duplicated, and out-of-order substrings totaling 10x the configured capacity into the Reassembler; if bytes_buffered + count_bytes_pending ever exceeds capacity or the drained ByteStream differs by a single byte from the ground-truth stream, the mechanism fails."},"familiar_situation":{"example":"Collecting numbered chapters of a serialized magazine in a small drawer: you bind Chapter 1 and Chapter 2 as soon as both arrive, hold Chapter 4 in its slot while waiting for Chapter 3, throw away a duplicate copy of Chapter 4, and refuse Chapter 50 if the drawer only holds ten slots.","what_analogy_does_not_preserve":"Physical magazine chapters are fixed-size chunks, whereas network substrings can start at any byte offset, overlap partially across arbitrary boundaries, and carry an end-of-stream marker before earlier gaps are filled."},"concepts":[{"word":"slot","meaning":"The exact numbered position where a single byte belongs in the full message."},{"word":"gap","meaning":"One or more missing earlier slots that prevent later pieces from being handed to the reader yet."},{"word":"desk","meaning":"The fixed memory capacity shared between ready-to-read bytes and waiting out-of-order bytes."},{"word":"copy","meaning":"A repeated arrival for a slot already stored or already delivered, which adds no new information."},{"word":"order","meaning":"The exact unbroken sequence of bytes from slot zero to the end of the message."}],"relationships":["Closing the earliest missing gap triggers immediate transfer of all newly contiguous slots from the waiting area into the readable stream.","Every byte already buffered for the reader reduces the remaining desk space available for out-of-order arrivals.","Deduplicating overlapping copies keeps memory usage strictly proportional to unique missing-gap information rather than packet arrival count."],"mechanism":["Compute the acceptable window from the next needed index (bytes_pushed) up to bytes_pushed + available_capacity.","Clip any incoming substring to that window, discarding bytes before the next needed index and bytes at or beyond the capacity boundary.","Store only non-overlapping bytes inside the Reassembler, then flush any contiguous prefix starting at bytes_pushed into the ByteStream writer.","Record the end-of-stream index only when the last substring was not clipped, and close the ByteStream only after bytes_pushed reaches that exact index."],"precise_terms":[{"term":"ByteStream","plain_anchor":"flow-controlled in-memory pipe bounded by capacity that delivers bytes in exact FIFO order"},{"term":"Reassembler","plain_anchor":"out-of-order sorting stage that stitches indexed substrings into the ByteStream writer"},{"term":"stream index","plain_anchor":"64-bit zero-based slot number identifying each byte in the message"},{"term":"first_unacceptable_index","plain_anchor":"the far edge of the desk (bytes_pushed + available_capacity) beyond which bytes are dropped"},{"term":"idempotent insertion","plain_anchor":"receiving the same indexed byte once or many times leaves the exact same stream and at most one stored copy"}],"evidence":{"source":"research/deep-surveys/01-byte-stream-reassembly.md","source_sha256":"58fd04e34173d7885dd968e45029a59d090ecab38b90a28033b679b3946c6e3e","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/check0.txt (Pages 6, 10-11: ByteStream writer/reader interface and capacity vs stream length)","raw-material/auto-ingested/check1.txt (Pages 4-6: Reassembler insert(), three byte categories, non-overlapping memory bound)","raw-material/auto-ingested/week-1-reliability.txt (Pages 2-6: best-effort datagram faults and TCP byte-stream nutshell)","raw-material/auto-ingested/21fa-midterm-ans.txt (Page 2 Q1: idempotency; Page 4 Q3: reliability over unreliable UDP)"],"verification_script":"labs/lab01_byte_stream_reassembly.py","what_proof_does_not_establish":"Does not prove protection against Byzantine or corrupted conflicting substrings at the same index, nor multi-threaded concurrency safety, nor how sequence numbers wrap in 32-bit wire headers."},"challenge":"Why not just store every arriving substring in a list and merge overlaps later when the gap closes? Because an attacker or lossy network could send the same 1,000-byte slice a thousand times and exhaust memory even though only 1,000 unique bytes exist; checking peak stored bytes under repeated overlaps immediately exposes the violation.","transfer":{"scenario":"A warehouse robot receives numbered parts for a 500-step assembly line, but its staging shelf holds only 20 parts. Parts arrive out of order, some boxes contain duplicate parts already on the shelf, and the final part marked 'LAST' arrives while part #498 is still missing.","question":"What must the robot do with duplicate parts, parts numbered past the shelf limit, and the 'LAST' marker so assembly finishes cleanly without overflowing the shelf?"},"rubric":{"strong":"Discards duplicates so each slot occupies at most one shelf spot, drops parts beyond current_step + remaining_shelf_space, and records the final step index without stopping the line until step #498 arrives and is installed.","partial":"Recognizes that parts past the shelf limit must be dropped or that duplicates should be ignored, but forgets to delay closing the assembly line until gap #498 is filled.","misconception":"Stops the assembly line as soon as the 'LAST' part arrives, or counts total shelf memory by the number of boxes received instead of unique part slots."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/01-byte-stream-reassembly.json","lab":{"lab_id":"lab01_byte_stream_reassembly","topic":"Byte-Stream Abstraction and Bounded Out-of-Order Reassembly","fundamental_limit":"information","metrics":{"stream_length_bytes":512,"capacity_bytes":64,"stream_to_capacity_ratio":8.0,"total_substring_inserts":253,"duplicate_bytes_ignored":342,"capacity_clipped_bytes":3579,"peak_total_memory_bytes":64,"peak_pending_bytes":56,"memory_bound_preserved":true,"exact_byte_stream_match":true},"takeaway":"Reassembled a 512-byte stream through a 64-byte bounded Reassembler+ByteStream (8x capacity) across 253 shuffled/overlapping inserts with exact byte equivalence and peak memory 64/64 bytes."},"notebooklm":[{"filename":"01-byte-stream-reassembly-clean-writeup.md","rel_path":"data/exports/notebooklm/01-byte-stream-reassembly-clean-writeup.md","theme_slug":"01-byte-stream-reassembly","kind":"clean_writeup","bytes":3734},{"filename":"01-byte-stream-reassembly-notebooklm-source.md","rel_path":"data/exports/notebooklm/01-byte-stream-reassembly-notebooklm-source.md","theme_slug":"01-byte-stream-reassembly","kind":"notebooklm_source","bytes":13514},{"filename":"01-byte-stream-reassembly-podcast-prompt.txt","rel_path":"data/exports/notebooklm/01-byte-stream-reassembly-podcast-prompt.txt","theme_slug":"01-byte-stream-reassembly","kind":"podcast_prompt","bytes":478}]},{"index":2,"num":"02","slug":"02-tcp-receiver-wraparound-and-flow-control","short_label":"02 · TCP Receiver Wraparound And Flow Control","id":"domain_synthesis:02-tcp-receiver-wraparound-and-flow-control","title":"How do you track a never-ending line of packages when your ticket counter resets after a fixed limit?","question_and_purpose":"How can a receiver track an endless stream of packages and stop a fast sender from overflowing its shelf when ticket numbers wrap back to zero?","everyday_words":["ticket","loop","anchor","room","edge"],"layer_1_plain_answer":"Match each short ticket number to the full count closest to your current anchor position. Tell the sender both your next needed ticket and how much open room remains on your shelf, setting the far edge they may send. This breaks if packages in transit ever spread across half a full ticket loop, because two different laps look equally close to your anchor.","answer_changing_condition":"If the distance between the receiver's anchor and an arriving packet exceeds half of the 32-bit wrap cycle (2^31 bytes), the closest-match rule maps the packet to the wrong lap.","boundary":"Base TCPReceiver caps window_size at 65,535 bytes (16-bit header field without Window Scale) and cannot distinguish a delayed packet from a previous 2^32 wrap cycle if it lands inside the active window.","why_ladder":{"what_changed":"Mapped 64-bit absolute byte positions to 32-bit wrapping sequence numbers anchored at a random Initial Sequence Number (with SYN and FIN each occupying one sequence number) and paired each receiver acknowledgment with a 16-bit window_size advertisement.","why_it_helps":"Using the receiver's first unassembled byte as a local checkpoint resolves 32-bit wraparound in constant space, while advertising ackno and window_size restricts the sender to the exact byte range the receiver's buffer can currently hold.","why_that_matters":"Satisfies fixed 32-bit sequence and 16-bit window header width limits while still carrying arbitrarily long streams without overflowing receiver memory.","fundamental_limit":"boundary_constraint","simple_picture":"Reading a 12-hour wall clock to schedule deliveries: if you know it is currently 10:00 AM, a ticket marked '1:00' means 1:00 PM rather than 1:00 AM—as long as no package arrives more than six hours early or late.","disproof_test":"Unwrap a 32-bit sequence number whose true absolute offset from the checkpoint is 2^31 + 100 bytes; the unwrapper returns the wrong wrap epoch (off by 2^32), proving the half-cycle boundary limit."},"familiar_situation":{"example":"A deli counter with a 100-number paper ticket roll (00 to 99) and a waiting area that holds 10 people: when the clerk is serving ticket 98, a customer holding ticket 02 clearly came after 98, and the clerk stops handing out new tickets past 08 until seated customers leave.","what_analogy_does_not_preserve":"Deli tickets start at 00 and only represent customers, whereas TCP starts at a random 32-bit ISN and spends two extra ticket numbers on invisible start (SYN) and finish (FIN) control signals that are not payload bytes."},"concepts":[{"word":"ticket","meaning":"The compact 32-bit sequence number stamped on the wire for each byte and control marker."},{"word":"loop","meaning":"The full 2^32 cycle after which 32-bit ticket numbers wrap back around to zero."},{"word":"anchor","meaning":"The receiver's known 64-bit checkpoint (first unassembled byte) used to guess which lap a ticket belongs to."},{"word":"room","meaning":"The receiver's current free buffer capacity advertised to the sender as the window size."},{"word":"edge","meaning":"The left boundary (ackno) and right boundary (ackno + window size) defining allowed incoming bytes."}],"relationships":["Advancing the anchor moves both the unwrapping reference point and the left edge of the receiver's advertised window forward.","Shrinking available room pulls the right edge closer to the left edge, throttling the sender before buffer overflow occurs.","Consuming one sequence number for SYN and one for FIN ensures stream start and stream end are acknowledged with the same mechanism as data."],"mechanism":["Record the random Initial Sequence Number (ISN) from the first arriving SYN segment.","Unwrap each arriving 32-bit seqno to the 64-bit absolute sequence number closest to the current checkpoint (bytes_pushed + 1), then subtract 1 to get the Reassembler stream index.","Push payload bytes and FIN into the Reassembler without duplicating buffer state inside TCPReceiver.","Advertise ackno = wrap(1 + bytes_pushed + closed_fin_offset, ISN) and window_size = min(available_capacity, 65535) back to the sender."],"precise_terms":[{"term":"Wrap32","plain_anchor":"32-bit modular sequence-number wrapper type that converts to and from 64-bit absolute sequence numbers"},{"term":"Initial Sequence Number (ISN)","plain_anchor":"random 32-bit starting ticket number assigned to the SYN flag of a stream"},{"term":"ackno","plain_anchor":"left edge of the receiver window marking the next sequence number needed for reassembly"},{"term":"window_size","plain_anchor":"16-bit count of open buffer room beyond ackno (capped at UINT16_MAX = 65,535)"},{"term":"SYN / FIN sequence consumption","plain_anchor":"allocating one ticket number each to stream start and stream end so both are reliably acknowledged"}],"evidence":{"source":"research/deep-surveys/02-tcp-receiver-wraparound-and-flow-control.md","source_sha256":"b7bc3adf1b0f92fed9c1603c99a6a1b0da8e3ddef72a232bf843961050fc56a1","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/check2.txt (Pages 1, 3-7: Wrap32 wrap/unwrap, 3 indexing systems, TCPReceiver receive/send, UINT16_MAX window cap)","raw-material/auto-ingested/week-2-tcp.txt (Pages 7-8: SYN/FIN sequence consumption and TCP segment header fields)","raw-material/auto-ingested/sp23-midterm-ans.txt (Pages 2-3 Q1: Alice/Bob window-constrained segment exchange with SYN/FIN)"],"verification_script":"labs/lab02_tcp_receiver_wraparound.py","what_proof_does_not_establish":"Does not cover RFC 7323 TCP Window Scaling or PAWS timestamps for rejecting stale segments from prior wrap cycles on multi-gigabit links."},"challenge":"Why not just use a 64-bit sequence number in the TCP header and avoid wraparound completely? Because the 1981 TCP header format fixed the sequence field at 32 bits to save header bytes per packet; at 100 Gbit/s it wraps every ~0.34 seconds, so receivers must enforce the < 2^31 in-flight bound (or add timestamps).","transfer":{"scenario":"A factory conveyor stamps each box with a 3-digit counter (000 to 999) that wraps back to 000 after 999. The inspection station's current anchor is box #1,995, and a side chute can hold at most 50 boxes.","question":"If a box stamped '010' arrives, which full box number is it, and how far ahead can boxes be in flight before the 3-digit stamp becomes ambiguous?"},"rubric":{"strong":"Identifies '010' as box #2,010 (closest to 1,995 across the 1,000-box wrap) and explains that ambiguity starts once in-flight spread reaches half the modulus (500 boxes).","partial":"Correctly maps '010' to #2,010, but claims ambiguity only happens after a full 1,000-box cycle instead of half the cycle (500).","misconception":"Treats '010' as an old duplicate from box #10 because 10 is numerically smaller than 995."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/02-tcp-receiver-wraparound-and-flow-control.json","lab":{"lab_id":"lab02_tcp_receiver_wraparound","topic":"TCP Receiver 32-Bit Sequence Wraparound and Flow Control","fundamental_limit":"boundary_constraint","metrics":{"cat_wrap_example_verified":true,"safe_unwrap_tests_passed":39,"safe_unwrap_tests_total":39,"max_unambiguous_offset_bytes":2147483647,"beyond_half_cycle_true_abs":6443451044,"beyond_half_cycle_unwrapped_abs":2148483748,"ambiguity_epoch_error_bytes":4294967296,"window_cap_on_128KiB_buffer":65535},"takeaway":"All 39/39 Wrap32 wrap/unwrap checks across 3 wrap epochs succeeded strictly below 2^31 bytes; exceeding 2^31 by 100 bytes caused an exact 2^32 (4,294,967,296-byte) wrap-epoch error, while receiver window advertisement capped at UINT16_MAX (65535)."},"notebooklm":[{"filename":"02-tcp-receiver-wraparound-and-flow-control-clean-writeup.md","rel_path":"data/exports/notebooklm/02-tcp-receiver-wraparound-and-flow-control-clean-writeup.md","theme_slug":"02-tcp-receiver-wraparound-and-flow-control","kind":"clean_writeup","bytes":3350},{"filename":"02-tcp-receiver-wraparound-and-flow-control-notebooklm-source.md","rel_path":"data/exports/notebooklm/02-tcp-receiver-wraparound-and-flow-control-notebooklm-source.md","theme_slug":"02-tcp-receiver-wraparound-and-flow-control","kind":"notebooklm_source","bytes":12052},{"filename":"02-tcp-receiver-wraparound-and-flow-control-podcast-prompt.txt","rel_path":"data/exports/notebooklm/02-tcp-receiver-wraparound-and-flow-control-podcast-prompt.txt","theme_slug":"02-tcp-receiver-wraparound-and-flow-control","kind":"podcast_prompt","bytes":501}]},{"index":3,"num":"03","slug":"03-tcp-sender-retransmission-and-rtt-feedback","short_label":"03 · TCP Sender Retransmission And RTT Feedback","id":"domain_synthesis:03-tcp-sender-retransmission-and-rtt-feedback","title":"When a letter has no reply yet, how long should you wait before mailing another copy?","question_and_purpose":"When a sender gets no reply for a mailed packet, how should it decide when to resend without flooding a slow path or stalling on a lost packet?","everyday_words":["reply","timer","wait","copy","probe"],"layer_1_plain_answer":"Set a timer for the oldest unconfirmed packet and mail another copy only when the timer runs out. Double your wait after each missed reply so you do not flood a clogged road, and send a tiny probe if the receiver reports zero room. This breaks if you measure round-trip time from a resent copy, because you cannot tell which copy triggered the reply.","answer_changing_condition":"If a sender updates its round-trip timer estimate using an acknowledgment for a retransmitted packet, it cannot tell whether the reply came from the original or the resend, corrupting future timeouts.","boundary":"CS144 Checkpoint 3 uses a fixed initial_RTO_ms with exponential backoff rather than full RFC 6298 SRTT/RTTVAR tracking, and omits Fast Retransmit and congestion-window (cwnd) control.","why_ladder":{"what_changed":"Tracked all unacknowledged nonzero-length segments in an outstanding queue guarded by a single deterministic retransmission timer that doubles RTO on each consecutive timeout (when window_size > 0), resets on new ackno progress, and probes zero-size windows with a 1-byte push.","why_it_helps":"Resending only the earliest unacknowledged segment on timeout guarantees eventual delivery despite silent packet drops, doubling RTO backs off load during sustained loss bursts, and zero-window probing elicits fresh receiver feedback to prevent permanent deadlock.","why_that_matters":"Prevents both indefinite stalling from lost packets and self-inflicted congestion storms when network feedback is delayed or missing.","fundamental_limit":"feedback_or_delay","simple_picture":"Calling a friend across a noisy mountain valley: if you hear no echo after 2 seconds you shout once more, then wait 4 seconds, then 8 seconds so echoes do not pile up—and if they say 'hold on, hands full,' you gently tap every few seconds until they say they are ready.","disproof_test":"Inject a sudden RTT spike exceeding initial_RTO followed by a burst of drops; if a sender fails to double RTO on consecutive timeouts or samples RTT from ambiguous retransmissions, spurious retransmissions surge and throughput collapses."},"familiar_situation":{"example":"Confirming an RSVP by mail when postcards can get lost or delayed in transit: you set a reminder on your calendar for the earliest unanswered invite, double the reminder gap if two reminders go unanswered, and never guess mail transit speed from an invite you mailed twice.","what_analogy_does_not_preserve":"Mailed postcards carry discrete invitations, whereas TCP acknowledgments are cumulative over a continuous byte stream and also carry the receiver's current open buffer window in every reply."},"concepts":[{"word":"reply","meaning":"The receiver's cumulative acknowledgment confirming all bytes up to a given sequence number."},{"word":"timer","meaning":"The single countdown alarm guarding the oldest unacknowledged segment in flight."},{"word":"wait","meaning":"The retransmission timeout (RTO) duration before declaring the oldest segment missing."},{"word":"copy","meaning":"A retransmitted segment sent again because its timer expired before an acknowledgment arrived."},{"word":"probe","meaning":"A 1-byte segment sent when the receiver advertises window_size = 0 to provoke a fresh window update."}],"relationships":["Each consecutive timeout under a nonzero window doubles the wait duration to reduce load during loss bursts.","Receiving a reply that advances ackno clears acknowledged segments, resets the wait to initial_RTO, and restarts the timer if data remains in flight.","Retransmitting a segment creates ambiguity about which transmission produced a later reply, invalidating that reply as an RTT sample."],"mechanism":["Fill the receiver's advertised window via push() (treating window_size == 0 as 1 solely for a 1-byte probe) and store nonzero-length segments as outstanding.","Start the retransmission timer on transmission if not already running; advance elapsed time strictly via tick(ms_since_last_tick).","On timer expiration, retransmit the lowest-seqno outstanding segment; if window_size > 0, increment consecutive_retransmissions and double RTO; restart the timer.","On receive(msg) with strictly advancing ackno, drop fully acknowledged segments, reset RTO to initial_RTO_ms and consecutive_retransmissions to 0, and stop the timer if no segments remain in flight."],"precise_terms":[{"term":"Automatic Repeat Request (ARQ)","plain_anchor":"keep resending unacknowledged segments until cumulative replies confirm every byte"},{"term":"Retransmission Timeout (RTO)","plain_anchor":"the countdown wait before resending the oldest unconfirmed segment"},{"term":"Exponential backoff","plain_anchor":"doubling RTO (2^k * initial_RTO) after each consecutive timeout under a nonzero window"},{"term":"Zero-window probe","plain_anchor":"1-byte segment sent when window_size is 0 so the receiver replies with updated room"},{"term":"Karn's algorithm","plain_anchor":"rule forbidding RTT updates from replies to retransmitted copies to avoid timing ambiguity"}],"evidence":{"source":"research/deep-surveys/03-tcp-sender-retransmission-and-rtt-feedback.md","source_sha256":"c7b747734c8209d2a8fd9081724ecd3921765139dbd53f9fd53d9c6e1b710be3","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/check3.txt (Pages 2-6: ARQ, deterministic tick(), RTO timer rules, exponential backoff, zero-window probe, empty segments)","raw-material/auto-ingested/check4.txt (Pages 2-3: empirical MinRTT/MaxRTT spread, RTT autocorrelation, bursty loss autocorrelation)","raw-material/auto-ingested/week-2-tcp.txt (Pages 3-4: ACK, timer, timeout, retransmission, sequence number)","raw-material/auto-ingested/sp23-midterm-ans.txt (Page 2 Q1: initial assumed window size of 1)"],"verification_script":"labs/lab03_tcp_sender_retransmission.py","what_proof_does_not_establish":"Does not prove optimal throughput under high-BDP paths without Fast Retransmit or SACK, nor does ICMP ping measurement in check4 prove identical queueing behavior for TCP flows."},"challenge":"If a receiver advertises window_size = 0, why shouldn't the sender also double RTO when its 1-byte probe is unacknowledged? Because a zero window means the receiver's application is temporarily slow, not that the network is congested—backing off aggressively would delay recovery long after the receiver frees space.","transfer":{"scenario":"A warehouse dispatches delivery vans to a store over a foggy mountain road where receipts can be delayed or lost. When a van's receipt is late, the dispatcher sends a second van with the same cargo, and 10 minutes later a receipt finally arrives.","question":"Should the dispatcher use that receipt to estimate current road travel time, and what happens if the store calls to say its loading dock is full (zero space)?"},"rubric":{"strong":"Refuses to update the travel-time estimate because the receipt could belong to either the first or second van (Karn's ambiguity), and sends periodic small probes without exponential congestion backoff when the dock is full so it learns when space opens.","partial":"Spots that the receipt timing is ambiguous, but stops sending completely when the dock reports zero space, causing permanent deadlock if the 'dock open' notice is lost.","misconception":"Assumes the receipt must belong to the second van (making the road look falsely fast) and shrinks the timeout, triggering a cascade of duplicate vans."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/03-tcp-sender-retransmission-and-rtt-feedback.json","lab":{"lab_id":"lab03_tcp_sender_retransmission","topic":"TCP Sender Retransmission, Exponential Backoff, and RTT Feedback","fundamental_limit":"feedback_or_delay","metrics":{"initial_rto_ms":100,"backoff_rto_sequence_ms":[100,200,400,800],"zero_window_probe_bytes":1,"zero_window_rto_unchanged":true,"naive_spurious_retransmits":5,"naive_corrupted_srtt_ms":66.46,"karns_spurious_retransmits":3,"karns_final_srtt_ms":98.75},"takeaway":"Under 3 consecutive losses, RTO doubled deterministically ([100, 200, 400, 800] ms) while zero-window probing sent 1-byte probes without backoff; during an 80->160 ms RTT spike, naive RTT sampling corrupted SRTT to 66.46 ms (5 spurious retransmits) vs. Karn's rule (3 spurious retransmit, SRTT=98.75 ms)."},"notebooklm":[{"filename":"03-tcp-sender-retransmission-and-rtt-feedback-clean-writeup.md","rel_path":"data/exports/notebooklm/03-tcp-sender-retransmission-and-rtt-feedback-clean-writeup.md","theme_slug":"03-tcp-sender-retransmission-and-rtt-feedback","kind":"clean_writeup","bytes":3626},{"filename":"03-tcp-sender-retransmission-and-rtt-feedback-notebooklm-source.md","rel_path":"data/exports/notebooklm/03-tcp-sender-retransmission-and-rtt-feedback-notebooklm-source.md","theme_slug":"03-tcp-sender-retransmission-and-rtt-feedback","kind":"notebooklm_source","bytes":12222},{"filename":"03-tcp-sender-retransmission-and-rtt-feedback-podcast-prompt.txt","rel_path":"data/exports/notebooklm/03-tcp-sender-retransmission-and-rtt-feedback-podcast-prompt.txt","theme_slug":"03-tcp-sender-retransmission-and-rtt-feedback","kind":"podcast_prompt","bytes":483}]},{"index":4,"num":"04","slug":"04-packet-switching-buffers-and-queueing","short_label":"04 · Packet Switching Buffers And Queueing","id":"domain_synthesis:04-packet-switching-buffers-and-queueing","title":"Why does adding a bigger waiting room make everyone wait longer without speeding up the checkout?","question_and_purpose":"Why does giving a router a much larger packet buffer often double or triple waiting time without increasing how fast data crosses the bottleneck link?","everyday_words":["line","gate","burst","wait","cap"],"layer_1_plain_answer":"A link can only push packets through its exit gate at a fixed speed. When a burst arrives faster than the gate drains, extra packets sit in line and add wait time. Raising the buffer cap lets loss-driven senders pack the line deeper without speeding up the gate. This changes when arrivals come in brief isolated bursts smaller than the cap, where the extra space absorbs the spike without drops.","answer_changing_condition":"If traffic consists of short, isolated bursts whose long-run arrival rate stays below link capacity, a larger buffer absorbs bursts without persistent standing queues; under persistent loss-based flows, an oversized FIFO buffer fills completely and inflates queueing delay.","boundary":"The 1-BDP sizing rule applies to a single synchronized AIMD flow; deterministic WFQ + leaky-bucket delay guarantees require end-to-end router coordination rarely deployed on the public Internet.","why_ladder":{"what_changed":"Modeled router queues with cumulative arrival/departure curves Q(t) = A(t) - D(t), sized single-AIMD buffers to 1 BDP (r2 * MinRTT), and introduced Weighted Fair Queueing plus (sigma, rho) leaky-bucket regulation to bound per-flow queueing delay.","why_it_helps":"Capping queue occupancy near 1 BDP (or signaling early drops via AQM) keeps the bottleneck link busy after an AIMD halving without letting standing queues grow to multi-hundred-millisecond delays, while WFQ + leaky buckets isolate flows from each other's bursts.","why_that_matters":"Directly bounds the physical waiting time packets spend behind slower serialization gates instead of converting congestion into unbounded latency.","fundamental_limit":"waiting_or_movement","simple_picture":"A single-lane tollbooth that serves 10 cars per minute: paving a 500-car holding lot before the booth never lets 11 cars per minute pass, it only forces every new driver to sit in a 50-minute line once drivers keep entering until the lot overflows.","disproof_test":"Drive a persistent loss-based flow into a bottleneck link with a 1-BDP/AQM buffer versus a 10-BDP drop-tail FIFO buffer; if the 10-BDP buffer fails to increase link utilization while multiplying mean queueing delay proportionally to queue occupancy (Little's Law), the explanation holds—and if it increases throughput above link rate R, the explanation is disproved."},"familiar_situation":{"example":"A coffee shop with one espresso machine serving 1 drink per minute: allowing 60 online orders to stack on the counter instead of capping the queue at 6 does not pull shots any faster—it just makes every customer wait an hour for lukewarm coffee.","what_analogy_does_not_preserve":"Coffee customers see the long line and walk away immediately, whereas loss-based TCP senders only learn the buffer is full when a packet is actually dropped (or explicitly marked), one round-trip time later."},"concepts":[{"word":"line","meaning":"The packets waiting in a router's output buffer, measured as Q(t) = A(t) - D(t)."},{"word":"gate","meaning":"The outgoing bottleneck link whose fixed service rate R caps how fast packets leave."},{"word":"burst","meaning":"Back-to-back packets arriving faster than the outgoing gate can serialize them."},{"word":"wait","meaning":"The queueing delay d(t) a packet spends sitting behind earlier packets before transmission."},{"word":"cap","meaning":"The maximum buffer size B (or AQM threshold) before packets are dropped to signal senders to slow down."}],"relationships":["Total one-way delay equals propagation delay (l/c) plus serialization delay (p/r) plus dynamic queueing delay Q(t) summed across hops.","By Little's Law, average queueing delay scales directly with average standing queue occupancy divided by link throughput.","Pairing a (sigma, rho) leaky-bucket regulator with WFQ service rate phi*R > rho and buffer b > sigma guarantees zero drops and bounded queueing delay <= b/(phi*R) per router."],"mechanism":["Packets arrive at a store-and-forward switch at ingress rate r1 and must finish arriving before departing on egress link r2.","Whenever cumulative arrivals A(t) outpace cumulative departures D(t), queue occupancy Q(t) = A(t) - D(t) builds and every subsequent FIFO packet waits Q(t)/r2.","Under loss-based AIMD, a single flow needs buffer B = 1 BDP so halving cwnd from 2 BDP to 1 BDP leaves the link full; buffer space beyond 1 BDP only adds standing queueing delay (bufferbloat).","Active Queue Management (dropping/marking early) or WFQ + leaky-bucket shaping prevents standing queues from inflating delay for interactive flows."],"precise_terms":[{"term":"Bandwidth-Delay Product (BDP)","plain_anchor":"link rate times minimum round-trip time (r2 * MinRTT), the exact bytes needed to keep the pipe full with zero standing line"},{"term":"Bufferbloat","plain_anchor":"excessive waiting time caused by oversized drop-tail FIFO caps that let persistent senders fill huge queues"},{"term":"Little's Law","plain_anchor":"steady-state identity linking average line length to arrival rate times average wait (Q_bar = lambda * d_bar)"},{"term":"Weighted Fair Queueing (WFQ)","plain_anchor":"packet scheduler approximating bit-by-bit weighted sharing so each flow gets at least rate phi_i * R"},{"term":"(sigma, rho) leaky-bucket regulator","plain_anchor":"traffic shaper capping any flow to at most sigma + rho*t bits over any interval t to bound bursts"}],"evidence":{"source":"research/deep-surveys/04-packet-switching-buffers-and-queueing.md","source_sha256":"4c948db2eeefc0306055ec32f9518e9b43df3426e14224ca74ea23218eb94648","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/week-3-packet-switching-a.txt (Pages 3-15: delay decomposition, A(t)/D(t) queue model; Pages 33-57: WFQ, leaky-bucket (sigma, rho) delay bounds)","raw-material/auto-ingested/21fa-midterm-ans.txt (Pages 9-15 Q6-Q7: per-flow RR max-min fairness, delay components, AIMD 1-BDP optimal buffer)","raw-material/auto-ingested/sp23-midterm-ans.txt (Pages 4-5 Q2-Q3: two-hop store-and-forward 9 ms queueing delay, 300 kbit BDP and 600 kbit Wmax)"],"verification_script":"labs/lab04_packet_switching_buffers.py","what_proof_does_not_establish":"Does not derive the O(BDP/sqrt(N)) multi-flow core-router buffer rule or analyze modern pacing/BBR congestion control beyond loss-based AIMD and AQM."},"challenge":"If a bigger buffer causes more delay, why not set every router buffer to zero? Because with zero buffer, any two packets arriving simultaneously from faster ingress links (r1 > r2) immediately collide and drop, starving the outgoing link whenever traffic is even slightly bursty.","transfer":{"scenario":"A hospital radiology lab can scan exactly 4 patients per hour. To avoid turning walk-ins away, management expands the waiting room from 4 chairs to 40 chairs, while doctors keep referring patients until the waiting room reports full.","question":"How will expanding the waiting room change patients scanned per hour and average wait time, and what rule would keep the scanner busy without 10-hour waits?"},"rubric":{"strong":"Predicts throughput stays capped at 4 patients/hour while average wait explodes up to ~10 hours (Little's Law), and recommends capping the queue (or signaling doctors early before the room fills) plus pacing arrivals to match the 4/hour service rate.","partial":"Correctly notes that wait times will rise, but still assumes a bigger waiting room increases total patients scanned per hour.","misconception":"Believes 40 chairs will reduce patient wait time by giving everyone a place to sit and preventing turn-aways."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/04-packet-switching-buffers-and-queueing.json","lab":{"lab_id":"lab04_packet_switching_buffers","topic":"Packet Switching, Router Buffers, Queueing Delay, and Scheduling","fundamental_limit":"waiting_or_movement","metrics":{"sp23_single_pkt_delay_ms":161.0,"sp23_back_to_back_queue_delay_ms":9.0,"deep_fifo_10bdp_utilization_pct":100.0,"deep_fifo_10bdp_mean_delay_ticks":32.15,"deep_fifo_10bdp_littles_delay_ticks":33.87,"one_bdp_utilization_pct":100.0,"one_bdp_mean_delay_ticks":5.51,"aqm_utilization_pct":96.2,"aqm_mean_delay_ticks":2.03,"bufferbloat_delay_inflation_ratio":15.84},"takeaway":"Deep 10-BDP drop-tail FIFO achieved 100.0% utilization but inflated mean queueing delay to 32.15 ticks (15.84x higher than AQM's 2.03 ticks at 96.2% utilization), matching Little's Law (predicted 33.87 ticks) and confirming sp23 Q2 (161 ms end-to-end, 9 ms back-to-back queueing delay)."},"notebooklm":[{"filename":"04-packet-switching-buffers-and-queueing-clean-writeup.md","rel_path":"data/exports/notebooklm/04-packet-switching-buffers-and-queueing-clean-writeup.md","theme_slug":"04-packet-switching-buffers-and-queueing","kind":"clean_writeup","bytes":3713},{"filename":"04-packet-switching-buffers-and-queueing-notebooklm-source.md","rel_path":"data/exports/notebooklm/04-packet-switching-buffers-and-queueing-notebooklm-source.md","theme_slug":"04-packet-switching-buffers-and-queueing","kind":"notebooklm_source","bytes":12669},{"filename":"04-packet-switching-buffers-and-queueing-podcast-prompt.txt","rel_path":"data/exports/notebooklm/04-packet-switching-buffers-and-queueing-podcast-prompt.txt","theme_slug":"04-packet-switching-buffers-and-queueing","kind":"podcast_prompt","bytes":497}]},{"index":5,"num":"05","slug":"05-congestion-control-aimd-bbr-and-fairness","short_label":"05 · Congestion Control AIMD BBR And Fairness","id":"domain_synthesis:05-congestion-control-aimd-bbr-and-fairness","title":"Why do polite senders share a crowded road without a traffic cop, and what breaks when one cheats?","question_and_purpose":"How can independent senders share a narrow data pipe without a central traffic cop, and what breaks when one sender refuses to slow down?","everyday_words":["pipe","drop","share","pace","cheat"],"layer_1_plain_answer":"Each sender tests the shared pipe by raising its pace slowly and cutting it in half at the first drop. Because every polite sender adds one small step and cuts by half, their shares move toward an even split. This balance breaks if one sender decides to cheat and ignores drops, or if the pipe drops messages from noise instead of crowding.","answer_changing_condition":"AIMD convergence assumes synchronized loss signals on a shared bottleneck, voluntary end-host compliance, and congestion-caused drops rather than random wireless bit errors.","boundary":"AIMD convergence assumes synchronized loss signals on a shared bottleneck, voluntary end-host compliance, and congestion-caused drops rather than random wireless bit errors.","why_ladder":{"what_changed":"Senders enforce a second self-clocked congestion window (cwnd) alongside the receiver window, growing linearly by one segment per round trip (additive increase) and halving on inferred packet loss (multiplicative decrease) after an initial slow-start phase.","why_it_helps":"Adding a fixed step moves both flows up equally while halving shrinks the larger flow's window by more bytes than the smaller flow's, narrowing their absolute gap on every congestion cycle without requiring senders to know the link rate or flow count.","why_that_matters":"It addresses the incentive_or_proxy_gap limit because end hosts cannot directly observe router queues or other flows; they must rely on packet loss as a noisy proxy and on voluntary mutual compliance unless routers enforce per-flow queueing.","fundamental_limit":"incentive_or_proxy_gap","simple_picture":"Two people pouring water into one shared funnel add one cup each turn until the funnel overflows, then both cut their pour in half; if one person refuses to cut back, the polite pourer gets pushed down to a trickle.","disproof_test":"Run two flows through a shared FIFO bottleneck: if replacing AIMD with multiplicative increase and multiplicative decrease (MIMD) still drove an unequal 80/20 split to Jain fairness near 1.0, or if an uncooperative non-backing-off flow failed to starve an AIMD peer, this explanation would be falsified."},"familiar_situation":{"example":"Drivers merging onto a single-lane bridge speed up slowly when traffic flows and tap the brakes hard whenever brake lights flash ahead, letting separate lanes settle into a steady rhythm.","what_analogy_does_not_preserve":"Drivers can see brake lights before a crash, whereas loss-based TCP senders only learn about crowding after a router buffer actually overflows and drops a packet, and uncooperative senders face no physical collision penalty."},"concepts":[{"word":"pipe","meaning":"The narrowest shared network link and its waiting buffer between sender and receiver."},{"word":"drop","meaning":"A missing message caused when a full waiting buffer discards incoming data."},{"word":"share","meaning":"The fraction of the narrowest link's delivery rate that one flow receives."},{"word":"pace","meaning":"How many unacknowledged bytes a sender keeps in flight at one time."},{"word":"cheat","meaning":"Refusing to cut the sending pace when drops signal crowding."}],"relationships":["Raising the sending pace past the pipe's capacity plus buffer size causes a drop at the bottleneck queue.","Additive increase paired with multiplicative decrease shrinks the share gap between two cooperating flows after every drop.","A flow that chooses to cheat captures capacity released by polite flows whenever the router uses a single shared FIFO queue."],"mechanism":["Step 1: Start with a small congestion window (3 segments) and double each round trip (slow-start) until the first inferred loss.","Step 2: On each acknowledged segment, grow cwnd linearly by one segment per round trip (additive increase) while self-clocking sends to returning acknowledgments.","Step 3: On inferred loss (timeout or later segments acknowledged), halve cwnd (multiplicative decrease) so larger flows yield more capacity than smaller flows.","Step 4: If a router isolates flows with per-flow fair queueing, each flow is capped at its fair share even without voluntary backoff; otherwise, an aggressive flow breaks fairness."],"precise_terms":[{"term":"Congestion Window (cwnd)","plain_anchor":"the sender's self-imposed cap on how many unacknowledged bytes stay in flight"},{"term":"Bandwidth-Delay Product (BDP)","plain_anchor":"the exact amount of data needed to keep the pipe full with an empty waiting queue"},{"term":"AIMD (Additive Increase, Multiplicative Decrease)","plain_anchor":"raising the pace by one fixed step per round trip and cutting it in half on a drop"},{"term":"Jain's Fairness Index","plain_anchor":"a score from 0 to 1 showing how evenly competing flows divide the shared pipe"},{"term":"Max-Min vs. Proportional Fairness","plain_anchor":"different rules for dividing a multi-link pie between single-hop and multi-hop flows"}],"evidence":{"source":"research/deep-surveys/05-congestion-control-aimd-bbr-and-fairness.md","inspection_scope":"complete_source_read","what_proof_does_not_establish":"CS144 week-4 handouts and exams establish single-bottleneck BDP, AIMD/slow-start mechanics, and multi-hop fairness allocations, but do not formally prove BBR stability under heterogeneous RTTs or real-world Internet traffic mixes.","source_sha256":"ef77852fcfaaaa5a1279bf5f1706eae1a7560a4b887cf92215fd6501c18217d5"},"challenge":"Objection: Why not simply tell senders a fixed rate instead of using a window? Check: CS144 week-4 shows that even a 1% rate overestimate causes unbounded queue growth, whereas a window self-clocks to returning acknowledgments.","transfer":{"scenario":"A neighborhood water main serves two houses with no meter per house. Both homeowners agree to open their taps one notch per minute and close them halfway whenever water pressure drops. A third resident installs a pump that stays wide open regardless of pressure.","question":"Predict what happens to the two polite homeowners' water share, and name what central guard is missing."},"rubric":{"strong":"Predicts that the polite homeowners repeatedly halve their tap openings until they are starved by the unthrottled pump, and identifies per-house flow isolation (analogous to fair queueing) as the missing enforcement guard.","partial":"Notes that the third resident gets most of the water without explaining that the polite users' multiplicative backoff actively surrenders capacity to the non-cooperating pump.","misconception":"Claims that pressure drops will automatically force the pump to share equally without any per-house valve or policing."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/05-congestion-control-aimd-bbr-and-fairness.json","lab":{"lab_id":"lab05_congestion_control_aimd_bbr","topic":"Congestion Control, AIMD, Rate/Delay Probing, and Fairness","fundamental_limit":"incentive_or_proxy_gap","metrics":{"cs144_bdp_example_kb":62.5,"initial_jain_fairness_80_20":0.7353,"aimd_final_jain_fairness":1.0,"aimd_final_windows":[25.0,25.0],"mimd_final_jain_fairness":0.735294,"mimd_final_windows":[40.71,10.18],"cheater_scenario_jain_fairness":0.529,"polite_flow_share_pct":2.82,"cheater_flow_share_pct":97.18},"takeaway":"Starting from an 80/20 split (Jain=0.7353), cooperating AIMD flows converge to Jain=1.0, while MIMD stays stuck at Jain=0.7353. When one flow cheats on loss backoff, the polite AIMD flow is starved to 2.82% vs. 97.18%, exposing the voluntary-compliance incentive gap."},"notebooklm":[{"filename":"05-congestion-control-aimd-bbr-and-fairness-clean-writeup.md","rel_path":"data/exports/notebooklm/05-congestion-control-aimd-bbr-and-fairness-clean-writeup.md","theme_slug":"05-congestion-control-aimd-bbr-and-fairness","kind":"clean_writeup","bytes":3559},{"filename":"05-congestion-control-aimd-bbr-and-fairness-notebooklm-source.md","rel_path":"data/exports/notebooklm/05-congestion-control-aimd-bbr-and-fairness-notebooklm-source.md","theme_slug":"05-congestion-control-aimd-bbr-and-fairness","kind":"notebooklm_source","bytes":13335},{"filename":"05-congestion-control-aimd-bbr-and-fairness-podcast-prompt.txt","rel_path":"data/exports/notebooklm/05-congestion-control-aimd-bbr-and-fairness-podcast-prompt.txt","theme_slug":"05-congestion-control-aimd-bbr-and-fairness","kind":"podcast_prompt","bytes":501}]},{"index":6,"num":"06","slug":"06-arp-link-layer-and-network-interface","short_label":"06 · ARP Link Layer And Network Interface","id":"domain_synthesis:06-arp-link-layer-and-network-interface","title":"How does a computer find the local door for a global address without shouting every time?","question_and_purpose":"How does a machine send a message one hop across a local wire when it only knows the next neighbor's global address, without shouting on every message?","everyday_words":["shout","note","wait","door","expire"],"layer_1_plain_answer":"When a machine does not know which local door matches a neighbor's address, it sends one shout to the room and makes outbound messages wait. Once the neighbor answers, the machine writes a short note linking that address to the door and sends the waiting messages. That note must expire after a brief time, or messages will go to the wrong door if the neighbor moves.","answer_changing_condition":"ARP only resolves addresses within a single local broadcast domain and relies on unauthenticated replies, so a malicious local host can poison the cache with a false Ethernet address.","boundary":"ARP only resolves addresses within a single local broadcast domain and relies on unauthenticated replies, so a malicious local host can poison the cache with a false Ethernet address.","why_ladder":{"what_changed":"The NetworkInterface separates global IP datagrams from single-hop Ethernet frames using an on-demand ARP lookup table with a 30-second soft-state TTL, a 5-second per-IP request rate limit, passive learning from both requests and replies, and a pending datagram queue.","why_it_helps":"Caching learned IP-to-Ethernet mappings eliminates repeated broadcast lookups on subsequent packets, while the 5-second throttle prevents bursty traffic from flooding the local wire with duplicate ARP requests before the first reply returns.","why_that_matters":"It resolves the information limit because a 32-bit IP address carries zero bits telling which physical 48-bit Ethernet card currently owns that address on the local link, yet permanent static tables would break whenever hardware or leases change.","fundamental_limit":"information","simple_picture":"A mail carrier enters an office hallway holding a letter for 'Alex' without knowing the room number, calls out once, writes 'Alex = Room 4' on a sticky note that fades after 30 seconds, and drops off the whole stack of Alex's letters once Alex answers.","disproof_test":"Send a burst of 10 datagrams to an unknown next-hop IP within 1 second: if the interface emits 10 ARP broadcasts instead of 1, or fails to flush all 10 queued datagrams upon receiving the ARP reply, or still delivers frames using a stale MAC after 30 seconds without re-querying, this model is falsified."},"familiar_situation":{"example":"A receptionist paging a visiting guest over an intercom once, holding five packages at the desk until the guest walks up, and remembering their desk for the rest of the half hour.","what_analogy_does_not_preserve":"In an office, only the receptionist hears the answer; on an Ethernet broadcast link, the neighbor also learns the caller's Ethernet address directly from the incoming ARP request, avoiding a second lookup in reverse."},"concepts":[{"word":"shout","meaning":"A broadcast query sent to every machine on the local link asking who owns an IP address."},{"word":"note","meaning":"A temporary cache entry linking a next-hop IP address to its local Ethernet address."},{"word":"wait","meaning":"Holding outbound IP datagrams in a queue until the missing local address arrives."},{"word":"door","meaning":"The hardware Ethernet address identifying a specific network card on the local wire."},{"word":"expire","meaning":"Deleting a cached mapping after 30 seconds so stale entries are refreshed automatically."}],"relationships":["An unknown next-hop address triggers one broadcast shout and puts outbound messages into a wait queue.","Receiving an answer records a temporary note and flushes every message waiting for that door.","Letting each note expire after 30 seconds forces a fresh lookup whenever a neighbor changes hardware or leaves."],"mechanism":["Step 1: On send_datagram(dgram, next_hop), if next_hop has an unexpired Ethernet entry in the cache, immediately encapsulate the IPv4 datagram in an Ethernet frame and transmit.","Step 2: On a cache miss, queue the datagram; if no ARP request for next_hop was sent within the last 5 seconds, broadcast an ARP request and record the request timestamp.","Step 3: On recv_frame(frame), ignore frames not addressed to our Ethernet address or broadcast; for valid ARP frames (both requests and replies), cache the sender's IP-to-Ethernet mapping for 30 seconds and flush queued datagrams for that IP.","Step 4: If the inbound ARP frame is a request for our IP address, send a unicast ARP reply; on tick(ms), expire cache mappings older than 30 seconds and drop unresolvable queued datagrams past the 5-second window."],"precise_terms":[{"term":"NetworkInterface","plain_anchor":"the bridge that wraps global Internet datagrams into single-hop local frames"},{"term":"Address Resolution Protocol (ARP)","plain_anchor":"the local shout-and-reply protocol that maps a next-hop IP address to a hardware door"},{"term":"Soft State (30-second TTL)","plain_anchor":"temporary notes that expire automatically and rebuild themselves after a restart"},{"term":"ARP Request Rate Limit (5 seconds)","plain_anchor":"the pause rule that stops a burst of packets from repeating the same shout"},{"term":"Next-Hop IP vs. Ultimate Destination IP","plain_anchor":"the local neighbor receiving the next hop versus the far-away final recipient"}],"evidence":{"source":"research/deep-surveys/06-arp-link-layer-and-network-interface.md","inspection_scope":"complete_source_read","what_proof_does_not_establish":"CS144 Checkpoint 5 specifies IPv4-over-Ethernet ARP with fixed 30-second cache and 5-second retry timers, but does not cover IPv6 Neighbor Discovery, gratuitous ARP, or ICMP host-unreachable error generation.","source_sha256":"2c721cbf93337eb64f1628be5bce7bddfc327571b1f28cdca9d47ca705876967"},"challenge":"Objection: Why not cache IP-to-Ethernet mappings forever once learned? Check: CS144 Checkpoint 5 treats the table as expiring soft state because DHCP leases or replaced network cards reassign IP addresses to new hardware.","transfer":{"scenario":"A warehouse robot delivers bins to packing stations labeled by worker names, but each worker moves to a different bay every hour. The robot broadcasts a bay query when it does not know a worker's bay and caches the answer permanently.","question":"Predict what happens when a worker switches bays, and name the missing soft-state guard."},"rubric":{"strong":"Predicts that the robot keeps delivering bins to the worker's old bay (blackholing deliveries) until restarted, and names an expiring TTL (soft-state cache timeout) as the missing guard.","partial":"Notes that bins go to the wrong bay after a move without connecting it to the absence of cache expiration and automatic re-resolution.","misconception":"Claims the robot should broadcast a query before every single bin delivery, ignoring the broadcast storm and latency cost."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/06-arp-link-layer-and-network-interface.json","lab":{"lab_id":"lab06_arp_network_interface","topic":"ARP, the Link Layer, and the Network Interface","fundamental_limit":"information","metrics":{"burst_datagrams_sent":6,"burst_arp_requests_emitted":1,"burst_arp_requests_throttled":5,"queued_before_arp_reply":6,"flushed_ipv4_frames_after_reply":6,"arp_requests_after_cache_hit":1,"cache_expired_after_30s_ttl":true,"arp_requests_after_30s_expiry":2,"unresolvable_dgrams_dropped_after_5s":2},"takeaway":"A 6-datagram burst to an unknown next hop emitted only 1 ARP broadcast (5 throttled by the 5s rate limit), flushed all 6 queued datagrams upon ARP reply, served subsequent packets from cache, and cleanly expired soft state after the 30s TTL."},"notebooklm":[{"filename":"06-arp-link-layer-and-network-interface-clean-writeup.md","rel_path":"data/exports/notebooklm/06-arp-link-layer-and-network-interface-clean-writeup.md","theme_slug":"06-arp-link-layer-and-network-interface","kind":"clean_writeup","bytes":3533},{"filename":"06-arp-link-layer-and-network-interface-notebooklm-source.md","rel_path":"data/exports/notebooklm/06-arp-link-layer-and-network-interface-notebooklm-source.md","theme_slug":"06-arp-link-layer-and-network-interface","kind":"notebooklm_source","bytes":12475},{"filename":"06-arp-link-layer-and-network-interface-podcast-prompt.txt","rel_path":"data/exports/notebooklm/06-arp-link-layer-and-network-interface-podcast-prompt.txt","theme_slug":"06-arp-link-layer-and-network-interface","kind":"podcast_prompt","bytes":481}]},{"index":7,"num":"07","slug":"07-ip-routing-lpm-and-bgp-internet","short_label":"07 · IP Routing LPM And BGP Internet","id":"domain_synthesis:07-ip-routing-lpm-and-bgp-internet","title":"How do independent networks pick paths across the world without a central map or boss?","question_and_purpose":"How can thousands of separate networks steer packets across the globe without storing every address or obeying one central boss?","everyday_words":["rule","specific","border","pay","loop"],"layer_1_plain_answer":"Each router groups addresses into short prefix rules and always picks the most specific rule that matches, dropping any packet that stays in a loop too long. Between independent networks, border routers share full paths and filter them by who will pay whom. That works until competing business rules hide a shorter path or a broken link sends bad distance rumors.","answer_changing_condition":"Policy-driven BGP routing prioritizes commercial agreements and local preference over physical shortest paths, and standard BGP lacks cryptographic route validation.","boundary":"Policy-driven BGP routing prioritizes commercial agreements and local preference over physical shortest paths, and standard BGP lacks cryptographic route validation.","why_ladder":{"what_changed":"Routers combine hierarchical Longest-Prefix Match (LPM) forwarding and TTL hop limits in the data plane with policy-filtered path-vector advertisements (BGP) across Autonomous Systems in the control plane.","why_it_helps":"Aggregating addresses into prefixes lets routers summarize millions of hosts in one rule while still overriding exceptions with longer prefixes, and advertising full AS paths lets each network detect loops and enforce customer-provider-peer export filters locally.","why_that_matters":"It addresses the boundary_constraint limit because no router can hold flat routes for all four billion IPv4 addresses and no single authority controls all Autonomous Systems, so every packet and route must respect finite table boundaries, TTL limits, and commercial AS borders.","fundamental_limit":"boundary_constraint","simple_picture":"A postal sorting room has one broad bin for 'California', a more specific bin for 'Stanford 94305', and a stamp that cancels any letter passed more than 64 times, while separate courier companies only hand off bags to partners who pay them.","disproof_test":"Feed a router overlapping /0, /16, and /24 prefixes plus a packet with TTL=1: if the router picks the shorter /16 rule over /24, forwards the TTL=1 packet instead of dropping it, or if naive distance-vector avoids count-to-infinity on a link cut without split-horizon or full path vectors, this explanation is falsified."},"familiar_situation":{"example":"Regional rail companies run their own train lines and only sell through-tickets to paying partners or equal-size peers, while each station sign points passengers to the most specific matching city or default regional hub.","what_analogy_does_not_preserve":"Train passengers see their entire itinerary at purchase time, whereas an IP packet only carries its final destination address and relies on each independent router along the way to make a local longest-prefix decision."},"concepts":[{"word":"rule","meaning":"A table entry mapping a range of destination addresses to an outgoing link and next router."},{"word":"specific","meaning":"Matching more leading address bits so a narrower subnetwork rule overrides a broader default."},{"word":"border","meaning":"The handoff point where one independently managed network connects to another."},{"word":"pay","meaning":"The customer-to-provider money flow that decides which routes a network advertises to neighbors."},{"word":"loop","meaning":"A circular path where routers bounce a packet back and forth until its hop limit hits zero."}],"relationships":["Choosing the most specific matching rule allows a small subnetwork exception to override a broad default route.","Decrementing a packet's hop counter at each router prevents a transient forwarding loop from circulating forever.","Filtering route announcements by who will pay whom stops a network from carrying free transit between two providers."],"mechanism":["Step 1: On each arriving IP datagram, compare the destination IP against all routing table prefixes on their leading prefix_length bits (handling /0 safely).","Step 2: Select the matching entry with the largest prefix_length (Longest-Prefix Match); if none matches, drop the datagram.","Step 3: Decrement the datagram's TTL; if TTL was 0 or reaches 0, drop it; otherwise pass it to the chosen NetworkInterface toward the next hop.","Step 4: Across Autonomous Systems, BGP routers advertise full AS paths subject to valley-free export policies (customer routes to all; provider and peer routes only to customers) and select routes by local preference, AS path length, MED, and hot-potato IGP cost."],"precise_terms":[{"term":"Longest-Prefix Match (LPM)","plain_anchor":"picking the most specific matching address rule out of overlapping prefix entries"},{"term":"Time-to-Live (TTL)","plain_anchor":"the hop counter decremented at each router that kills packets trapped in a loop"},{"term":"Autonomous System (AS)","plain_anchor":"an independently managed network behind its own administrative border"},{"term":"Border Gateway Protocol (BGP) Path-Vector","plain_anchor":"sharing the full list of traversed networks across borders to enforce pay policies and stop loops"},{"term":"Transit vs. Settlement-Free Peering","plain_anchor":"paying a provider for full reachability versus swapping customer routes for free between peers"}],"evidence":{"source":"research/deep-surveys/07-ip-routing-lpm-and-bgp-internet.md","inspection_scope":"complete_source_read","what_proof_does_not_establish":"CS144 Checkpoints 6–7 and routing-intro cover IPv4 LPM forwarding, Bellman-Ford convergence, and standard BGP valley-free policies, but do not model persistent BGP policy oscillations (Gao-Rexford violations) or IPv6 table scaling.","source_sha256":"e3473f9bddc6f38ee8489da00b7206c41bd372ad5a22bd7fc1d76023b6e1c3c3"},"challenge":"Objection: Why not simply pick the shortest hop count across the entire Internet? Check: CS144 routing-intro shows ASes are independent commercial entities—a network will not pay one provider to carry another provider's traffic even if that path has fewer hops.","transfer":{"scenario":"Three competing trucking firms share transfer depots. Firm B pays Firm A and Firm C for long-haul access. Firm A has a direct route to City X, and Firm C asks Firm B to haul City X freight from A to C because it is 50 miles shorter than C's own route.","question":"Predict whether Firm B will advertise Firm A's City X route to Firm C, and name the boundary constraint driving its decision."},"rubric":{"strong":"Predicts that Firm B will refuse to advertise Firm A's route to Firm C because B pays both A and C (transit boundary), so carrying traffic between two providers would cost B money with zero revenue.","partial":"Says Firm B will block the route to save money without distinguishing customer-provider transit export rules from shortest-distance routing.","misconception":"Claims Firm B must advertise the 50-mile shorter route so global shipping distance is minimized."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/07-ip-routing-lpm-and-bgp-internet.json","lab":{"lab_id":"lab07_ip_routing_lpm_bgp","topic":"IP Routing, Longest-Prefix Match, and the BGP Internet","fundamental_limit":"boundary_constraint","metrics":{"lpm_143_195_200_5_matched_prefix":19,"lpm_143_195_200_5_interface":"hs4_19","lpm_143_195_130_5_matched_prefix":18,"direct_subnet_next_hop":"192.168.0.2","default_route_interface":"default","ttl_1_packet_action":"DROP_TTL","naive_dv_count_to_infinity_rounds":14,"poison_reverse_convergence_rounds":1},"takeaway":"LPM selects /19 (hs4_19) and /18 over broader prefixes, resolves direct subnets to the destination IP (192.168.0.2), and drops TTL=1 packets (DROP_TTL). On a link cut, naive distance-vector counts to infinity in 14 rounds vs. 1 rounds with poison-reverse."},"notebooklm":[{"filename":"07-ip-routing-lpm-and-bgp-internet-clean-writeup.md","rel_path":"data/exports/notebooklm/07-ip-routing-lpm-and-bgp-internet-clean-writeup.md","theme_slug":"07-ip-routing-lpm-and-bgp-internet","kind":"clean_writeup","bytes":3590},{"filename":"07-ip-routing-lpm-and-bgp-internet-notebooklm-source.md","rel_path":"data/exports/notebooklm/07-ip-routing-lpm-and-bgp-internet-notebooklm-source.md","theme_slug":"07-ip-routing-lpm-and-bgp-internet","kind":"notebooklm_source","bytes":13197},{"filename":"07-ip-routing-lpm-and-bgp-internet-podcast-prompt.txt","rel_path":"data/exports/notebooklm/07-ip-routing-lpm-and-bgp-internet-podcast-prompt.txt","theme_slug":"07-ip-routing-lpm-and-bgp-internet","kind":"podcast_prompt","bytes":486}]},{"index":8,"num":"08","slug":"08-internet-security-tls-and-trust-boundaries","short_label":"08 · Internet Security TLS And Trust Boundaries","id":"domain_synthesis:08-internet-security-tls-and-trust-boundaries","title":"Why can a locked web connection still be fooled when we trust the wrong middleman?","question_and_purpose":"Why can an encrypted web session or global route still be hijacked even when the math of encryption is unbroken?","everyday_words":["lock","voucher","key","fake","detour"],"layer_1_plain_answer":"A lock protects your message only when you share a secret key with the real receiver, not an imposter. Because you cannot meet every website in person, you trust outside voucher issuers and open route signs. If any trusted issuer signs a fake voucher or a rogue network announces a shorter detour, an attacker can intercept traffic without breaking the lock.","answer_changing_condition":"Strong transport encryption cannot protect endpoints when a trusted CA or local root middlebox is compromised, when BGP hijacks unencrypted DNS/control traffic, or when protocol complexity introduces verification bugs like goto fail.","boundary":"Strong transport encryption cannot protect endpoints when a trusted CA or local root middlebox is compromised, when BGP hijacks unencrypted DNS/control traffic, or when protocol complexity introduces verification bugs like goto fail.","why_ladder":{"what_changed":"Internet security layers authenticated encryption (MAC/AEAD with shared session keys) and CA-signed certificates (TLS) over unauthenticated IP/BGP routing, while operational defenses add RPKI route origin validation and minimal-surface protocols like Mosh.","why_it_helps":"A shared secret key prevents an on-path attacker from forging valid MAC tags (unlike plain checksums that anyone can recompute), and cryptographic origin validation rejects unauthorized more-specific BGP prefix announcements before routers divert traffic.","why_that_matters":"It exposes the incentive_or_proxy_gap limit because users delegate identity and routing trust to proxies—173 root CAs, browser warning UIs, unauthenticated BGP neighbors, and vendor auto-updaters—whose commercial incentives often diverge from strict user security.","fundamental_limit":"incentive_or_proxy_gap","simple_picture":"You put cash in a tamper-proof lockbox, but you ask any one of 173 strangers to vouch for who holds the matching key, and you let anyone post a new road sign redirecting the delivery truck to a fake storefront.","disproof_test":"Simulate an on-path attacker against plaintext checksums vs. AEAD-authenticated TLS and against unauthenticated BGP vs. RPKI ROA filtering: if checksums blocked tampering, or if a compromised CA failed to impersonate a site, or if unvalidated BGP blocked a more-specific /24 hijack, this explanation would be falsified."},"familiar_situation":{"example":"A hotel guest checks a repair worker's badge signed by any one of 173 outside agencies, while the front desk silently accepts a local manager's master pass so corporate inspectors can enter rooms without triggering an alarm.","what_analogy_does_not_preserve":"A physical hotel intruder must enter one room at a time, whereas a stolen CA private key or a hijacked more-specific BGP prefix can impersonate or divert millions of remote users simultaneously across the globe."},"concepts":[{"word":"lock","meaning":"Authenticated encryption that hides message contents and rejects tampering using a shared secret."},{"word":"voucher","meaning":"A signed certificate from a trusted authority claiming a public key belongs to a website."},{"word":"key","meaning":"Secret cryptographic material used to prove identity or compute unforgeable message tags."},{"word":"fake","meaning":"A forged identity, route, or tampered message crafted by an active attacker."},{"word":"detour","meaning":"A rogue more-specific route announcement that pulls traffic away from the true destination."}],"relationships":["Sharing a secret key inside a lock stops an attacker from recomputing a valid tag after tampering, unlike an unkeyed checksum.","Compromising any single trusted voucher issuer lets an attacker mint a fake identity for any site without breaking encryption math.","Announcing a more-specific detour without route origin checks diverts traffic to a fake endpoint even before the lock is checked."],"mechanism":["Step 1: Replace unkeyed IP/TCP checksums (easily recomputed by an attacker) with a shared-secret MAC or AEAD cipher (such as AES-OCB or TLS record protection) so forged packets fail verification.","Step 2: During a TLS handshake, verify the server's certificate chain against trusted CAs and confirm the server holds the matching private key; rotating compromised keys protects future sessions, though non-PFS past recordings remain exposed.","Step 3: At the routing layer, validate BGP prefix announcements against cryptographic Route Origin Authorizations (RPKI ROAs) so an unauthorized AS cannot hijack a /23 block by announcing a more-specific /24.","Step 4: Minimize protocol complexity and delegated trust surfaces (fewer features, no unconsented auto-updates, explicit key-deletion confirmation) to close logic-bug and vendor-incentive gaps."],"precise_terms":[{"term":"MAC / AEAD Cipher","plain_anchor":"a keyed lock that binds integrity to a shared secret so attackers cannot forge tags"},{"term":"Certification Authority (CA)","plain_anchor":"one of roughly 173 outside voucher issuers that browsers trust to vouch for site keys"},{"term":"Forward Secrecy (PFS)","plain_anchor":"deleting old session keys after time u so stealing a later key cannot unlock past messages"},{"term":"BGP Prefix Hijack & RPKI ROA","plain_anchor":"diverting traffic with a fake more-specific detour versus checking cryptographic route ownership"},{"term":"Trust Boundary / Attack Surface","plain_anchor":"every middleman, feature, or silent updater whose failure can bypass the user's lock"}],"evidence":{"source":"research/deep-surveys/08-internet-security-tls-and-trust-boundaries.md","inspection_scope":"complete_source_read","what_proof_does_not_establish":"CS144 exams and Winstein's 2016 guide analyze TLS/CA compromise models, Mosh's minimal design, and the 2018 MyEtherWallet BGP hijack, but do not measure post-2023 global RPKI deployment rates or TLS 1.3 Certificate Transparency adoption.","source_sha256":"ee7d5e1eef3cb8839b3e91ea2ffcf1cf878e4a01dac119e9c915bc21b8926c8d"},"challenge":"Objection: Doesn't writing TLS in a memory-safe language solve these security failures? Check: Winstein's guide audits 17 real TLS and SSH bugs and shows memory safety would have prevented only 3, because most failures were verification logic flaws and misaligned trust proxies.","transfer":{"scenario":"A company lets any of 50 regional offices issue visitor badges that open every lab door. To avoid annoying employees during badge scans, the door vendor disables badge-revocation warnings when a local contractor badge overrides a restricted lab pin.","question":"Predict how an attacker bypasses the lab lock without picking it, and name the incentive gap creating the hole."},"rubric":{"strong":"Predicts that an attacker compromises the weakest of the 50 offices (or installs a local contractor badge) to mint a valid fake badge without breaking the door lock, and names the vendor's incentive to avoid user friction over strict pin enforcement.","partial":"Notes that having 50 badge issuers makes compromise easier without connecting it to the door vendor's silent override of pin warnings.","misconception":"Claims upgrading the door lock's steel cylinder (stronger cipher math) will stop forged badges from trusted issuers."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/08-internet-security-tls-and-trust-boundaries.json","lab":{"lab_id":"lab08_internet_security_trust","topic":"Internet Security, TLS, and Trust Boundaries","fundamental_limit":"incentive_or_proxy_gap","metrics":{"plaintext_checksum_forgery_rate":1.0,"tls_aead_forgery_rate":0.0,"rogue_ca_impersonation_succeeded":true,"bgp_hijack_rate_without_rpki":1.0,"bgp_hijack_rate_with_rpki_roa":0.0},"takeaway":"Unkeyed checksums accept 100% of active forgeries vs. 0% under keyed AEAD/TLS, yet compromising one trusted CA still enables impersonation. At the routing layer, a rogue /24 hijacks 100% of target traffic without RPKI vs. 0% with RPKI ROA validation."},"notebooklm":[{"filename":"08-internet-security-tls-and-trust-boundaries-clean-writeup.md","rel_path":"data/exports/notebooklm/08-internet-security-tls-and-trust-boundaries-clean-writeup.md","theme_slug":"08-internet-security-tls-and-trust-boundaries","kind":"clean_writeup","bytes":3622},{"filename":"08-internet-security-tls-and-trust-boundaries-notebooklm-source.md","rel_path":"data/exports/notebooklm/08-internet-security-tls-and-trust-boundaries-notebooklm-source.md","theme_slug":"08-internet-security-tls-and-trust-boundaries","kind":"notebooklm_source","bytes":13078},{"filename":"08-internet-security-tls-and-trust-boundaries-podcast-prompt.txt","rel_path":"data/exports/notebooklm/08-internet-security-tls-and-trust-boundaries-podcast-prompt.txt","theme_slug":"08-internet-security-tls-and-trust-boundaries","kind":"podcast_prompt","bytes":485}]}],"ledger":[{"paper_id":"cs144-check1-byte-stream-reassembly","title":"CS144 Lab Checkpoint 1: Stitching Substrings into a Byte Stream (Reassembler)","year":2026,"lens":"course","institution_type":"course","theme":"Reliable Byte Stream & Reassembly","subtheme":"Bounded Out-of-Order Substring Stitching","fundamental_limit":"information","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/check1.txt","what_changed":"Inserted arbitrary, overlapping, out-of-order substrings (first_index, data, is_last_substring) into a bounded Reassembler that pushes contiguous bytes into a flow-controlled ByteStream without exceeding capacity.","measured_delta":"Recovers an exact ordered byte stream of arbitrary length over an unreliable datagram substrate while holding unassembled plus buffered bytes strictly within the configured memory capacity.","where_it_breaks":"Bytes arriving beyond the receiver's current capacity window must be clipped or discarded; the Reassembler assumes overlapping bytes at the same index are consistent and does not resolve Byzantine conflicts.","verified_claims":["Reassembler exposes insert(uint64_t first_index, std::string data, bool is_last_substring) and pushes contiguous bytes starting from index 0 into the ByteStream.","Total bytes stored in the ByteStream plus unassembled bytes in the Reassembler must stay within the configured capacity bound.","The Reassembler's customer reads ordered bytes from the ByteStream Reader interface as soon as contiguous prefixes become known."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"25bd175ac8f5506dfa5ad32e68afddeb79926df9a2ac6e9d417a387c5ae01d4e"},{"paper_id":"cs144-check2-tcp-receiver-wraparound","title":"CS144 Lab Checkpoint 2: The TCP Receiver (Wrap32 & Flow Control)","year":2026,"lens":"course","institution_type":"course","theme":"TCP Receiver & Flow Control","subtheme":"32-Bit Sequence Wraparound & 16-Bit Window Advertisement","fundamental_limit":"boundary_constraint","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/check2.txt","what_changed":"Mapped 64-bit absolute sequence numbers to 32-bit wrapping TCP wire sequence numbers (Wrap32) anchored at a random ISN (zero_point) and advertised available ByteStream capacity capped at UINT16_MAX.","measured_delta":"Allows TCP receivers to unwrap 32-bit wire sequence numbers uniquely around a 64-bit checkpoint as long as offsets stay strictly below 2^31 bytes, while preventing sender overflow via window_size.","where_it_breaks":"If an offset from the checkpoint reaches or exceeds 2^31 bytes (half the 32-bit cycle), unwrap() selects the wrong 2^32 wrap epoch; without window scaling, 16-bit window_size caps advertised credit at 65,535 bytes.","verified_claims":["Checkpoint 2 introduces TCP-specific receiver mechanics on top of Checkpoint 0's flow-controlled ByteStream and Checkpoint 1's Reassembler.","Wrap32 translates between 32-bit wire sequence numbers (starting at a random Initial Sequence Number) and 64-bit absolute sequence numbers relative to a checkpoint.","TCPReceiver advertises available ByteStream capacity as a 16-bit window_size capped at UINT16_MAX (65,535) alongside the cumulative acknowledgment number."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"2de9a21b29b903d7d4775af11146264d23b1b92d59286b36bfe9c90cf3344ba8"},{"paper_id":"cs144-check3-tcp-sender-retransmission","title":"CS144 Lab Checkpoint 3: The TCP Sender (ARQ, Deterministic Tick & Exponential Backoff)","year":2026,"lens":"course","institution_type":"course","theme":"TCP Sender & Retransmission","subtheme":"Deterministic Timer, RTO Backoff & Zero-Window Probing","fundamental_limit":"feedback_or_delay","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/check3.txt","what_changed":"Implemented a deterministic TCPSender driven by tick(ms_since_last_tick) with an outstanding segment queue, a single retransmission timer initialized to initial_RTO_ms, exponential backoff on consecutive timeouts, and 1-byte zero-window probing.","measured_delta":"Recovers lost segments deterministically without OS clock jitter while backing off RTO (doubling on consecutive timeouts when window_size > 0) to avoid amplifying network congestion.","where_it_breaks":"When RTT spikes exceed initial_RTO_ms or retransmissions are ambiguous, premature timeouts waste bandwidth; backing off during a zero-window probe would stall recovery once the receiver drains.","verified_claims":["TCPSender's tick() method is its sole access to the passage of time, avoiding OS or CPU clock dependencies.","RTO starts at initial_RTO_ms and governs how many milliseconds the sender waits before resending the earliest unacknowledged TCP segment.","On timeout when window_size is nonzero, RTO doubles (exponential backoff) and consecutive retransmissions increment; when window_size is zero, sender probes with 1 byte without doubling RTO."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"0378f526663139b3243a49fe174527f1371b8da5529dc16b8e82e211b4bbc835"},{"paper_id":"cs144-week3-packet-switching-buffers","title":"CS144 Week 3 Handout: Packet Switching, Queueing Delay & Fair Queueing","year":2026,"lens":"course","institution_type":"course","theme":"Packet Switching & Queueing","subtheme":"Deterministic Queue Curves Q(t)=A(t)-D(t), WFQ & Delay Decomposition","fundamental_limit":"waiting_or_movement","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/week-3-packet-switching-a.txt","what_changed":"Decomposed end-to-end packet delay into propagation, transmission, and queueing components, modeled router occupancy via cumulative arrival/departure curves Q(t) = A(t) - D(t), and analyzed Weighted Fair Queueing (WFQ).","measured_delta":"Separates irreducible physical propagation delay (speed ~2x10^8 m/s in fiber) from controllable queueing delay, showing how scheduling and bounded burst regulation cap per-flow waiting time.","where_it_breaks":"Oversized FIFO drop-tail buffers inflate queueing delay linearly with standing queue occupancy without increasing link serialization rate; FIFO allows aggressive flows to delay interactive flows.","verified_claims":["Propagation delay t_l is the time for a single bit to travel over a link at propagation speed c (e.g., 2 x 10^8 m/s).","Deterministic router queue occupancy is modeled by cumulative arrival and departure curves Q(t) = A(t) - D(t).","The lecture develops Weighted Fair Queueing (WFQ) and leaky-bucket (sigma, rho) burst bounds to isolate flows and bound queueing delay."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"b97fb8893c95533848bcdd35704d735bdf2c85454db3e0b7c5ff494e5626411c"},{"paper_id":"cs144-week4-congestion-control-aimd","title":"CS144 Week 4 Handout: How Congestion Control? (BDP, Slow-Start & AIMD)","year":2026,"lens":"course","institution_type":"course","theme":"Congestion Control & Fairness","subtheme":"BDP Window Sizing, Slow-Start & AIMD Convergence","fundamental_limit":"incentive_or_proxy_gap","inspection_scope":"complete_source_read","source_path":"raw-material/auto-ingested/week-4-how-congestion-control.txt","what_changed":"Approximated the unknown bottleneck Bandwidth-Delay Product (BDP) without omniscience using Slow-Start (cwnd = 3 segments, +1 byte per ACKed byte) followed by AIMD (+1 segment/RTT on success, cwnd /= 2 on inferred loss).","measured_delta":"Drives decentralized flows sharing a bottleneck (e.g., 5 Mbit/s, 100 ms RTT -> 62.5 KB BDP) toward high utilization and equal bandwidth shares without central coordination.","where_it_breaks":"Fairness depends on voluntary sender compliance with multiplicative decrease; a non-backing-off flow captures bottleneck capacity, and loss-based AIMD must fill router buffers to trigger its signal.","verified_claims":["Ideal total bytes outstanding equals the Bandwidth-Delay Product (BDP), keeping the bottleneck link busy with nothing in the queue (for N flows, cwnd = BDP/N).","TCP senders do not know bottleneck link rate, minimum RTT without queueing, or the number of contending flows at runtime.","AIMD starts at cwnd = 3 segments, increases by 1 segment per RTT on success, and cuts cwnd in half on inferred loss; slow-start grows cwnd by 1 byte per acknowledged byte until first loss."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"8a0159dfd0d8891774cc22c5513295313223954021b0fd28b5e14875ff89e9a0"},{"paper_id":"cs144-check5-arp-network-interface","title":"CS144 Lab Checkpoint 5: Down the Stack (ARP & NetworkInterface)","year":2026,"lens":"course","institution_type":"course","theme":"Link Layer & ARP Resolution","subtheme":"IP-to-Ethernet Translation, Soft-State TTL & Broadcast Throttling","fundamental_limit":"information","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/check5.txt","what_changed":"Built the NetworkInterface bridge between global IPv4 datagrams and single-hop Ethernet frames using an on-demand ARP cache (30 s TTL), a 5 s per-IP ARP request rate limit, passive learning, and a pending datagram queue.","measured_delta":"Eliminates repeated link-layer broadcasts for active next hops while bounding stale MAC mappings to 30 seconds and preventing ARP storms during bursts to unresolved IPs.","where_it_breaks":"Unauthenticated ARP replies on a shared LAN allow ARP spoofing/poisoning; unresolvable next-hop IPs accumulate pending datagrams until timed out.","verified_claims":["NetworkInterface bridges global Internet (IPv4) datagrams and single-hop link-layer Ethernet frames below TCP/IP.","When the next-hop Ethernet address is unknown, NetworkInterface broadcasts an ARP request (rate-limited to at most once every 5 seconds per IP) and queues the datagram until the ARP reply arrives.","Learned IP-to-Ethernet mappings are cached as soft state for 30 seconds and refreshed passively from incoming ARP requests and replies."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"b036234e556d78c9b7b5eb7338e67e9a9b0ab24a8b4e0188594bfed953079763"},{"paper_id":"cs144-check6-ip-router-lpm-ttl","title":"CS144 Lab Checkpoint 6: Building an IP Router (Longest-Prefix Match & TTL)","year":2026,"lens":"course","institution_type":"course","theme":"IP Routing & Forwarding","subtheme":"Longest-Prefix Match (LPM) Table & TTL Loop Prevention","fundamental_limit":"boundary_constraint","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/check6.txt","what_changed":"Implemented an IPv4 Router supporting add_route(route_prefix, prefix_length, next_hop, interface_num) and route_one_datagram() using longest-prefix match forwarding and per-hop TTL decrement.","measured_delta":"Forwards datagrams to the most specific matching CIDR prefix across hierarchical subnets while guaranteeing that routing loops terminate by dropping packets whose TTL reaches zero.","where_it_breaks":"Forwarding tables alone cannot prevent transient control-plane loops or malicious BGP prefix hijacks; a more-specific /24 route announcement overrides a legitimate /16 prefix under LPM.","verified_claims":["Router exposes add_route(uint32_t route_prefix, uint8_t prefix_length, ...) and forwards each datagram using longest-prefix match.","Among all matching routes, the router selects the entry with the largest prefix_length.","The router decrements the datagram's TTL (Time To Live) and drops the datagram if TTL was already zero or becomes zero after decrementing."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"0861879ab240a9fa55f03d21392233ff1658931319d8e8cbe37dbe314e68516b"},{"paper_id":"cs144-21fa-final-tls-trust-boundaries","title":"CS144 Fall 2021 Final Exam (Section V): TLS Certificates, Private Keys & CA Trust","year":2021,"lens":"course","institution_type":"course","theme":"Internet Security & Trust Boundaries","subtheme":"TLS Threat Model, Key Compromise & Certificate Authority Blast Radius","fundamental_limit":"incentive_or_proxy_gap","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/21fa-final-ans.txt","what_changed":"Analyzed an active network attacker against HTTPS/TLS across five escalating compromise scenarios: public certificate disclosure, server private key theft, key rotation, and browser-trusted CA private key compromise.","measured_delta":"Clarifies exact cryptographic boundaries: stealing a public certificate grants zero capability, rotating asymmetric keys stops future impersonation, whereas compromising any single browser-trusted CA enables arbitrary domain impersonation.","where_it_breaks":"Without ephemeral forward-secret key exchange, a stolen server private key decrypts past recorded sessions; under the flat Web PKI trust model, any one compromised trusted CA breaks authentication for every domain.","verified_claims":["Obtaining a copy of YouTube's public certificate gives an active network attacker no ability to decrypt or forge HTTPS traffic because certificates are public.","Obtaining YouTube's current private key enables deriving symmetric keys and decoding/impersonating traffic unless forward-secret ephemeral keys protect past sessions.","Rotating the asymmetric public-private key pair and issuing a new certificate prevents the attacker from decrypting future connections, whereas compromising a browser-trusted CA's private key lets the attacker mint fraudulent certificates."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"9bc75cdac9aca513916b803abf8af40a16241ca735959fd206f76794c0bb6e42"},{"paper_id":"ietf-rfc9000-quic","title":"RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport","year":2021,"lens":"industrial_lab","institution_type":"industrial_lab","theme":"Modern Transport Evolution","subtheme":"Independent Multiplexed Streams, TLS 1.3 Integration & Path Migration","fundamental_limit":"waiting_or_movement","inspection_scope":"selected_sections_read","source_path":"raw-material/frontier-sources/ietf-rfc9000-quic.md","what_changed":"Encapsulated a connection-oriented, TLS 1.3-encrypted transport inside UDP with independent 62-bit multiplexed streams, two-level flow control (MAX_STREAM_DATA / MAX_DATA), Connection IDs, and monotonically increasing packet numbers.","measured_delta":"Eliminates transport-layer head-of-line blocking across independent streams, enables 1-RTT / 0-RTT setup, removes TCP's 32-bit retransmission ambiguity, and preserves connections across IP/NAT migration.","where_it_breaks":"UDP middlebox throttling or blocking forces fallback to TCP; failing to send proactive credit updates before STREAM_DATA_BLOCKED stalls throughput for at least one RTT.","verified_claims":["QUIC does not provide ordering between bytes on different streams, eliminating transport-layer head-of-line blocking across independent streams on one connection.","Enforces two-level limit-based flow control via MAX_STREAM_DATA (per stream) and MAX_DATA (connection-wide) plus MAX_STREAMS for concurrency.","Uses opaque Connection IDs for path migration across NAT rebinding and monotonically increasing packet numbers with native ACK ranges and ECN counts."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"f5e8df8426c2108d95f504a8ba1449c022fe41ce1f2110938c045206b9807858"},{"paper_id":"ietf-draft-ccwg-bbr-v3","title":"draft-ietf-ccwg-bbr-07: BBR Congestion Control (BBRv3)","year":2026,"lens":"industrial_lab","institution_type":"industrial_lab","theme":"Congestion Control & Fairness","subtheme":"Model-Based Rate/Volume Pacing & Bounded Loss-Aware Probing","fundamental_limit":"feedback_or_delay","inspection_scope":"selected_sections_read","source_path":"raw-material/frontier-sources/ietf-draft-ccwg-bbr-v3.md","what_changed":"Replaced pure loss-driven cwnd sawteeth with a two-timescale path model estimating delivery rate and 10 s windowed min_rtt, controlling pacing_rate, cwnd, and send_quantum with a 2% loss threshold (BBR.LossThresh) and 15% headroom.","measured_delta":"Overcomes CUBIC's scaling wall (which needs <0.000003% loss for 10 Gbps at 100 ms RTT and drops to <=3 Mbps at 1% loss) while capping estimated queued data at <=1.5x BDP and ProbeRTT overhead at <=~1% bandwidth.","where_it_breaks":"Does not yet standardize Classic ECN or L4S responses; persistent application-limited traffic prevents fresh max_bw probes, and burst aggregation can overestimate delivery rate if uncapped.","verified_claims":["Sustaining 10 Gbps over 100 ms RTT with CUBIC requires packet loss below 0.000003%; at 1% loss over 100 ms RTT, CUBIC sustains at most 3 Mbps.","BBRv3 controls three outputs (pacing_rate, cwnd, send_quantum) with BBR.LossThresh = 2%, BBR.Beta = 0.7, BBR.Headroom = 0.15, and ProbeRTTDuration = 200 ms.","Targets estimated queued data at or below 1.5 * estimated_BDP via sender-side-only changes deployed in TCP, QUIC, and DCCP."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"2e601d4d7450ef7686fac419d6cc839e77eb0ac0b119bc74692f096d22693f7c"},{"paper_id":"ietf-rfc9330-l4s-architecture","title":"RFC 9330: Low Latency, Low Loss, and Scalable Throughput (L4S) Architecture","year":2023,"lens":"academia","institution_type":"academia","theme":"Packet Switching & Queueing","subtheme":"DualQ Coupled AQM, ECT(1) Shallow ECN Marking & Scalable CC","fundamental_limit":"waiting_or_movement","inspection_scope":"selected_sections_read","source_path":"raw-material/frontier-sources/ietf-rfc9330-l4s-architecture.md","what_changed":"Reassigned IP-ECN ECT(1) to classify Scalable congestion control flows into a shallow-threshold (~1 ms) queue inside a DualQ Coupled AQM (RFC 9332) that partitions latency without partitioning bandwidth.","measured_delta":"Cuts heavy-load 99th-percentile queueing delay to ~1-2 ms (<1 ms average) vs. 20-30 ms 99th percentile for Classic traffic under FQ-CoDel/PIE, keeping recovery time invariant as rates scale (unlike CUBIC's 24.3 s recovery at 7.68 Gb/s).","where_it_breaks":"Requires coordinated host upgrades (Scalable CC + AccECN for TCP, or native QUIC ECN) and network DualQ AQM deployment; Classic flows cannot share the shallow L4S queue without underutilizing the link.","verified_claims":["L4S targets <1 ms average and <~2 ms 99th-percentile queueing delay, compared to 5-20 ms average and 20-30 ms 99th percentile for Classic traffic under FQ-CoDel or PIE.","At 30 ms max RTT, Reno recovery scales 8x (422 ms to 3.38 s from 15 to 120 Mb/s) and CUBIC takes 4.3 s at 120 Mb/s, 12.2 s at 960 Mb/s, and 24.3 s at 7.68 Gb/s.","DualQ Coupled AQM isolates L4S latency from Classic sawteeth without Layer-4 DPI (preserving encrypted VPN/IPsec compatibility) while coupling congestion probability for fair bandwidth sharing."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"5b8caf0df2fb454d58c7bca46bbf5e1ffdb52edba8181adf674422bf0c0572f0"},{"paper_id":"ietf-rfc8985-rack-tlp","title":"RFC 8985: The RACK-TLP Loss Detection Algorithm for TCP","year":2021,"lens":"industrial_lab","institution_type":"industrial_lab","theme":"TCP Sender & Retransmission","subtheme":"Time-Based Loss Detection, Adaptive Reordering Window & Tail Loss Probe","fundamental_limit":"feedback_or_delay","inspection_scope":"selected_sections_read","source_path":"raw-material/frontier-sources/ietf-rfc8985-rack-tlp.md","what_changed":"Replaced fixed 3-DupAck packet counting with time-based loss inference (RACK using per-segment transmission timestamps and adaptive reordering window) plus a 2*SRTT Tail Loss Probe (TLP) to solicit SACK feedback on tail drops.","measured_delta":"Recovers tail losses and lost retransmissions in ~1-4 RTTs via fast recovery instead of 1s+ RTO cwnd=1 resets, while bounding spurious reordering recoveries below 7% via DSACK-adapted RACK.reo_wnd.","where_it_breaks":"Requires SACK (RFC 2018) and fine-grained per-segment timestamps (< min_RTT / 4); extreme reordering exceeding SRTT or middleboxes stripping SACK still force fallback to RTO.","verified_claims":["Classical DupThresh=3 counting triggers 1s+ RTO cwnd=1 resets on tail losses, lost retransmissions, and ECMP/Wi-Fi reordering exceeding 3 segments.","RACK declares segment S lost when a later-sent segment is delivered and Now() >= Segment.xmit_ts + RACK.rtt + RACK.reo_wnd, adapting RACK.reo_wnd in min_RTT/4 steps on DSACKs (bounding spurious recoveries <7%).","TLP schedules PTO = 2*SRTT to send 1 new segment or retransmit SND.NXT, converting tail-loss RTOs into ~2-4 RTT fast recoveries."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"665e7d6f320def63d9a105cdab40ec361ecbe92512ce9348a07108697aaaecf4"},{"paper_id":"meta-sigcomm24-roce-ai-training","title":"RoCE Networks for Distributed AI Training at Scale (Meta / ACM SIGCOMM '24)","year":2024,"lens":"industry","institution_type":"industry","theme":"AI Cluster & Datacenter Fabrics","subtheme":"E-ECMP Queue-Pair Scaling, Deep-Buffer Clos & Receiver-Driven NCCL CTS","fundamental_limit":"boundary_constraint","inspection_scope":"complete_source_read","source_path":"raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md","what_changed":"Replaced standard 5-tuple ECMP with Enhanced ECMP hashing on RoCE destination Queue Pairs (QPs) across a two-stage Clos AI Zone, and operated 400G clusters for over a year with DCQCN turned off using PFC, deep-buffer CTSWs, and receiver-driven NCCL CTS admission.","measured_delta":"E-ECMP + QP scaling improved AllReduce collective performance by up to 40% over baseline ECMP, while avoiding >30% static path-pinning degradation and 2x uplink overbuild.","where_it_breaks":"Operating without DCQCN depends tightly on GPU-vs-network throughput ratios and collective-network co-design; probabilistic E-ECMP hashing and per-workload QP tuning add operational complexity.","verified_claims":["AI training workloads exhibit low flow entropy, millisecond-scale burstiness, and NIC-line-rate elephant flows that cause hash collisions under standard 5-tuple ECMP.","Enhanced ECMP hashing on the RoCE destination QP field plus multi-QP NCCL posting improved AllReduce performance by up to 40% vs. baseline ECMP, whereas static path pinning degraded performance by up to >30% under fragmentation.","Meta ran 400G production clusters for over a year with DCQCN disabled due to NIC firmware/CNP bugs, relying on PFC, deep-buffer CTSWs, and high-priority receiver Clear-To-Send (CTS) packets in NCCL."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"50fb52668ed741c6acf77b8c7ad6fe735317ccd5f598c810ff4e05cdf3096392"},{"paper_id":"uec-ultra-ethernet-spec-1-1","title":"Ultra Ethernet Consortium (UEC) Specification v1.1: AI and HPC Networking","year":2026,"lens":"industry","institution_type":"industry","theme":"AI Cluster & Datacenter Fabrics","subtheme":"In-Network Collectives (INC), CSIG Telemetry & Packet-Sprayed UET","fundamental_limit":"waiting_or_movement","inspection_scope":"complete_source_read","source_path":"raw-material/frontier-sources/uec-ultra-ethernet-spec-1-1.md","what_changed":"Specified Reduced IPG (-11 B) and Unified Forwarding Header (-20 B), In-Network Collectives (INC), compact 4/8-byte L2 Congestion Signaling (CSIG) tags for NSCC/RCCC, UET synchronization groups for packet-sprayed fabrics, and Programmable Congestion Management (PCM).","measured_delta":"INC cuts per-endpoint all-reduce traffic from 2 GB to 1 GB per 1 GB reduced result (up to 2x communication speedup), while Reduced IPG and UFH save 31 bytes per packet for small-message scale-up efficiency.","where_it_breaks":"Requires compliant switches and NICs supporting UFH, CSIG telemetry tagging, and PCM; legacy RDMA deployments still require UET Verbs migration bridges.","verified_claims":["Reduced IPG saves up to 11 bytes per packet and Unified Forwarding Header (UFH) saves 20 bytes compared to traditional IP while preserving IP routing and Ethernet wire interoperability.","In-Network Collectives (INC) cut per-endpoint all-reduce traffic from 2 GB to 1 GB for a 1 GB reduced result, yielding up to 2x communication speedup.","CSIG attaches a 4- or 8-byte Layer-2 tag updated by switches with bottleneck congestion magnitude and hop location for NSCC and RCCC congestion control."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"e03ce330e643e4fbd47b5d64cace50f32d5ecca058a77c96860c4edb7b20e76f"},{"paper_id":"ietf-rfc8446-tls13","title":"RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3","year":2018,"lens":"academia","institution_type":"academia","theme":"Internet Security & Trust Boundaries","subtheme":"1-RTT Mandatory Forward Secrecy, AEAD-Only Records & Encrypted Handshake","fundamental_limit":"information","inspection_scope":"selected_sections_read","source_path":"raw-material/frontier-sources/ietf-rfc8446-tls13.md","what_changed":"Pruned non-AEAD ciphers, static RSA/DH key exchange, and compression; mandated ephemeral forward secrecy ((EC)DHE), encrypted handshake messages after ServerHello, redesigned keys around HKDF, and cut full setup to 1-RTT (with optional 0-RTT PSK).","measured_delta":"Eliminates one full RTT from connection setup and hides server certificates from passive observers while closing legacy downgrade and non-AEAD oracle surfaces.","where_it_breaks":"Optional 0-RTT early data is vulnerable to replay attacks without anti-replay controls; TLS does not hide message lengths without padding and leaves certificate trust-anchor policy to higher-level PKI.","verified_claims":["Provides authentication, confidentiality, and integrity over a reliable byte stream against an active attacker with complete network control (RFC 3552).","Mandates AEAD-only ciphers and forward secrecy ((EC)DHE) for all public-key exchanges while encrypting server certificates and EncryptedExtensions after ServerHello.","Cuts full handshake setup to 1-RTT; optional 0-RTT PSK early data introduces replay vulnerability requiring single-use tickets or freshness checks, and certificate trust interpretation stays outside TLS."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"73006f06eb598d24ef2698d044b3acbfdfaca530d1cac085f622b2a48f15a7c9"},{"paper_id":"arxiv-2605-26986-rpki-spec-vulnerabilities","title":"The Fault in Our Drafts: Vulnerabilities in RPKI Specification and Software (arXiv:2605.26986v1)","year":2026,"lens":"academia","institution_type":"academia","theme":"Inter-Domain Routing Security","subtheme":"RPKI RFC Spec Flaws, Validator Divergence & BGP ROV Determinism","fundamental_limit":"incentive_or_proxy_gap","inspection_scope":"selected_sections_read","source_path":"raw-material/frontier-sources/arxiv-2605-26986-rpki-spec-vulnerabilities.md","what_changed":"Applied structure-aware differential fuzzing (~20M test objects) and a live 5-RIR RPKI crawler across Routinator (72%), rpki-client (21%), and FORT (5%) to trace production validation inconsistencies back to the 50 RPKI RFCs.","measured_delta":"Uncovered 61 unique validator inconsistencies (23 tracing directly to 12 RFC spec flaws, 8 novel), 2 novel crash CVEs, and showed 24 of 52 prior RPKI vulnerabilities (7 of 32 CVEs) stem from flawed RFC requirements.","where_it_breaks":"Conflicting RFC rules (e.g., RFC 8360 OIDs vs. RFC 6487, X.509 extensions, RFC 8182 RRDP HTTPS) break global validation determinism across ASes and previously caused 6K Amazon prefixes to fail validation.","verified_claims":["Over 55% of Internet prefixes have RPKI ROAs across >400K objects and ~30% of networks enforce ROV, with validator share concentrated in Routinator (72%), rpki-client (21%), and FORT (5%).","Differential fuzzing (~20M test objects) found 61 unique validation inconsistencies (38 cert processing, 11 parsing, 12 ROA/CRL/manifest) with 23 tracing to 12 RFC spec flaws and 2 novel crash CVEs.","24 of 52 known RPKI vulnerabilities and 7 of 32 CVEs trace to RFC flaws; no current RP follows RFC 8182's mandate to ignore RRDP HTTPS certificate failures, and an X.509 extension issue previously broke 6K Amazon prefixes."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"f0ecd691f74aa0fef6b10e95425a802d7dbba1dc505f92687110e2e040612094"}],"labs":[{"lab_id":"lab01_byte_stream_reassembly","topic":"Byte-Stream Abstraction and Bounded Out-of-Order Reassembly","fundamental_limit":"information","metrics":{"stream_length_bytes":512,"capacity_bytes":64,"stream_to_capacity_ratio":8.0,"total_substring_inserts":253,"duplicate_bytes_ignored":342,"capacity_clipped_bytes":3579,"peak_total_memory_bytes":64,"peak_pending_bytes":56,"memory_bound_preserved":true,"exact_byte_stream_match":true},"takeaway":"Reassembled a 512-byte stream through a 64-byte bounded Reassembler+ByteStream (8x capacity) across 253 shuffled/overlapping inserts with exact byte equivalence and peak memory 64/64 bytes."},{"lab_id":"lab02_tcp_receiver_wraparound","topic":"TCP Receiver 32-Bit Sequence Wraparound and Flow Control","fundamental_limit":"boundary_constraint","metrics":{"cat_wrap_example_verified":true,"safe_unwrap_tests_passed":39,"safe_unwrap_tests_total":39,"max_unambiguous_offset_bytes":2147483647,"beyond_half_cycle_true_abs":6443451044,"beyond_half_cycle_unwrapped_abs":2148483748,"ambiguity_epoch_error_bytes":4294967296,"window_cap_on_128KiB_buffer":65535},"takeaway":"All 39/39 Wrap32 wrap/unwrap checks across 3 wrap epochs succeeded strictly below 2^31 bytes; exceeding 2^31 by 100 bytes caused an exact 2^32 (4,294,967,296-byte) wrap-epoch error, while receiver window advertisement capped at UINT16_MAX (65535)."},{"lab_id":"lab03_tcp_sender_retransmission","topic":"TCP Sender Retransmission, Exponential Backoff, and RTT Feedback","fundamental_limit":"feedback_or_delay","metrics":{"initial_rto_ms":100,"backoff_rto_sequence_ms":[100,200,400,800],"zero_window_probe_bytes":1,"zero_window_rto_unchanged":true,"naive_spurious_retransmits":5,"naive_corrupted_srtt_ms":66.46,"karns_spurious_retransmits":3,"karns_final_srtt_ms":98.75},"takeaway":"Under 3 consecutive losses, RTO doubled deterministically ([100, 200, 400, 800] ms) while zero-window probing sent 1-byte probes without backoff; during an 80->160 ms RTT spike, naive RTT sampling corrupted SRTT to 66.46 ms (5 spurious retransmits) vs. Karn's rule (3 spurious retransmit, SRTT=98.75 ms)."},{"lab_id":"lab04_packet_switching_buffers","topic":"Packet Switching, Router Buffers, Queueing Delay, and Scheduling","fundamental_limit":"waiting_or_movement","metrics":{"sp23_single_pkt_delay_ms":161.0,"sp23_back_to_back_queue_delay_ms":9.0,"deep_fifo_10bdp_utilization_pct":100.0,"deep_fifo_10bdp_mean_delay_ticks":32.15,"deep_fifo_10bdp_littles_delay_ticks":33.87,"one_bdp_utilization_pct":100.0,"one_bdp_mean_delay_ticks":5.51,"aqm_utilization_pct":96.2,"aqm_mean_delay_ticks":2.03,"bufferbloat_delay_inflation_ratio":15.84},"takeaway":"Deep 10-BDP drop-tail FIFO achieved 100.0% utilization but inflated mean queueing delay to 32.15 ticks (15.84x higher than AQM's 2.03 ticks at 96.2% utilization), matching Little's Law (predicted 33.87 ticks) and confirming sp23 Q2 (161 ms end-to-end, 9 ms back-to-back queueing delay)."},{"lab_id":"lab05_congestion_control_aimd_bbr","topic":"Congestion Control, AIMD, Rate/Delay Probing, and Fairness","fundamental_limit":"incentive_or_proxy_gap","metrics":{"cs144_bdp_example_kb":62.5,"initial_jain_fairness_80_20":0.7353,"aimd_final_jain_fairness":1.0,"aimd_final_windows":[25.0,25.0],"mimd_final_jain_fairness":0.735294,"mimd_final_windows":[40.71,10.18],"cheater_scenario_jain_fairness":0.529,"polite_flow_share_pct":2.82,"cheater_flow_share_pct":97.18},"takeaway":"Starting from an 80/20 split (Jain=0.7353), cooperating AIMD flows converge to Jain=1.0, while MIMD stays stuck at Jain=0.7353. When one flow cheats on loss backoff, the polite AIMD flow is starved to 2.82% vs. 97.18%, exposing the voluntary-compliance incentive gap."},{"lab_id":"lab06_arp_network_interface","topic":"ARP, the Link Layer, and the Network Interface","fundamental_limit":"information","metrics":{"burst_datagrams_sent":6,"burst_arp_requests_emitted":1,"burst_arp_requests_throttled":5,"queued_before_arp_reply":6,"flushed_ipv4_frames_after_reply":6,"arp_requests_after_cache_hit":1,"cache_expired_after_30s_ttl":true,"arp_requests_after_30s_expiry":2,"unresolvable_dgrams_dropped_after_5s":2},"takeaway":"A 6-datagram burst to an unknown next hop emitted only 1 ARP broadcast (5 throttled by the 5s rate limit), flushed all 6 queued datagrams upon ARP reply, served subsequent packets from cache, and cleanly expired soft state after the 30s TTL."},{"lab_id":"lab07_ip_routing_lpm_bgp","topic":"IP Routing, Longest-Prefix Match, and the BGP Internet","fundamental_limit":"boundary_constraint","metrics":{"lpm_143_195_200_5_matched_prefix":19,"lpm_143_195_200_5_interface":"hs4_19","lpm_143_195_130_5_matched_prefix":18,"direct_subnet_next_hop":"192.168.0.2","default_route_interface":"default","ttl_1_packet_action":"DROP_TTL","naive_dv_count_to_infinity_rounds":14,"poison_reverse_convergence_rounds":1},"takeaway":"LPM selects /19 (hs4_19) and /18 over broader prefixes, resolves direct subnets to the destination IP (192.168.0.2), and drops TTL=1 packets (DROP_TTL). On a link cut, naive distance-vector counts to infinity in 14 rounds vs. 1 rounds with poison-reverse."},{"lab_id":"lab08_internet_security_trust","topic":"Internet Security, TLS, and Trust Boundaries","fundamental_limit":"incentive_or_proxy_gap","metrics":{"plaintext_checksum_forgery_rate":1.0,"tls_aead_forgery_rate":0.0,"rogue_ca_impersonation_succeeded":true,"bgp_hijack_rate_without_rpki":1.0,"bgp_hijack_rate_with_rpki_roa":0.0},"takeaway":"Unkeyed checksums accept 100% of active forgeries vs. 0% under keyed AEAD/TLS, yet compromising one trusted CA still enables impersonation. At the routing layer, a rogue /24 hijacks 100% of target traffic without RPKI vs. 0% with RPKI ROA validation."}],"labs_generated_at":"2026-12-09T15:45:57+00:00","notebooklm_files":[{"filename":"01-byte-stream-reassembly-clean-writeup.md","rel_path":"data/exports/notebooklm/01-byte-stream-reassembly-clean-writeup.md","theme_slug":"01-byte-stream-reassembly","kind":"clean_writeup","bytes":3734},{"filename":"01-byte-stream-reassembly-notebooklm-source.md","rel_path":"data/exports/notebooklm/01-byte-stream-reassembly-notebooklm-source.md","theme_slug":"01-byte-stream-reassembly","kind":"notebooklm_source","bytes":13514},{"filename":"01-byte-stream-reassembly-podcast-prompt.txt","rel_path":"data/exports/notebooklm/01-byte-stream-reassembly-podcast-prompt.txt","theme_slug":"01-byte-stream-reassembly","kind":"podcast_prompt","bytes":478},{"filename":"02-tcp-receiver-wraparound-and-flow-control-clean-writeup.md","rel_path":"data/exports/notebooklm/02-tcp-receiver-wraparound-and-flow-control-clean-writeup.md","theme_slug":"02-tcp-receiver-wraparound-and-flow-control","kind":"clean_writeup","bytes":3350},{"filename":"02-tcp-receiver-wraparound-and-flow-control-notebooklm-source.md","rel_path":"data/exports/notebooklm/02-tcp-receiver-wraparound-and-flow-control-notebooklm-source.md","theme_slug":"02-tcp-receiver-wraparound-and-flow-control","kind":"notebooklm_source","bytes":12052},{"filename":"02-tcp-receiver-wraparound-and-flow-control-podcast-prompt.txt","rel_path":"data/exports/notebooklm/02-tcp-receiver-wraparound-and-flow-control-podcast-prompt.txt","theme_slug":"02-tcp-receiver-wraparound-and-flow-control","kind":"podcast_prompt","bytes":501},{"filename":"03-tcp-sender-retransmission-and-rtt-feedback-clean-writeup.md","rel_path":"data/exports/notebooklm/03-tcp-sender-retransmission-and-rtt-feedback-clean-writeup.md","theme_slug":"03-tcp-sender-retransmission-and-rtt-feedback","kind":"clean_writeup","bytes":3626},{"filename":"03-tcp-sender-retransmission-and-rtt-feedback-notebooklm-source.md","rel_path":"data/exports/notebooklm/03-tcp-sender-retransmission-and-rtt-feedback-notebooklm-source.md","theme_slug":"03-tcp-sender-retransmission-and-rtt-feedback","kind":"notebooklm_source","bytes":12222},{"filename":"03-tcp-sender-retransmission-and-rtt-feedback-podcast-prompt.txt","rel_path":"data/exports/notebooklm/03-tcp-sender-retransmission-and-rtt-feedback-podcast-prompt.txt","theme_slug":"03-tcp-sender-retransmission-and-rtt-feedback","kind":"podcast_prompt","bytes":483},{"filename":"04-packet-switching-buffers-and-queueing-clean-writeup.md","rel_path":"data/exports/notebooklm/04-packet-switching-buffers-and-queueing-clean-writeup.md","theme_slug":"04-packet-switching-buffers-and-queueing","kind":"clean_writeup","bytes":3713},{"filename":"04-packet-switching-buffers-and-queueing-notebooklm-source.md","rel_path":"data/exports/notebooklm/04-packet-switching-buffers-and-queueing-notebooklm-source.md","theme_slug":"04-packet-switching-buffers-and-queueing","kind":"notebooklm_source","bytes":12669},{"filename":"04-packet-switching-buffers-and-queueing-podcast-prompt.txt","rel_path":"data/exports/notebooklm/04-packet-switching-buffers-and-queueing-podcast-prompt.txt","theme_slug":"04-packet-switching-buffers-and-queueing","kind":"podcast_prompt","bytes":497},{"filename":"05-congestion-control-aimd-bbr-and-fairness-clean-writeup.md","rel_path":"data/exports/notebooklm/05-congestion-control-aimd-bbr-and-fairness-clean-writeup.md","theme_slug":"05-congestion-control-aimd-bbr-and-fairness","kind":"clean_writeup","bytes":3559},{"filename":"05-congestion-control-aimd-bbr-and-fairness-notebooklm-source.md","rel_path":"data/exports/notebooklm/05-congestion-control-aimd-bbr-and-fairness-notebooklm-source.md","theme_slug":"05-congestion-control-aimd-bbr-and-fairness","kind":"notebooklm_source","bytes":13335},{"filename":"05-congestion-control-aimd-bbr-and-fairness-podcast-prompt.txt","rel_path":"data/exports/notebooklm/05-congestion-control-aimd-bbr-and-fairness-podcast-prompt.txt","theme_slug":"05-congestion-control-aimd-bbr-and-fairness","kind":"podcast_prompt","bytes":501},{"filename":"06-arp-link-layer-and-network-interface-clean-writeup.md","rel_path":"data/exports/notebooklm/06-arp-link-layer-and-network-interface-clean-writeup.md","theme_slug":"06-arp-link-layer-and-network-interface","kind":"clean_writeup","bytes":3533},{"filename":"06-arp-link-layer-and-network-interface-notebooklm-source.md","rel_path":"data/exports/notebooklm/06-arp-link-layer-and-network-interface-notebooklm-source.md","theme_slug":"06-arp-link-layer-and-network-interface","kind":"notebooklm_source","bytes":12475},{"filename":"06-arp-link-layer-and-network-interface-podcast-prompt.txt","rel_path":"data/exports/notebooklm/06-arp-link-layer-and-network-interface-podcast-prompt.txt","theme_slug":"06-arp-link-layer-and-network-interface","kind":"podcast_prompt","bytes":481},{"filename":"07-ip-routing-lpm-and-bgp-internet-clean-writeup.md","rel_path":"data/exports/notebooklm/07-ip-routing-lpm-and-bgp-internet-clean-writeup.md","theme_slug":"07-ip-routing-lpm-and-bgp-internet","kind":"clean_writeup","bytes":3590},{"filename":"07-ip-routing-lpm-and-bgp-internet-notebooklm-source.md","rel_path":"data/exports/notebooklm/07-ip-routing-lpm-and-bgp-internet-notebooklm-source.md","theme_slug":"07-ip-routing-lpm-and-bgp-internet","kind":"notebooklm_source","bytes":13197},{"filename":"07-ip-routing-lpm-and-bgp-internet-podcast-prompt.txt","rel_path":"data/exports/notebooklm/07-ip-routing-lpm-and-bgp-internet-podcast-prompt.txt","theme_slug":"07-ip-routing-lpm-and-bgp-internet","kind":"podcast_prompt","bytes":486},{"filename":"08-internet-security-tls-and-trust-boundaries-clean-writeup.md","rel_path":"data/exports/notebooklm/08-internet-security-tls-and-trust-boundaries-clean-writeup.md","theme_slug":"08-internet-security-tls-and-trust-boundaries","kind":"clean_writeup","bytes":3622},{"filename":"08-internet-security-tls-and-trust-boundaries-notebooklm-source.md","rel_path":"data/exports/notebooklm/08-internet-security-tls-and-trust-boundaries-notebooklm-source.md","theme_slug":"08-internet-security-tls-and-trust-boundaries","kind":"notebooklm_source","bytes":13078},{"filename":"08-internet-security-tls-and-trust-boundaries-podcast-prompt.txt","rel_path":"data/exports/notebooklm/08-internet-security-tls-and-trust-boundaries-podcast-prompt.txt","theme_slug":"08-internet-security-tls-and-trust-boundaries","kind":"podcast_prompt","bytes":485}]}</script>
+  <script>
+  const DATA = JSON.parse(document.getElementById('signalDeskData').textContent);
+  const LIMIT_MAP = Object.fromEntries(DATA.limits.map(l => [l.id, l]));
+  const QUEUE_KEY = 'sd_cs144_reading_queue_v1';
+
+  const state = {
+    limitFilter: 'all',
+    activeSlug: DATA.themes[0]?.slug || '',
+    activeTab: 'layer1',
+    queue: JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'),
+    queueOpen: false,
+    searchIdx: 0,
+  };
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function saveQueue() {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(state.queue));
+    document.getElementById('queueCount').textContent = state.queue.length;
+    renderQueueDrawer();
+  }
+
+  function togglePin(slug, ev) {
+    if (ev) ev.stopPropagation();
+    if (state.queue.includes(slug)) {
+      state.queue = state.queue.filter(s => s !== slug);
+    } else {
+      state.queue.push(slug);
+    }
+    saveQueue();
+    renderRail();
+    renderDetail();
+  }
+
+  function renderQueueDrawer() {
+    const el = document.getElementById('queueDrawer');
+    if (!state.queueOpen) { el.hidden = true; return; }
+    el.hidden = false;
+    if (state.queue.length === 0) {
+      el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Personal Reading Queue (0 pinned)</strong>
+        <button type="button" class="btn" onclick="state.queueOpen=false;renderQueueDrawer();">Close</button>
+      </div>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:14px;">Click <strong>Pin</strong> on any theme card to build your review queue (stored locally in your browser).</p>`;
+      return;
+    }
+    const items = state.queue.map(slug => DATA.themes.find(t => t.slug === slug)).filter(Boolean);
+    el.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <strong>Personal Reading Queue (${items.length} pinned)</strong>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="clearQueueBtn">Clear All</button>
+          <button type="button" class="btn" onclick="state.queueOpen=false;renderQueueDrawer();">Close</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${items.map(t => `<button type="button" class="btn" onclick="selectTheme('${t.slug}')">${esc(t.num)} · ${esc(t.title.slice(0, 48))}…</button>`).join('')}
+      </div>`;
+    const clr = document.getElementById('clearQueueBtn');
+    if (clr) clr.onclick = () => { state.queue = []; saveQueue(); renderRail(); renderDetail(); };
+  }
+
+  function renderLimitsBar() {
+    const bar = document.getElementById('limitsBar');
+    const counts = {};
+    DATA.themes.forEach(t => {
+      const lim = t.why_ladder?.fundamental_limit || '';
+      counts[lim] = (counts[lim] || 0) + 1;
+    });
+    const pills = [
+      `<button type="button" class="limit-pill ${state.limitFilter === 'all' ? 'active' : ''}" data-limit="all">All Limits <span class="cnt">${DATA.themes.length}</span></button>`
+    ];
+    DATA.limits.forEach(l => {
+      const c = counts[l.id] || 0;
+      pills.push(`<button type="button" class="limit-pill ${state.limitFilter === l.id ? 'active' : ''}" data-limit="${l.id}" title="${esc(l.desc)}">${esc(l.label)} <span class="cnt">${c}</span></button>`);
+    });
+    bar.innerHTML = pills.join('');
+    bar.querySelectorAll('.limit-pill').forEach(btn => {
+      btn.onclick = () => {
+        state.limitFilter = btn.dataset.limit;
+        const filtered = getFilteredThemes();
+        if (filtered.length && !filtered.some(t => t.slug === state.activeSlug)) {
+          state.activeSlug = filtered[0].slug;
+        }
+        const hint = document.getElementById('limitHint');
+        if (state.limitFilter === 'all') {
+          hint.textContent = 'Click any limit to filter the 8 CS144 themes and highlight the constraint it hits.';
+        } else {
+          const obj = LIMIT_MAP[state.limitFilter];
+          hint.textContent = `${obj.label} (${obj.id}): ${obj.desc}`;
+        }
+        renderLimitsBar();
+        renderRail();
+        renderDetail();
+      };
+    });
+  }
+
+  function getFilteredThemes() {
+    if (state.limitFilter === 'all') return DATA.themes;
+    return DATA.themes.filter(t => t.why_ladder?.fundamental_limit === state.limitFilter);
+  }
+
+  function selectTheme(slug, tab) {
+    state.activeSlug = slug;
+    if (tab) state.activeTab = tab;
+    if (state.limitFilter !== 'all' && !getFilteredThemes().some(t => t.slug === slug)) {
+      state.limitFilter = 'all';
+      renderLimitsBar();
+    }
+    renderRail();
+    renderDetail();
+    document.getElementById('explorer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderRail() {
+    const rail = document.getElementById('themeRail');
+    const list = getFilteredThemes();
+    document.getElementById('activeFilterTag').textContent =
+      state.limitFilter === 'all'
+        ? `Showing all ${list.length} themes`
+        : `Filtered by ${state.limitFilter} (${list.length} of ${DATA.themes.length})`;
+
+    if (!list.length) {
+      rail.innerHTML = `<div class="callout callout-rust">
+        <div class="callout-label">No themes directly tagged with this primary limit</div>
+        <p style="margin:0;font-size:14px;">Check the <strong>Evidence Ledger</strong> below or clear the limit filter to inspect all 8 CS144 themes.</p>
+      </div>`;
+      return;
+    }
+
+    rail.innerHTML = list.map(t => {
+      const lim = t.why_ladder?.fundamental_limit || '';
+      const limObj = LIMIT_MAP[lim] || { label: lim };
+      const pinned = state.queue.includes(t.slug);
+      return `<div class="theme-card-btn ${t.slug === state.activeSlug ? 'active' : ''}" role="button" tabindex="0" data-slug="${t.slug}">
+        <div class="theme-card-top">
+          <span class="theme-num">Theme ${esc(t.num)}</span>
+          <button type="button" class="pin-btn ${pinned ? 'pinned' : ''}" data-pin="${t.slug}">${pinned ? 'Pinned ★' : 'Pin'}</button>
+        </div>
+        <div class="theme-card-title">${esc(t.title)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+          <span class="badge badge-rust">${esc(limObj.label)}</span>
+          ${t.lab ? `<span class="badge badge-green">Lab ${esc(t.num)} Verified</span>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    rail.querySelectorAll('.theme-card-btn').forEach(card => {
+      const open = () => { state.activeSlug = card.dataset.slug; renderRail(); renderDetail(); };
+      card.onclick = open;
+      card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+    });
+    rail.querySelectorAll('[data-pin]').forEach(btn => {
+      btn.onclick = (e) => togglePin(btn.dataset.pin, e);
+    });
+  }
+
+  function renderDetail() {
+    const sheet = document.getElementById('detailSheet');
+    const t = DATA.themes.find(x => x.slug === state.activeSlug) || DATA.themes[0];
+    if (!t) return;
+    const wl = t.why_ladder || {};
+    const lim = wl.fundamental_limit || '';
+    const limObj = LIMIT_MAP[lim] || { label: lim };
+    const ev = t.evidence || {};
+    const pinned = state.queue.includes(t.slug);
+
+    const tabs = [
+      ['layer1', 'Layer 1 · Everyday Words'],
+      ['layer2', 'Layer 2 · Analogy & Transfer'],
+      ['layer3', 'Layer 3 · Formal & Evidence'],
+      ['ladder', '5-Rung Why-Ladder'],
+    ];
+
+    let panelHtml = '';
+    if (state.activeTab === 'layer1') {
+      panelHtml = `
+        <div class="word-pills" aria-label="Declared everyday words">
+          ${(t.everyday_words || []).map(w => `<span class="word-pill">${esc(w)}</span>`).join('')}
+        </div>
+        <p class="prose-lead">${esc(t.layer_1_plain_answer)}</p>
+        <div class="callout callout-green">
+          <div class="callout-label">Answer-Changing Condition / Boundary</div>
+          <p style="margin:0;">${esc(t.answer_changing_condition)}</p>
+        </div>
+        <div class="concept-grid">
+          ${(t.concepts || []).map(c => `<div class="concept-item"><strong>${esc(c.word)}</strong><span>${esc(c.meaning)}</span></div>`).join('')}
+        </div>
+      `;
+    } else if (state.activeTab === 'layer2') {
+      const fs = t.familiar_situation || {};
+      const tr = t.transfer || {};
+      const rb = t.rubric || {};
+      panelHtml = `
+        <div class="callout">
+          <div class="callout-label">Familiar Everyday Situation</div>
+          <p style="margin:0;font-family:var(--font-serif);font-size:17px;">${esc(fs.example)}</p>
+        </div>
+        <div class="callout callout-rust">
+          <div class="callout-label">What the Analogy Does NOT Preserve</div>
+          <p style="margin:0;font-family:var(--font-serif);font-size:16px;">${esc(fs.what_analogy_does_not_preserve)}</p>
+        </div>
+        <div class="callout" style="border-left-color:var(--green);">
+          <div class="callout-label">Unfamiliar Transfer Puzzle</div>
+          <p style="margin:0 0 8px;font-family:var(--font-serif);font-size:16px;">${esc(tr.scenario)}</p>
+          <p style="margin:0;font-weight:700;">Question: ${esc(tr.question)}</p>
+          <details style="margin-top:12px;">
+            <summary style="cursor:pointer;font-family:var(--font-cond);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--rust-dark);">Reveal Rubric Anchors (Strong / Partial / Misconception)</summary>
+            <div style="margin-top:10px;display:grid;gap:8px;">
+              <div class="callout callout-green" style="margin:0;"><div class="callout-label">Strong</div><p style="margin:0;font-size:14px;">${esc(rb.strong)}</p></div>
+              <div class="callout" style="margin:0;"><div class="callout-label">Partial</div><p style="margin:0;font-size:14px;">${esc(rb.partial)}</p></div>
+              <div class="callout callout-rust" style="margin:0;"><div class="callout-label">Misconception</div><p style="margin:0;font-size:14px;">${esc(rb.misconception)}</p></div>
+            </div>
+          </details>
+        </div>
+      `;
+    } else if (state.activeTab === 'layer3') {
+      const lab = t.lab;
+      const metricsHtml = lab ? Object.entries(lab.metrics || {}).map(([k, v]) => `
+        <div class="metric-chip">
+          <div class="metric-val">${esc(Array.isArray(v) ? '[' + v.join(', ') + ']' : v)}</div>
+          <div class="metric-key">${esc(k)}</div>
+        </div>`).join('') : '';
+      const spansHtml = (ev.source_spans && ev.source_spans.length)
+        ? `<ul style="margin:6px 0 10px 18px;padding:0;font-size:14px;">${ev.source_spans.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`
+        : '';
+      const boundsHtml = ev.evidence_boundaries
+        ? `<p style="margin:0 0 6px;font-size:14px;"><strong>Evidence Boundaries:</strong> ${esc(ev.evidence_boundaries)}</p>`
+        : '';
+      panelHtml = `
+        <h3 style="font-family:var(--font-cond);text-transform:uppercase;letter-spacing:0.08em;font-size:14px;margin:0 0 10px;">Anchored Technical Terms</h3>
+        <div class="term-list">
+          ${(t.precise_terms || []).map(pt => `<div class="term-card"><div class="term-name">${esc(pt.term)}</div><div class="term-anchor">Plain anchor: ${esc(pt.plain_anchor)}</div></div>`).join('')}
+        </div>
+        <div class="callout">
+          <div class="callout-label">Evidence Pin &amp; Provenance</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <span class="badge badge-mono">source: ${esc(ev.source)}</span>
+            <span class="badge badge-mono">scope: ${esc(ev.inspection_scope)}</span>
+            <span class="badge badge-mono">sha256: ${esc((ev.source_sha256 || '').slice(0, 16))}…</span>
+          </div>
+          ${spansHtml}
+          ${boundsHtml}
+          <p style="margin:0;font-size:14px;color:var(--muted);"><strong>What Proof Does Not Establish:</strong> ${esc(ev.what_proof_does_not_establish)}</p>
+        </div>
+        ${lab ? `<div class="lab-panel">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+            <span class="badge badge-green">Zero-GPU Verification Lab · ${esc(lab.lab_id)}</span>
+            <span class="badge badge-rust">${esc(lab.fundamental_limit)}</span>
+          </div>
+          <h4 style="font-family:var(--font-serif);margin:8px 0 6px;">${esc(lab.topic)}</h4>
+          <p style="margin:0 0 10px;font-size:14px;">${esc(lab.takeaway)}</p>
+          <div class="metrics-grid">${metricsHtml}</div>
+        </div>` : ''}
+      `;
+    } else {
+      panelHtml = `
+        <div class="ladder">
+          <div class="rung">
+            <div class="rung-num">1</div>
+            <div class="rung-body">
+              <div class="rung-head"><span class="rung-label">What Changed</span></div>
+              <p class="rung-text">${esc(wl.what_changed)}</p>
+            </div>
+          </div>
+          <div class="rung">
+            <div class="rung-num">2</div>
+            <div class="rung-body">
+              <div class="rung-head"><span class="rung-label">Why It Helps (Causal Mechanism)</span></div>
+              <p class="rung-text">${esc(wl.why_it_helps)}</p>
+            </div>
+          </div>
+          <div class="rung">
+            <div class="rung-num">3</div>
+            <div class="rung-body">
+              <div class="rung-head">
+                <span class="rung-label">Why That Matters (Fundamental Limit)</span>
+                <span class="badge badge-rust">${esc(limObj.label)} · ${esc(lim)}</span>
+              </div>
+              <p class="rung-text">${esc(wl.why_that_matters)}</p>
+            </div>
+          </div>
+          <div class="rung">
+            <div class="rung-num">4</div>
+            <div class="rung-body">
+              <div class="rung-head"><span class="rung-label">Simple Everyday Picture</span></div>
+              <p class="rung-text">${esc(wl.simple_picture)}</p>
+            </div>
+          </div>
+          <div class="rung rung-5">
+            <div class="rung-num">5</div>
+            <div class="rung-body" style="border-color:var(--rust);background:var(--rust-soft);">
+              <div class="rung-head"><span class="rung-label">Disproof Test (Falsifier)</span></div>
+              <p class="rung-text">${esc(wl.disproof_test)}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    sheet.innerHTML = `
+      <div class="detail-meta">
+        <span class="badge">Theme ${esc(t.num)} / ${DATA.themes.length}</span>
+        <span class="badge badge-rust">${esc(limObj.label)}</span>
+        <span class="badge badge-mono">${esc(t.revision_data?.review_status || 'draft_awaiting_meaning_review')} · claims_allowed: false</span>
+        <button type="button" class="pin-btn ${pinned ? 'pinned' : ''}" style="margin-left:auto;" onclick="togglePin('${t.slug}')">${pinned ? 'Pinned in Queue ★' : '+ Pin to Queue'}</button>
+      </div>
+      <h2 class="detail-title">${esc(t.title)}</h2>
+      <p class="detail-purpose">${esc(t.question_and_purpose)}</p>
+      <div class="tabs-bar" role="tablist" aria-label="Theme detail views">
+        ${tabs.map(([id, label]) => `<button type="button" class="tab-btn" role="tab" aria-selected="${state.activeTab === id}" data-tab="${id}">${label}</button>`).join('')}
+      </div>
+      <div class="tab-panel" role="tabpanel">${panelHtml}</div>
+    `;
+
+    const tabBtns = Array.from(sheet.querySelectorAll('[role="tab"]'));
+    tabBtns.forEach((btn, i) => {
+      btn.onclick = () => { state.activeTab = btn.dataset.tab; renderDetail(); };
+      btn.onkeydown = (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); const n = tabBtns[(i + 1) % tabBtns.length]; state.activeTab = n.dataset.tab; renderDetail(); sheet.querySelector(`[data-tab="${n.dataset.tab}"]`).focus(); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); const p = tabBtns[(i - 1 + tabBtns.length) % tabBtns.length]; state.activeTab = p.dataset.tab; renderDetail(); sheet.querySelector(`[data-tab="${p.dataset.tab}"]`).focus(); }
+      };
+    });
+  }
+
+  function renderLedger() {
+    const q = (document.getElementById('ledgerSearch').value || '').toLowerCase().trim();
+    const lim = document.getElementById('ledgerLimitFilter').value;
+    const lens = document.getElementById('ledgerLensFilter').value;
+    const rows = DATA.ledger.filter(p => {
+      const pLens = p.lens || p.institution_type || '';
+      if (lim !== 'all' && p.fundamental_limit !== lim) return false;
+      if (lens !== 'all' && pLens !== lens) return false;
+      if (q) {
+        const claimsStr = (p.verified_claims || []).join(' ');
+        const hay = `${p.title} ${p.theme} ${p.subtheme} ${p.what_changed} ${p.measured_delta} ${p.where_it_breaks} ${claimsStr}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    document.getElementById('ledgerBody').innerHTML = rows.map(p => {
+      const lObj = LIMIT_MAP[p.fundamental_limit] || { label: p.fundamental_limit };
+      const pLens = p.lens || p.institution_type || '';
+      return `<tr>
+        <td>
+          <strong>${esc(p.title)}</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(p.theme)} · ${esc(p.subtheme)}</div>
+          <span class="sha-chip" title="${esc(p.source_path)} · SHA-256: ${esc(p.source_sha256)}">sha256:${esc((p.source_sha256 || '').slice(0, 12))}</span>
+        </td>
+        <td>
+          <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start;">
+            <span class="badge badge-rust">${esc(lObj.label)}</span>
+            <span class="badge">${esc(pLens)}</span>
+          </div>
+        </td>
+        <td>${esc(p.what_changed)}</td>
+        <td>${esc(p.measured_delta)}</td>
+        <td>${esc(p.where_it_breaks)}</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No ledger entries match this filter.</td></tr>`;
+  }
+
+  function renderNotebookLM() {
+    const grid = document.getElementById('nlmGrid');
+    const kindLabels = {
+      clean_writeup: 'Clean Writeup (.md)',
+      notebooklm_source: 'NotebookLM Source (.md)',
+      podcast_prompt: 'Podcast Prompt (.txt)',
+    };
+    grid.innerHTML = DATA.themes.map(t => `
+      <div class="nlm-card">
+        <div class="theme-num">Theme ${esc(t.num)} · ${(t.notebooklm || []).length} files</div>
+        <h4>${esc(t.short_label)}</h4>
+        <ul class="nlm-file-list">
+          ${(t.notebooklm || []).map(f => `<li>
+            <span title="${esc(f.rel_path)}">${esc(kindLabels[f.kind] || f.filename)}</span>
+            <span class="badge-mono" style="padding:1px 5px;border-radius:3px;">${(f.bytes / 1024).toFixed(1)} KB</span>
+          </li>`).join('')}
+        </ul>
+      </div>
+    `).join('');
+  }
+
+  /* ─── ⌘K Search Index ─── */
+  const SEARCH_ITEMS = [
+    ...DATA.themes.map(t => ({
+      type: 'Theme ' + t.num,
+      title: t.title,
+      snip: t.layer_1_plain_answer.slice(0, 110) + '…',
+      hay: `${t.title} ${t.short_label} ${t.layer_1_plain_answer} ${(t.everyday_words||[]).join(' ')} ${t.why_ladder?.fundamental_limit}`.toLowerCase(),
+      action: () => selectTheme(t.slug, 'layer1'),
+    })),
+    ...DATA.ledger.map(p => ({
+      type: 'Ledger · ' + (p.lens || p.institution_type || ''),
+      title: p.title,
+      snip: p.what_changed.slice(0, 110) + '…',
+      hay: `${p.title} ${p.theme} ${p.what_changed} ${p.measured_delta} ${p.where_it_breaks} ${p.fundamental_limit}`.toLowerCase(),
+      action: () => {
+        document.getElementById('ledgerSearch').value = p.title.slice(0, 24);
+        renderLedger();
+        document.getElementById('ledger').scrollIntoView({ behavior: 'smooth' });
+      },
+    })),
+    ...DATA.labs.map((l, idx) => ({
+      type: 'Zero-GPU Lab',
+      title: l.topic,
+      snip: l.takeaway.slice(0, 110) + '…',
+      hay: `${l.lab_id} ${l.topic} ${l.takeaway} ${l.fundamental_limit}`.toLowerCase(),
+      action: () => selectTheme(DATA.themes[idx]?.slug || DATA.themes[0].slug, 'layer3'),
+    })),
+  ];
+
+  let currentHits = [];
+  function openSearch() {
+    document.getElementById('searchModal').classList.add('open');
+    const inp = document.getElementById('searchInput');
+    inp.value = '';
+    renderSearchHits('');
+    setTimeout(() => inp.focus(), 10);
+  }
+  function closeSearch() {
+    document.getElementById('searchModal').classList.remove('open');
+  }
+  function renderSearchHits(q) {
+    const norm = q.toLowerCase().trim();
+    currentHits = norm ? SEARCH_ITEMS.filter(it => it.hay.includes(norm)).slice(0, 14) : SEARCH_ITEMS.slice(0, 10);
+    state.searchIdx = 0;
+    const box = document.getElementById('searchResults');
+    if (!currentHits.length) {
+      box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);">No matches for "${esc(q)}".</div>`;
+      return;
+    }
+    box.innerHTML = currentHits.map((h, i) => `
+      <button type="button" class="search-hit ${i === state.searchIdx ? 'selected' : ''}" data-hit="${i}">
+        <span class="search-hit-meta">${esc(h.type)}</span>
+        <span class="search-hit-title">${esc(h.title)}</span>
+        <span class="search-hit-snip">${esc(h.snip)}</span>
+      </button>`).join('');
+    box.querySelectorAll('.search-hit').forEach(btn => {
+      btn.onclick = () => { const hit = currentHits[Number(btn.dataset.hit)]; closeSearch(); hit.action(); };
+    });
+  }
+
+  
+/* ─── Deterministic Lab-04 / Lab-05 TCP Bufferbloat & AIMD Fairness Live Toy ─── */
+function runTcpBufferbloatSim(bufferBdp, baseRttMs, compRetention) {
+  const bdpPkts = 20.0; // Normalized 1-BDP link pipe (packets per base RTT)
+  const bufCap = Math.max(2.0, bufferBdp * bdpPkts);
+  const maxInflight = bdpPkts + bufCap;
+  const nRounds = 90;
+
+  // Start from an unequal 80/20 split to test AIMD convergence vs. cheater starvation
+  let wA = 0.80 * bdpPkts; // Polite AIMD flow (beta = 0.50 on loss)
+  let wB = 0.20 * bdpPkts; // Competing flow (beta = compRetention on loss)
+
+  const traceA = [];
+  const traceB = [];
+  const traceQ = [];
+
+  let sumA = 0.0;
+  let sumB = 0.0;
+  let sumQ = 0.0;
+  let countSteady = 0;
+
+  for (let r = 0; r < nRounds; r++) {
+    const totalW = wA + wB;
+    const queuePkts = Math.max(0.0, Math.min(bufCap, totalW - bdpPkts));
+    traceA.push(wA);
+    traceB.push(wB);
+    traceQ.push(queuePkts);
+
+    if (r >= 30) {
+      sumA += wA;
+      sumB += wB;
+      sumQ += queuePkts;
+      countSteady += 1;
+    }
+
+    if (totalW >= maxInflight) {
+      // Tail-drop overflow event: polite flow halves; competing flow retains compRetention
+      wA = Math.max(1.0, wA * 0.50);
+      wB = Math.max(1.0, wB * compRetention);
+    } else {
+      // Additive increase (+1 segment/RTT for polite flow; aggressive flow probes faster as beta rises)
+      const aiB = 1.0 + Math.max(0.0, (compRetention - 0.50) * 3.0);
+      wA += 1.0;
+      wB += aiB;
+    }
+  }
+
+  const meanA = sumA / Math.max(1, countSteady);
+  const meanB = sumB / Math.max(1, countSteady);
+  const meanQ = sumQ / Math.max(1, countSteady);
+
+  // Little's Law: queueing delay = meanQueue / bottleneckRate = (meanQ / bdpPkts) * baseRttMs
+  const queueDelayMs = (meanQ / bdpPkts) * baseRttMs;
+  const totalRttMs = baseRttMs + queueDelayMs;
+  const bloatRatio = totalRttMs / Math.max(1.0, baseRttMs);
+
+  // Jain's Fairness Index: (xA + xB)^2 / (2 * (xA^2 + xB^2))
+  const jain = ((meanA + meanB) * (meanA + meanB)) / (2.0 * (meanA * meanA + meanB * meanB));
+  const shareAPct = (meanA / (meanA + meanB)) * 100.0;
+
+  return {
+    queueDelayMs: Number(queueDelayMs.toFixed(1)),
+    totalRttMs: Number(totalRttMs.toFixed(1)),
+    bloatRatio: Number(bloatRatio.toFixed(2)),
+    jain: Number(jain.toFixed(4)),
+    shareAPct: Number(shareAPct.toFixed(1)),
+    maxY: Math.max(maxInflight * 1.05, 30),
+    traceA,
+    traceB,
+    traceQ,
+  };
+}
+
+function initTcpLiveToy(rootEl) {
+  if (!rootEl) return;
+  const sBuf = rootEl.querySelector('[data-slider="buffer"]');
+  const sRtt = rootEl.querySelector('[data-slider="rtt"]');
+  const sAgg = rootEl.querySelector('[data-slider="aggr"]');
+  const vBuf = rootEl.querySelector('[data-val="buffer"]');
+  const vRtt = rootEl.querySelector('[data-val="rtt"]');
+  const vAgg = rootEl.querySelector('[data-val="aggr"]');
+  const needle = rootEl.querySelector('[data-gauge-needle]');
+  const gaugeScore = rootEl.querySelector('[data-gauge-score]');
+  const tripBox = rootEl.querySelector('[data-trip-banner]');
+  const metricsOut = rootEl.querySelector('[data-toy-metrics]');
+  const traceSvg = rootEl.querySelector('[data-trace-svg]');
+
+  function update() {
+    const bufferBdp = parseFloat(sBuf.value);
+    const baseRttMs = parseInt(sRtt.value, 10);
+    const compRetention = parseFloat(sAgg.value);
+
+    vBuf.textContent = bufferBdp.toFixed(1) + '× BDP';
+    vRtt.textContent = baseRttMs + ' ms';
+    const roleTag = compRetention <= 0.52 ? 'Polite AIMD (β=0.50)' : (compRetention >= 0.85 ? 'Cheater (β=' + compRetention.toFixed(2) + ')' : 'Aggressive (β=' + compRetention.toFixed(2) + ')');
+    vAgg.textContent = roleTag;
+
+    const sim = runTcpBufferbloatSim(bufferBdp, baseRttMs, compRetention);
+
+    // Risk score 0..100: trips at bloatRatio > 5.0 OR jain < 0.80
+    const bloatRisk = Math.min(100, Math.round((sim.bloatRatio / 6.5) * 100));
+    const fairRisk = Math.min(100, Math.round(((1.0 - sim.jain) / 0.30) * 100));
+    const risk = Math.max(bloatRisk, fairRisk);
+    const angle = -90 + (risk / 100) * 180;
+    needle.setAttribute('transform', `rotate(${angle.toFixed(1)} 110 105)`);
+    gaugeScore.textContent = `Bloat ${sim.bloatRatio.toFixed(2)}× · Jain ${sim.jain.toFixed(3)}`;
+
+    const bloatTripped = sim.bloatRatio > 5.0;
+    const fairTripped = sim.jain < 0.80;
+
+    if (bloatTripped && fairTripped) {
+      tripBox.className = 'trip-banner trip-fail';
+      tripBox.textContent = `DISPROOF TRIPPED — Bufferbloat (${sim.bloatRatio.toFixed(1)}× > 5×) & Unfairness (Jain ${sim.jain.toFixed(3)} < 0.80)`;
+    } else if (bloatTripped) {
+      tripBox.className = 'trip-banner trip-fail';
+      tripBox.textContent = `DISPROOF TRIPPED — Bufferbloat Delay Inflation ${sim.bloatRatio.toFixed(1)}× (> 5× Little's Law Limit)`;
+    } else if (fairTripped) {
+      tripBox.className = 'trip-banner trip-fail';
+      tripBox.textContent = `DISPROOF TRIPPED — AIMD Fairness Collapsed (Jain ${sim.jain.toFixed(3)} < 0.80; Polite Share ${sim.shareAPct}%)`;
+    } else if (sim.bloatRatio > 3.5 || sim.jain < 0.90) {
+      tripBox.className = 'trip-banner trip-warn';
+      tripBox.textContent = `CAUTION ZONE — Standing Queue (${sim.queueDelayMs} ms) or Fairness Drift Approaching Wall`;
+    } else {
+      tripBox.className = 'trip-banner trip-safe';
+      tripBox.textContent = `WITHIN BOUNDARY — Bounded Queue (${sim.bloatRatio.toFixed(2)}×) & Fair AIMD Sharing (Jain ${sim.jain.toFixed(3)})`;
+    }
+
+    metricsOut.innerHTML = `
+      <div class="metric-chip">
+        <div class="metric-val">${sim.bloatRatio.toFixed(2)}×</div>
+        <div class="metric-key">RTT Inflation (Trip &gt; 5×)</div>
+      </div>
+      <div class="metric-chip">
+        <div class="metric-val">${sim.jain.toFixed(4)}</div>
+        <div class="metric-key">Jain Fairness (Trip &lt; 0.80)</div>
+      </div>
+      <div class="metric-chip">
+        <div class="metric-val">+${sim.queueDelayMs} ms</div>
+        <div class="metric-key">Little's Law Queue Delay</div>
+      </div>
+      <div class="metric-chip">
+        <div class="metric-val">${sim.shareAPct}% / ${(100 - sim.shareAPct).toFixed(1)}%</div>
+        <div class="metric-key">Polite vs. Competing Share</div>
+      </div>
+    `;
+
+    // Render SVG Window & Queue Chart
+    const W = 420, H = 136, padX = 14, padY = 12;
+    const n = sim.traceA.length;
+    const toPath = (arr) => arr.map((v, i) => {
+      const x = padX + (i / (n - 1)) * (W - 2 * padX);
+      const y = (H - padY) - (v / sim.maxY) * (H - 2 * padY);
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${Math.max(6, Math.min(H - 6, y)).toFixed(1)}`;
+    }).join(' ');
+
+    const qFill = toPath(sim.traceQ) + ` L${(W - padX).toFixed(1)},${H - padY} L${padX},${H - padY} Z`;
+
+    traceSvg.innerHTML = `
+      <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="#c9c0b1" />
+      <path d="${qFill}" fill="rgba(143, 125, 105, 0.16)" stroke="none" />
+      <path d="${toPath(sim.traceQ)}" fill="none" stroke="#8f7d69" stroke-width="1.5" stroke-dasharray="4 3" />
+      <path d="${toPath(sim.traceB)}" fill="none" stroke="#c8522a" stroke-width="2.1" />
+      <path d="${toPath(sim.traceA)}" fill="none" stroke="#456657" stroke-width="2.3" />
+    `;
+  }
+
+  [sBuf, sRtt, sAgg].forEach(el => el.addEventListener('input', update));
+  update();
+}
+
+
+  // Init
+  const limSel = document.getElementById('ledgerLimitFilter');
+  DATA.limits.forEach(l => {
+    const opt = document.createElement('option');
+    opt.value = l.id;
+    opt.textContent = l.label + ' (' + l.id + ')';
+    limSel.appendChild(opt);
+  });
+
+  document.getElementById('ledgerSearch').addEventListener('input', renderLedger);
+  document.getElementById('ledgerLimitFilter').addEventListener('change', renderLedger);
+  document.getElementById('ledgerLensFilter').addEventListener('change', renderLedger);
+  document.getElementById('openSearchBtn').onclick = openSearch;
+  document.getElementById('closeSearchBtn').onclick = closeSearch;
+  document.getElementById('printBtn').onclick = () => window.print();
+  document.getElementById('toggleQueueBtn').onclick = () => { state.queueOpen = !state.queueOpen; renderQueueDrawer(); };
+  document.getElementById('searchModal').onclick = (e) => { if (e.target.id === 'searchModal') closeSearch(); };
+  document.getElementById('searchInput').addEventListener('input', (e) => renderSearchHits(e.target.value));
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key === 'Escape') {
+      closeSearch();
+    } else if (document.getElementById('searchModal').classList.contains('open')) {
+      if (e.key === 'ArrowDown' && currentHits.length) {
+        e.preventDefault();
+        state.searchIdx = (state.searchIdx + 1) % currentHits.length;
+        document.querySelectorAll('.search-hit').forEach((el, i) => el.classList.toggle('selected', i === state.searchIdx));
+      } else if (e.key === 'ArrowUp' && currentHits.length) {
+        e.preventDefault();
+        state.searchIdx = (state.searchIdx - 1 + currentHits.length) % currentHits.length;
+        document.querySelectorAll('.search-hit').forEach((el, i) => el.classList.toggle('selected', i === state.searchIdx));
+      } else if (e.key === 'Enter' && currentHits[state.searchIdx]) {
+        e.preventDefault();
+        const hit = currentHits[state.searchIdx];
+        closeSearch();
+        hit.action();
+      }
+    }
+  });
+
+  saveQueue();
+  renderLimitsBar();
+  renderRail();
+  renderDetail();
+  renderLedger();
+  renderNotebookLM();
+  initTcpLiveToy(document.getElementById('tcpLiveToy'));
+  </script>
+</body>
+</html>
