@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,6 +19,7 @@ def main() -> int:
         spec = importlib.util.spec_from_file_location(p.stem, p)
         assert spec and spec.loader
         mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
         spec.loader.exec_module(mod)
         res = mod.simulate()
         results.append(res)

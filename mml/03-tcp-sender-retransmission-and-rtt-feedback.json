@@ -1,0 +1,114 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:03-tcp-sender-retransmission-and-rtt-feedback",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs144-computer-networking-concepts-research",
+  "title": "When a letter has no reply yet, how long should you wait before mailing another copy?",
+  "question_and_purpose": "When a sender gets no reply for a mailed packet, how should it decide when to resend without flooding a slow path or stalling on a lost packet?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "reply",
+    "timer",
+    "wait",
+    "copy",
+    "probe"
+  ],
+  "layer_1_plain_answer": "Set a timer for the oldest unconfirmed packet and mail another copy only when the timer runs out. Double your wait after each missed reply so you do not flood a clogged road, and send a tiny probe if the receiver reports zero room. This breaks if you measure round-trip time from a resent copy, because you cannot tell which copy triggered the reply.",
+  "answer_changing_condition": "If a sender updates its round-trip timer estimate using an acknowledgment for a retransmitted packet, it cannot tell whether the reply came from the original or the resend, corrupting future timeouts.",
+  "why_ladder": {
+    "what_changed": "Tracked all unacknowledged nonzero-length segments in an outstanding queue guarded by a single deterministic retransmission timer that doubles RTO on each consecutive timeout (when window_size > 0), resets on new ackno progress, and probes zero-size windows with a 1-byte push.",
+    "why_it_helps": "Resending only the earliest unacknowledged segment on timeout guarantees eventual delivery despite silent packet drops, doubling RTO backs off load during sustained loss bursts, and zero-window probing elicits fresh receiver feedback to prevent permanent deadlock.",
+    "why_that_matters": "Prevents both indefinite stalling from lost packets and self-inflicted congestion storms when network feedback is delayed or missing.",
+    "fundamental_limit": "feedback_or_delay",
+    "simple_picture": "Calling a friend across a noisy mountain valley: if you hear no echo after 2 seconds you shout once more, then wait 4 seconds, then 8 seconds so echoes do not pile up—and if they say 'hold on, hands full,' you gently tap every few seconds until they say they are ready.",
+    "disproof_test": "Inject a sudden RTT spike exceeding initial_RTO followed by a burst of drops; if a sender fails to double RTO on consecutive timeouts or samples RTT from ambiguous retransmissions, spurious retransmissions surge and throughput collapses."
+  },
+  "familiar_situation": {
+    "example": "Confirming an RSVP by mail when postcards can get lost or delayed in transit: you set a reminder on your calendar for the earliest unanswered invite, double the reminder gap if two reminders go unanswered, and never guess mail transit speed from an invite you mailed twice.",
+    "what_analogy_does_not_preserve": "Mailed postcards carry discrete invitations, whereas TCP acknowledgments are cumulative over a continuous byte stream and also carry the receiver's current open buffer window in every reply."
+  },
+  "concepts": [
+    {
+      "word": "reply",
+      "meaning": "The receiver's cumulative acknowledgment confirming all bytes up to a given sequence number."
+    },
+    {
+      "word": "timer",
+      "meaning": "The single countdown alarm guarding the oldest unacknowledged segment in flight."
+    },
+    {
+      "word": "wait",
+      "meaning": "The retransmission timeout (RTO) duration before declaring the oldest segment missing."
+    },
+    {
+      "word": "copy",
+      "meaning": "A retransmitted segment sent again because its timer expired before an acknowledgment arrived."
+    },
+    {
+      "word": "probe",
+      "meaning": "A 1-byte segment sent when the receiver advertises window_size = 0 to provoke a fresh window update."
+    }
+  ],
+  "relationships": [
+    "Each consecutive timeout under a nonzero window doubles the wait duration to reduce load during loss bursts.",
+    "Receiving a reply that advances ackno clears acknowledged segments, resets the wait to initial_RTO, and restarts the timer if data remains in flight.",
+    "Retransmitting a segment creates ambiguity about which transmission produced a later reply, invalidating that reply as an RTT sample."
+  ],
+  "mechanism": [
+    "Fill the receiver's advertised window via push() (treating window_size == 0 as 1 solely for a 1-byte probe) and store nonzero-length segments as outstanding.",
+    "Start the retransmission timer on transmission if not already running; advance elapsed time strictly via tick(ms_since_last_tick).",
+    "On timer expiration, retransmit the lowest-seqno outstanding segment; if window_size > 0, increment consecutive_retransmissions and double RTO; restart the timer.",
+    "On receive(msg) with strictly advancing ackno, drop fully acknowledged segments, reset RTO to initial_RTO_ms and consecutive_retransmissions to 0, and stop the timer if no segments remain in flight."
+  ],
+  "boundary": "CS144 Checkpoint 3 uses a fixed initial_RTO_ms with exponential backoff rather than full RFC 6298 SRTT/RTTVAR tracking, and omits Fast Retransmit and congestion-window (cwnd) control.",
+  "precise_terms": [
+    {
+      "term": "Automatic Repeat Request (ARQ)",
+      "plain_anchor": "keep resending unacknowledged segments until cumulative replies confirm every byte"
+    },
+    {
+      "term": "Retransmission Timeout (RTO)",
+      "plain_anchor": "the countdown wait before resending the oldest unconfirmed segment"
+    },
+    {
+      "term": "Exponential backoff",
+      "plain_anchor": "doubling RTO (2^k * initial_RTO) after each consecutive timeout under a nonzero window"
+    },
+    {
+      "term": "Zero-window probe",
+      "plain_anchor": "1-byte segment sent when window_size is 0 so the receiver replies with updated room"
+    },
+    {
+      "term": "Karn's algorithm",
+      "plain_anchor": "rule forbidding RTT updates from replies to retransmitted copies to avoid timing ambiguity"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/03-tcp-sender-retransmission-and-rtt-feedback.md",
+    "source_sha256": "c7b747734c8209d2a8fd9081724ecd3921765139dbd53f9fd53d9c6e1b710be3",
+    "inspection_scope": "complete_source_read",
+    "source_spans": [
+      "raw-material/auto-ingested/check3.txt (Pages 2-6: ARQ, deterministic tick(), RTO timer rules, exponential backoff, zero-window probe, empty segments)",
+      "raw-material/auto-ingested/check4.txt (Pages 2-3: empirical MinRTT/MaxRTT spread, RTT autocorrelation, bursty loss autocorrelation)",
+      "raw-material/auto-ingested/week-2-tcp.txt (Pages 3-4: ACK, timer, timeout, retransmission, sequence number)",
+      "raw-material/auto-ingested/sp23-midterm-ans.txt (Page 2 Q1: initial assumed window size of 1)"
+    ],
+    "verification_script": "labs/lab03_tcp_sender_retransmission.py",
+    "what_proof_does_not_establish": "Does not prove optimal throughput under high-BDP paths without Fast Retransmit or SACK, nor does ICMP ping measurement in check4 prove identical queueing behavior for TCP flows."
+  },
+  "challenge": "If a receiver advertises window_size = 0, why shouldn't the sender also double RTO when its 1-byte probe is unacknowledged? Because a zero window means the receiver's application is temporarily slow, not that the network is congested—backing off aggressively would delay recovery long after the receiver frees space.",
+  "transfer": {
+    "scenario": "A warehouse dispatches delivery vans to a store over a foggy mountain road where receipts can be delayed or lost. When a van's receipt is late, the dispatcher sends a second van with the same cargo, and 10 minutes later a receipt finally arrives.",
+    "question": "Should the dispatcher use that receipt to estimate current road travel time, and what happens if the store calls to say its loading dock is full (zero space)?"
+  },
+  "rubric": {
+    "strong": "Refuses to update the travel-time estimate because the receipt could belong to either the first or second van (Karn's ambiguity), and sends periodic small probes without exponential congestion backoff when the dock is full so it learns when space opens.",
+    "partial": "Spots that the receipt timing is ambiguous, but stops sending completely when the dock reports zero space, causing permanent deadlock if the 'dock open' notice is lost.",
+    "misconception": "Assumes the receipt must belong to the second van (making the road look falsely fast) and shrinks the timeout, triggering a cascade of duplicate vans."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

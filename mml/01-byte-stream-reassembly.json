@@ -1,0 +1,114 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:01-byte-stream-reassembly",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs144-computer-networking-concepts-research",
+  "title": "How do you rebuild a book in exact order from shuffled, repeated pages on a tiny desk?",
+  "question_and_purpose": "How can a reader rebuild a long message in exact order when pieces arrive shuffled, repeated, or missing, while using only a small desk?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "slot",
+    "gap",
+    "desk",
+    "copy",
+    "order"
+  ],
+  "layer_1_plain_answer": "Give every piece a numbered slot so you can place it in exact order. Keep only one copy of each early piece on your small desk while waiting for a missing gap. Hand off pieces the moment the gap closes, and drop pieces that do not fit on the desk. This fails if two arriving pieces claim different words for the same slot, because numbering alone cannot tell which version is true.",
+  "answer_changing_condition": "If incoming pieces can disagree on the content of the same slot (corrupted or tampered data), positional numbering alone cannot rebuild the true message and an integrity check is required.",
+  "why_ladder": {
+    "what_changed": "Separated incoming data into a fixed-capacity ByteStream plus a Reassembler that indexes every byte by its 64-bit stream position, deduplicates overlapping substrings, pushes contiguous prefixes immediately, and discards bytes past the shared capacity window.",
+    "why_it_helps": "Tagging every byte with a unique position lets out-of-order arrivals wait in exact slots without blocking later arrivals, while coalescing overlaps prevents duplicate bytes from consuming finite buffer memory.",
+    "why_that_matters": "Eliminates ordering loss and unbounded memory growth under packet reordering and duplication by ensuring every stored byte represents unique, unpushed information inside the receiver's memory cap.",
+    "fundamental_limit": "information",
+    "simple_picture": "A postal clerk with a 10-slot sorting tray receives numbered pages out of order: pages for the next missing slot go straight into the binder, future pages within 10 slots wait in their exact slot with duplicates tossed, and pages beyond slot 10 are rejected until the binder advances.",
+    "disproof_test": "Feed overlapping, duplicated, and out-of-order substrings totaling 10x the configured capacity into the Reassembler; if bytes_buffered + count_bytes_pending ever exceeds capacity or the drained ByteStream differs by a single byte from the ground-truth stream, the mechanism fails."
+  },
+  "familiar_situation": {
+    "example": "Collecting numbered chapters of a serialized magazine in a small drawer: you bind Chapter 1 and Chapter 2 as soon as both arrive, hold Chapter 4 in its slot while waiting for Chapter 3, throw away a duplicate copy of Chapter 4, and refuse Chapter 50 if the drawer only holds ten slots.",
+    "what_analogy_does_not_preserve": "Physical magazine chapters are fixed-size chunks, whereas network substrings can start at any byte offset, overlap partially across arbitrary boundaries, and carry an end-of-stream marker before earlier gaps are filled."
+  },
+  "concepts": [
+    {
+      "word": "slot",
+      "meaning": "The exact numbered position where a single byte belongs in the full message."
+    },
+    {
+      "word": "gap",
+      "meaning": "One or more missing earlier slots that prevent later pieces from being handed to the reader yet."
+    },
+    {
+      "word": "desk",
+      "meaning": "The fixed memory capacity shared between ready-to-read bytes and waiting out-of-order bytes."
+    },
+    {
+      "word": "copy",
+      "meaning": "A repeated arrival for a slot already stored or already delivered, which adds no new information."
+    },
+    {
+      "word": "order",
+      "meaning": "The exact unbroken sequence of bytes from slot zero to the end of the message."
+    }
+  ],
+  "relationships": [
+    "Closing the earliest missing gap triggers immediate transfer of all newly contiguous slots from the waiting area into the readable stream.",
+    "Every byte already buffered for the reader reduces the remaining desk space available for out-of-order arrivals.",
+    "Deduplicating overlapping copies keeps memory usage strictly proportional to unique missing-gap information rather than packet arrival count."
+  ],
+  "mechanism": [
+    "Compute the acceptable window from the next needed index (bytes_pushed) up to bytes_pushed + available_capacity.",
+    "Clip any incoming substring to that window, discarding bytes before the next needed index and bytes at or beyond the capacity boundary.",
+    "Store only non-overlapping bytes inside the Reassembler, then flush any contiguous prefix starting at bytes_pushed into the ByteStream writer.",
+    "Record the end-of-stream index only when the last substring was not clipped, and close the ByteStream only after bytes_pushed reaches that exact index."
+  ],
+  "boundary": "Assumes every arriving excerpt is an accurate slice of one unique underlying stream (no conflicting bytes at the same index) and that a single thread drives writes and reads.",
+  "precise_terms": [
+    {
+      "term": "ByteStream",
+      "plain_anchor": "flow-controlled in-memory pipe bounded by capacity that delivers bytes in exact FIFO order"
+    },
+    {
+      "term": "Reassembler",
+      "plain_anchor": "out-of-order sorting stage that stitches indexed substrings into the ByteStream writer"
+    },
+    {
+      "term": "stream index",
+      "plain_anchor": "64-bit zero-based slot number identifying each byte in the message"
+    },
+    {
+      "term": "first_unacceptable_index",
+      "plain_anchor": "the far edge of the desk (bytes_pushed + available_capacity) beyond which bytes are dropped"
+    },
+    {
+      "term": "idempotent insertion",
+      "plain_anchor": "receiving the same indexed byte once or many times leaves the exact same stream and at most one stored copy"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/01-byte-stream-reassembly.md",
+    "source_sha256": "58fd04e34173d7885dd968e45029a59d090ecab38b90a28033b679b3946c6e3e",
+    "inspection_scope": "complete_source_read",
+    "source_spans": [
+      "raw-material/auto-ingested/check0.txt (Pages 6, 10-11: ByteStream writer/reader interface and capacity vs stream length)",
+      "raw-material/auto-ingested/check1.txt (Pages 4-6: Reassembler insert(), three byte categories, non-overlapping memory bound)",
+      "raw-material/auto-ingested/week-1-reliability.txt (Pages 2-6: best-effort datagram faults and TCP byte-stream nutshell)",
+      "raw-material/auto-ingested/21fa-midterm-ans.txt (Page 2 Q1: idempotency; Page 4 Q3: reliability over unreliable UDP)"
+    ],
+    "verification_script": "labs/lab01_byte_stream_reassembly.py",
+    "what_proof_does_not_establish": "Does not prove protection against Byzantine or corrupted conflicting substrings at the same index, nor multi-threaded concurrency safety, nor how sequence numbers wrap in 32-bit wire headers."
+  },
+  "challenge": "Why not just store every arriving substring in a list and merge overlaps later when the gap closes? Because an attacker or lossy network could send the same 1,000-byte slice a thousand times and exhaust memory even though only 1,000 unique bytes exist; checking peak stored bytes under repeated overlaps immediately exposes the violation.",
+  "transfer": {
+    "scenario": "A warehouse robot receives numbered parts for a 500-step assembly line, but its staging shelf holds only 20 parts. Parts arrive out of order, some boxes contain duplicate parts already on the shelf, and the final part marked 'LAST' arrives while part #498 is still missing.",
+    "question": "What must the robot do with duplicate parts, parts numbered past the shelf limit, and the 'LAST' marker so assembly finishes cleanly without overflowing the shelf?"
+  },
+  "rubric": {
+    "strong": "Discards duplicates so each slot occupies at most one shelf spot, drops parts beyond current_step + remaining_shelf_space, and records the final step index without stopping the line until step #498 arrives and is installed.",
+    "partial": "Recognizes that parts past the shelf limit must be dropped or that duplicates should be ignored, but forgets to delay closing the assembly line until gap #498 is filled.",
+    "misconception": "Stops the assembly line as soon as the 'LAST' part arrives, or counts total shelf memory by the number of boxes received instead of unique part slots."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

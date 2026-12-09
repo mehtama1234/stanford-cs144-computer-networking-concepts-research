@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:05-congestion-control-aimd-bbr-and-fairness",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs144-computer-networking",
+  "title": "Why do polite senders share a crowded road without a traffic cop, and what breaks when one cheats?",
+  "question_and_purpose": "How can independent senders share a narrow data pipe without a central traffic cop, and what breaks when one sender refuses to slow down?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "pipe",
+    "drop",
+    "share",
+    "pace",
+    "cheat"
+  ],
+  "layer_1_plain_answer": "Each sender tests the shared pipe by raising its pace slowly and cutting it in half at the first drop. Because every polite sender adds one small step and cuts by half, their shares move toward an even split. This balance breaks if one sender decides to cheat and ignores drops, or if the pipe drops messages from noise instead of crowding.",
+  "why_ladder": {
+    "what_changed": "Senders enforce a second self-clocked congestion window (cwnd) alongside the receiver window, growing linearly by one segment per round trip (additive increase) and halving on inferred packet loss (multiplicative decrease) after an initial slow-start phase.",
+    "why_it_helps": "Adding a fixed step moves both flows up equally while halving shrinks the larger flow's window by more bytes than the smaller flow's, narrowing their absolute gap on every congestion cycle without requiring senders to know the link rate or flow count.",
+    "why_that_matters": "It addresses the incentive_or_proxy_gap limit because end hosts cannot directly observe router queues or other flows; they must rely on packet loss as a noisy proxy and on voluntary mutual compliance unless routers enforce per-flow queueing.",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "Two people pouring water into one shared funnel add one cup each turn until the funnel overflows, then both cut their pour in half; if one person refuses to cut back, the polite pourer gets pushed down to a trickle.",
+    "disproof_test": "Run two flows through a shared FIFO bottleneck: if replacing AIMD with multiplicative increase and multiplicative decrease (MIMD) still drove an unequal 80/20 split to Jain fairness near 1.0, or if an uncooperative non-backing-off flow failed to starve an AIMD peer, this explanation would be falsified."
+  },
+  "familiar_situation": {
+    "example": "Drivers merging onto a single-lane bridge speed up slowly when traffic flows and tap the brakes hard whenever brake lights flash ahead, letting separate lanes settle into a steady rhythm.",
+    "what_analogy_does_not_preserve": "Drivers can see brake lights before a crash, whereas loss-based TCP senders only learn about crowding after a router buffer actually overflows and drops a packet, and uncooperative senders face no physical collision penalty."
+  },
+  "concepts": [
+    {
+      "word": "pipe",
+      "meaning": "The narrowest shared network link and its waiting buffer between sender and receiver."
+    },
+    {
+      "word": "drop",
+      "meaning": "A missing message caused when a full waiting buffer discards incoming data."
+    },
+    {
+      "word": "share",
+      "meaning": "The fraction of the narrowest link's delivery rate that one flow receives."
+    },
+    {
+      "word": "pace",
+      "meaning": "How many unacknowledged bytes a sender keeps in flight at one time."
+    },
+    {
+      "word": "cheat",
+      "meaning": "Refusing to cut the sending pace when drops signal crowding."
+    }
+  ],
+  "relationships": [
+    "Raising the sending pace past the pipe's capacity plus buffer size causes a drop at the bottleneck queue.",
+    "Additive increase paired with multiplicative decrease shrinks the share gap between two cooperating flows after every drop.",
+    "A flow that chooses to cheat captures capacity released by polite flows whenever the router uses a single shared FIFO queue."
+  ],
+  "mechanism": [
+    "Step 1: Start with a small congestion window (3 segments) and double each round trip (slow-start) until the first inferred loss.",
+    "Step 2: On each acknowledged segment, grow cwnd linearly by one segment per round trip (additive increase) while self-clocking sends to returning acknowledgments.",
+    "Step 3: On inferred loss (timeout or later segments acknowledged), halve cwnd (multiplicative decrease) so larger flows yield more capacity than smaller flows.",
+    "Step 4: If a router isolates flows with per-flow fair queueing, each flow is capped at its fair share even without voluntary backoff; otherwise, an aggressive flow breaks fairness."
+  ],
+  "boundary": "AIMD convergence assumes synchronized loss signals on a shared bottleneck, voluntary end-host compliance, and congestion-caused drops rather than random wireless bit errors.",
+  "precise_terms": [
+    {
+      "term": "Congestion Window (cwnd)",
+      "plain_anchor": "the sender's self-imposed cap on how many unacknowledged bytes stay in flight"
+    },
+    {
+      "term": "Bandwidth-Delay Product (BDP)",
+      "plain_anchor": "the exact amount of data needed to keep the pipe full with an empty waiting queue"
+    },
+    {
+      "term": "AIMD (Additive Increase, Multiplicative Decrease)",
+      "plain_anchor": "raising the pace by one fixed step per round trip and cutting it in half on a drop"
+    },
+    {
+      "term": "Jain's Fairness Index",
+      "plain_anchor": "a score from 0 to 1 showing how evenly competing flows divide the shared pipe"
+    },
+    {
+      "term": "Max-Min vs. Proportional Fairness",
+      "plain_anchor": "different rules for dividing a multi-link pie between single-hop and multi-hop flows"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/05-congestion-control-aimd-bbr-and-fairness.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "CS144 week-4 handouts and exams establish single-bottleneck BDP, AIMD/slow-start mechanics, and multi-hop fairness allocations, but do not formally prove BBR stability under heterogeneous RTTs or real-world Internet traffic mixes.",
+    "source_sha256": "ef77852fcfaaaa5a1279bf5f1706eae1a7560a4b887cf92215fd6501c18217d5"
+  },
+  "challenge": "Objection: Why not simply tell senders a fixed rate instead of using a window? Check: CS144 week-4 shows that even a 1% rate overestimate causes unbounded queue growth, whereas a window self-clocks to returning acknowledgments.",
+  "transfer": {
+    "scenario": "A neighborhood water main serves two houses with no meter per house. Both homeowners agree to open their taps one notch per minute and close them halfway whenever water pressure drops. A third resident installs a pump that stays wide open regardless of pressure.",
+    "question": "Predict what happens to the two polite homeowners' water share, and name what central guard is missing."
+  },
+  "rubric": {
+    "strong": "Predicts that the polite homeowners repeatedly halve their tap openings until they are starved by the unthrottled pump, and identifies per-house flow isolation (analogous to fair queueing) as the missing enforcement guard.",
+    "partial": "Notes that the third resident gets most of the water without explaining that the polite users' multiplicative backoff actively surrenders capacity to the non-cooperating pump.",
+    "misconception": "Claims that pressure drops will automatically force the pump to share equally without any per-house valve or policing."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

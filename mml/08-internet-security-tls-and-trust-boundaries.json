@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:08-internet-security-tls-and-trust-boundaries",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs144-computer-networking",
+  "title": "Why can a locked web connection still be fooled when we trust the wrong middleman?",
+  "question_and_purpose": "Why can an encrypted web session or global route still be hijacked even when the math of encryption is unbroken?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "lock",
+    "voucher",
+    "key",
+    "fake",
+    "detour"
+  ],
+  "layer_1_plain_answer": "A lock protects your message only when you share a secret key with the real receiver, not an imposter. Because you cannot meet every website in person, you trust outside voucher issuers and open route signs. If any trusted issuer signs a fake voucher or a rogue network announces a shorter detour, an attacker can intercept traffic without breaking the lock.",
+  "why_ladder": {
+    "what_changed": "Internet security layers authenticated encryption (MAC/AEAD with shared session keys) and CA-signed certificates (TLS) over unauthenticated IP/BGP routing, while operational defenses add RPKI route origin validation and minimal-surface protocols like Mosh.",
+    "why_it_helps": "A shared secret key prevents an on-path attacker from forging valid MAC tags (unlike plain checksums that anyone can recompute), and cryptographic origin validation rejects unauthorized more-specific BGP prefix announcements before routers divert traffic.",
+    "why_that_matters": "It exposes the incentive_or_proxy_gap limit because users delegate identity and routing trust to proxies—173 root CAs, browser warning UIs, unauthenticated BGP neighbors, and vendor auto-updaters—whose commercial incentives often diverge from strict user security.",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "You put cash in a tamper-proof lockbox, but you ask any one of 173 strangers to vouch for who holds the matching key, and you let anyone post a new road sign redirecting the delivery truck to a fake storefront.",
+    "disproof_test": "Simulate an on-path attacker against plaintext checksums vs. AEAD-authenticated TLS and against unauthenticated BGP vs. RPKI ROA filtering: if checksums blocked tampering, or if a compromised CA failed to impersonate a site, or if unvalidated BGP blocked a more-specific /24 hijack, this explanation would be falsified."
+  },
+  "familiar_situation": {
+    "example": "A hotel guest checks a repair worker's badge signed by any one of 173 outside agencies, while the front desk silently accepts a local manager's master pass so corporate inspectors can enter rooms without triggering an alarm.",
+    "what_analogy_does_not_preserve": "A physical hotel intruder must enter one room at a time, whereas a stolen CA private key or a hijacked more-specific BGP prefix can impersonate or divert millions of remote users simultaneously across the globe."
+  },
+  "concepts": [
+    {
+      "word": "lock",
+      "meaning": "Authenticated encryption that hides message contents and rejects tampering using a shared secret."
+    },
+    {
+      "word": "voucher",
+      "meaning": "A signed certificate from a trusted authority claiming a public key belongs to a website."
+    },
+    {
+      "word": "key",
+      "meaning": "Secret cryptographic material used to prove identity or compute unforgeable message tags."
+    },
+    {
+      "word": "fake",
+      "meaning": "A forged identity, route, or tampered message crafted by an active attacker."
+    },
+    {
+      "word": "detour",
+      "meaning": "A rogue more-specific route announcement that pulls traffic away from the true destination."
+    }
+  ],
+  "relationships": [
+    "Sharing a secret key inside a lock stops an attacker from recomputing a valid tag after tampering, unlike an unkeyed checksum.",
+    "Compromising any single trusted voucher issuer lets an attacker mint a fake identity for any site without breaking encryption math.",
+    "Announcing a more-specific detour without route origin checks diverts traffic to a fake endpoint even before the lock is checked."
+  ],
+  "mechanism": [
+    "Step 1: Replace unkeyed IP/TCP checksums (easily recomputed by an attacker) with a shared-secret MAC or AEAD cipher (such as AES-OCB or TLS record protection) so forged packets fail verification.",
+    "Step 2: During a TLS handshake, verify the server's certificate chain against trusted CAs and confirm the server holds the matching private key; rotating compromised keys protects future sessions, though non-PFS past recordings remain exposed.",
+    "Step 3: At the routing layer, validate BGP prefix announcements against cryptographic Route Origin Authorizations (RPKI ROAs) so an unauthorized AS cannot hijack a /23 block by announcing a more-specific /24.",
+    "Step 4: Minimize protocol complexity and delegated trust surfaces (fewer features, no unconsented auto-updates, explicit key-deletion confirmation) to close logic-bug and vendor-incentive gaps."
+  ],
+  "boundary": "Strong transport encryption cannot protect endpoints when a trusted CA or local root middlebox is compromised, when BGP hijacks unencrypted DNS/control traffic, or when protocol complexity introduces verification bugs like goto fail.",
+  "precise_terms": [
+    {
+      "term": "MAC / AEAD Cipher",
+      "plain_anchor": "a keyed lock that binds integrity to a shared secret so attackers cannot forge tags"
+    },
+    {
+      "term": "Certification Authority (CA)",
+      "plain_anchor": "one of roughly 173 outside voucher issuers that browsers trust to vouch for site keys"
+    },
+    {
+      "term": "Forward Secrecy (PFS)",
+      "plain_anchor": "deleting old session keys after time u so stealing a later key cannot unlock past messages"
+    },
+    {
+      "term": "BGP Prefix Hijack & RPKI ROA",
+      "plain_anchor": "diverting traffic with a fake more-specific detour versus checking cryptographic route ownership"
+    },
+    {
+      "term": "Trust Boundary / Attack Surface",
+      "plain_anchor": "every middleman, feature, or silent updater whose failure can bypass the user's lock"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/08-internet-security-tls-and-trust-boundaries.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "CS144 exams and Winstein's 2016 guide analyze TLS/CA compromise models, Mosh's minimal design, and the 2018 MyEtherWallet BGP hijack, but do not measure post-2023 global RPKI deployment rates or TLS 1.3 Certificate Transparency adoption.",
+    "source_sha256": "ee7d5e1eef3cb8839b3e91ea2ffcf1cf878e4a01dac119e9c915bc21b8926c8d"
+  },
+  "challenge": "Objection: Doesn't writing TLS in a memory-safe language solve these security failures? Check: Winstein's guide audits 17 real TLS and SSH bugs and shows memory safety would have prevented only 3, because most failures were verification logic flaws and misaligned trust proxies.",
+  "transfer": {
+    "scenario": "A company lets any of 50 regional offices issue visitor badges that open every lab door. To avoid annoying employees during badge scans, the door vendor disables badge-revocation warnings when a local contractor badge overrides a restricted lab pin.",
+    "question": "Predict how an attacker bypasses the lab lock without picking it, and name the incentive gap creating the hole."
+  },
+  "rubric": {
+    "strong": "Predicts that an attacker compromises the weakest of the 50 offices (or installs a local contractor badge) to mint a valid fake badge without breaking the door lock, and names the vendor's incentive to avoid user friction over strict pin enforcement.",
+    "partial": "Notes that having 50 badge issuers makes compromise easier without connecting it to the door vendor's silent override of pin warnings.",
+    "misconception": "Claims upgrading the door lock's steel cylinder (stronger cipher math) will stop forged badges from trusted issuers."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "key": "ietf-rfc9000-quic",
+    "title": "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport",
+    "url": "https://datatracker.ietf.org/doc/rfc9000/",
+    "date": "2021-05",
+    "lens": "industrial_lab_and_industry",
+    "inspection_scope": "selected_sections_read",
+    "file": "raw-material/frontier-sources/ietf-rfc9000-quic.md",
+    "sha256": "f5e8df8426c2108d95f504a8ba1449c022fe41ce1f2110938c045206b9807858",
+    "bytes": 3891,
+    "chars": 3889
+  },
+  {
+    "key": "ietf-draft-ccwg-bbr-v3",
+    "title": "draft-ietf-ccwg-bbr-07: BBR Congestion Control (BBRv3)",
+    "url": "https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/",
+    "date": "2026-11-02",
+    "lens": "industrial_lab_and_industry",
+    "inspection_scope": "selected_sections_read",
+    "file": "raw-material/frontier-sources/ietf-draft-ccwg-bbr-v3.md",
+    "sha256": "2e601d4d7450ef7686fac419d6cc839e77eb0ac0b119bc74692f096d22693f7c",
+    "bytes": 3946,
+    "chars": 3936
+  },
+  {
+    "key": "ietf-rfc9330-l4s-architecture",
+    "title": "RFC 9330: Low Latency, Low Loss, and Scalable Throughput (L4S) Internet Service: Architecture",
+    "url": "https://www.rfc-editor.org/info/rfc9330/",
+    "date": "2023-01",
+    "lens": "academia_and_industry",
+    "inspection_scope": "selected_sections_read",
+    "file": "raw-material/frontier-sources/ietf-rfc9330-l4s-architecture.md",
+    "sha256": "5b8caf0df2fb454d58c7bca46bbf5e1ffdb52edba8181adf674422bf0c0572f0",
+    "bytes": 3811,
+    "chars": 3801
+  },
+  {
+    "key": "ietf-rfc8985-rack-tlp",
+    "title": "RFC 8985: The RACK-TLP Loss Detection Algorithm for TCP",
+    "url": "https://www.rfc-editor.org/info/rfc8985/",
+    "date": "2021-02",
+    "lens": "industrial_lab_and_industry",
+    "inspection_scope": "selected_sections_read",
+    "file": "raw-material/frontier-sources/ietf-rfc8985-rack-tlp.md",
+    "sha256": "665e7d6f320def63d9a105cdab40ec361ecbe92512ce9348a07108697aaaecf4",
+    "bytes": 3303,
+    "chars": 3295
+  },
+  {
+    "key": "meta-sigcomm24-roce-ai-training",
+    "title": "RoCE Networks for Distributed AI Training at Scale (Meta / ACM SIGCOMM 2024)",
+    "url": "https://engineering.fb.com/2024/08/05/data-center-engineering/roce-network-distributed-ai-training-at-scale/",
+    "date": "2024-08-05",
+    "lens": "industry_and_industrial_lab",
+    "inspection_scope": "complete_source_read",
+    "file": "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md",
+    "sha256": "50fb52668ed741c6acf77b8c7ad6fe735317ccd5f598c810ff4e05cdf3096392",
+    "bytes": 3759,
+    "chars": 3753
+  },
+  {
+    "key": "uec-ultra-ethernet-spec-1-1",
+    "title": "Ultra Ethernet Consortium Releases Specification 1.1, Advancing AI and HPC Networking",
+    "url": "https://ultraethernet.org/ultra-ethernet-consortium-releases-specification-1-1-advancing-ai-and-hpc-networking/",
+    "date": "2026-10-12",
+    "lens": "industrial_lab_and_industry",
+    "inspection_scope": "complete_source_read",
+    "file": "raw-material/frontier-sources/uec-ultra-ethernet-spec-1-1.md",
+    "sha256": "e03ce330e643e4fbd47b5d64cace50f32d5ecca058a77c96860c4edb7b20e76f",
+    "bytes": 3171,
+    "chars": 3169
+  },
+  {
+    "key": "ietf-rfc8446-tls13",
+    "title": "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3",
+    "url": "https://www.rfc-editor.org/info/rfc8446/",
+    "date": "2018-08",
+    "lens": "academia_and_industry",
+    "inspection_scope": "selected_sections_read",
+    "file": "raw-material/frontier-sources/ietf-rfc8446-tls13.md",
+    "sha256": "73006f06eb598d24ef2698d044b3acbfdfaca530d1cac085f622b2a48f15a7c9",
+    "bytes": 2783,
+    "chars": 2779
+  },
+  {
+    "key": "arxiv-2605-26986-rpki-spec-vulnerabilities",
+    "title": "The Fault in Our Drafts: Vulnerabilities in RPKI Specification and Software (arXiv:2605.26986v1)",
+    "url": "https://arxiv.org/html/2605.26986v1",
+    "date": "2026-05-26",
+    "lens": "academia_and_industry",
+    "inspection_scope": "selected_sections_read",
+    "file": "raw-material/frontier-sources/arxiv-2605-26986-rpki-spec-vulnerabilities.md",
+    "sha256": "f0ecd691f74aa0fef6b10e95425a802d7dbba1dc505f92687110e2e040612094",
+    "bytes": 3895,
+    "chars": 3882
+  }
+]

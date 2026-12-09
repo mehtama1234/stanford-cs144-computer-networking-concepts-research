@@ -1,0 +1,148 @@
+{
+  "generated_at": "2026-12-09T15:45:57+00:00",
+  "lab_count": 8,
+  "labs": [
+    {
+      "lab_id": "lab01_byte_stream_reassembly",
+      "topic": "Byte-Stream Abstraction and Bounded Out-of-Order Reassembly",
+      "fundamental_limit": "information",
+      "metrics": {
+        "stream_length_bytes": 512,
+        "capacity_bytes": 64,
+        "stream_to_capacity_ratio": 8.0,
+        "total_substring_inserts": 253,
+        "duplicate_bytes_ignored": 342,
+        "capacity_clipped_bytes": 3579,
+        "peak_total_memory_bytes": 64,
+        "peak_pending_bytes": 56,
+        "memory_bound_preserved": true,
+        "exact_byte_stream_match": true
+      },
+      "takeaway": "Reassembled a 512-byte stream through a 64-byte bounded Reassembler+ByteStream (8x capacity) across 253 shuffled/overlapping inserts with exact byte equivalence and peak memory 64/64 bytes."
+    },
+    {
+      "lab_id": "lab02_tcp_receiver_wraparound",
+      "topic": "TCP Receiver 32-Bit Sequence Wraparound and Flow Control",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "cat_wrap_example_verified": true,
+        "safe_unwrap_tests_passed": 39,
+        "safe_unwrap_tests_total": 39,
+        "max_unambiguous_offset_bytes": 2147483647,
+        "beyond_half_cycle_true_abs": 6443451044,
+        "beyond_half_cycle_unwrapped_abs": 2148483748,
+        "ambiguity_epoch_error_bytes": 4294967296,
+        "window_cap_on_128KiB_buffer": 65535
+      },
+      "takeaway": "All 39/39 Wrap32 wrap/unwrap checks across 3 wrap epochs succeeded strictly below 2^31 bytes; exceeding 2^31 by 100 bytes caused an exact 2^32 (4,294,967,296-byte) wrap-epoch error, while receiver window advertisement capped at UINT16_MAX (65535)."
+    },
+    {
+      "lab_id": "lab03_tcp_sender_retransmission",
+      "topic": "TCP Sender Retransmission, Exponential Backoff, and RTT Feedback",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "initial_rto_ms": 100,
+        "backoff_rto_sequence_ms": [
+          100,
+          200,
+          400,
+          800
+        ],
+        "zero_window_probe_bytes": 1,
+        "zero_window_rto_unchanged": true,
+        "naive_spurious_retransmits": 5,
+        "naive_corrupted_srtt_ms": 66.46,
+        "karns_spurious_retransmits": 3,
+        "karns_final_srtt_ms": 98.75
+      },
+      "takeaway": "Under 3 consecutive losses, RTO doubled deterministically ([100, 200, 400, 800] ms) while zero-window probing sent 1-byte probes without backoff; during an 80->160 ms RTT spike, naive RTT sampling corrupted SRTT to 66.46 ms (5 spurious retransmits) vs. Karn's rule (3 spurious retransmit, SRTT=98.75 ms)."
+    },
+    {
+      "lab_id": "lab04_packet_switching_buffers",
+      "topic": "Packet Switching, Router Buffers, Queueing Delay, and Scheduling",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "sp23_single_pkt_delay_ms": 161.0,
+        "sp23_back_to_back_queue_delay_ms": 9.0,
+        "deep_fifo_10bdp_utilization_pct": 100.0,
+        "deep_fifo_10bdp_mean_delay_ticks": 32.15,
+        "deep_fifo_10bdp_littles_delay_ticks": 33.87,
+        "one_bdp_utilization_pct": 100.0,
+        "one_bdp_mean_delay_ticks": 5.51,
+        "aqm_utilization_pct": 96.2,
+        "aqm_mean_delay_ticks": 2.03,
+        "bufferbloat_delay_inflation_ratio": 15.84
+      },
+      "takeaway": "Deep 10-BDP drop-tail FIFO achieved 100.0% utilization but inflated mean queueing delay to 32.15 ticks (15.84x higher than AQM's 2.03 ticks at 96.2% utilization), matching Little's Law (predicted 33.87 ticks) and confirming sp23 Q2 (161 ms end-to-end, 9 ms back-to-back queueing delay)."
+    },
+    {
+      "lab_id": "lab05_congestion_control_aimd_bbr",
+      "topic": "Congestion Control, AIMD, Rate/Delay Probing, and Fairness",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "cs144_bdp_example_kb": 62.5,
+        "initial_jain_fairness_80_20": 0.7353,
+        "aimd_final_jain_fairness": 1.0,
+        "aimd_final_windows": [
+          25.0,
+          25.0
+        ],
+        "mimd_final_jain_fairness": 0.735294,
+        "mimd_final_windows": [
+          40.71,
+          10.18
+        ],
+        "cheater_scenario_jain_fairness": 0.529,
+        "polite_flow_share_pct": 2.82,
+        "cheater_flow_share_pct": 97.18
+      },
+      "takeaway": "Starting from an 80/20 split (Jain=0.7353), cooperating AIMD flows converge to Jain=1.0, while MIMD stays stuck at Jain=0.7353. When one flow cheats on loss backoff, the polite AIMD flow is starved to 2.82% vs. 97.18%, exposing the voluntary-compliance incentive gap."
+    },
+    {
+      "lab_id": "lab06_arp_network_interface",
+      "topic": "ARP, the Link Layer, and the Network Interface",
+      "fundamental_limit": "information",
+      "metrics": {
+        "burst_datagrams_sent": 6,
+        "burst_arp_requests_emitted": 1,
+        "burst_arp_requests_throttled": 5,
+        "queued_before_arp_reply": 6,
+        "flushed_ipv4_frames_after_reply": 6,
+        "arp_requests_after_cache_hit": 1,
+        "cache_expired_after_30s_ttl": true,
+        "arp_requests_after_30s_expiry": 2,
+        "unresolvable_dgrams_dropped_after_5s": 2
+      },
+      "takeaway": "A 6-datagram burst to an unknown next hop emitted only 1 ARP broadcast (5 throttled by the 5s rate limit), flushed all 6 queued datagrams upon ARP reply, served subsequent packets from cache, and cleanly expired soft state after the 30s TTL."
+    },
+    {
+      "lab_id": "lab07_ip_routing_lpm_bgp",
+      "topic": "IP Routing, Longest-Prefix Match, and the BGP Internet",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "lpm_143_195_200_5_matched_prefix": 19,
+        "lpm_143_195_200_5_interface": "hs4_19",
+        "lpm_143_195_130_5_matched_prefix": 18,
+        "direct_subnet_next_hop": "192.168.0.2",
+        "default_route_interface": "default",
+        "ttl_1_packet_action": "DROP_TTL",
+        "naive_dv_count_to_infinity_rounds": 14,
+        "poison_reverse_convergence_rounds": 1
+      },
+      "takeaway": "LPM selects /19 (hs4_19) and /18 over broader prefixes, resolves direct subnets to the destination IP (192.168.0.2), and drops TTL=1 packets (DROP_TTL). On a link cut, naive distance-vector counts to infinity in 14 rounds vs. 1 rounds with poison-reverse."
+    },
+    {
+      "lab_id": "lab08_internet_security_trust",
+      "topic": "Internet Security, TLS, and Trust Boundaries",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "plaintext_checksum_forgery_rate": 1.0,
+        "tls_aead_forgery_rate": 0.0,
+        "rogue_ca_impersonation_succeeded": true,
+        "bgp_hijack_rate_without_rpki": 1.0,
+        "bgp_hijack_rate_with_rpki_roa": 0.0
+      },
+      "takeaway": "Unkeyed checksums accept 100% of active forgeries vs. 0% under keyed AEAD/TLS, yet compromising one trusted CA still enables impersonation. At the routing layer, a rogue /24 hijacks 100% of target traffic without RPKI vs. 0% with RPKI ROA validation."
+    }
+  ]
+}

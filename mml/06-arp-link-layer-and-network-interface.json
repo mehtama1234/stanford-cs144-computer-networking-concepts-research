@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:06-arp-link-layer-and-network-interface",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs144-computer-networking",
+  "title": "How does a computer find the local door for a global address without shouting every time?",
+  "question_and_purpose": "How does a machine send a message one hop across a local wire when it only knows the next neighbor's global address, without shouting on every message?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "shout",
+    "note",
+    "wait",
+    "door",
+    "expire"
+  ],
+  "layer_1_plain_answer": "When a machine does not know which local door matches a neighbor's address, it sends one shout to the room and makes outbound messages wait. Once the neighbor answers, the machine writes a short note linking that address to the door and sends the waiting messages. That note must expire after a brief time, or messages will go to the wrong door if the neighbor moves.",
+  "why_ladder": {
+    "what_changed": "The NetworkInterface separates global IP datagrams from single-hop Ethernet frames using an on-demand ARP lookup table with a 30-second soft-state TTL, a 5-second per-IP request rate limit, passive learning from both requests and replies, and a pending datagram queue.",
+    "why_it_helps": "Caching learned IP-to-Ethernet mappings eliminates repeated broadcast lookups on subsequent packets, while the 5-second throttle prevents bursty traffic from flooding the local wire with duplicate ARP requests before the first reply returns.",
+    "why_that_matters": "It resolves the information limit because a 32-bit IP address carries zero bits telling which physical 48-bit Ethernet card currently owns that address on the local link, yet permanent static tables would break whenever hardware or leases change.",
+    "fundamental_limit": "information",
+    "simple_picture": "A mail carrier enters an office hallway holding a letter for 'Alex' without knowing the room number, calls out once, writes 'Alex = Room 4' on a sticky note that fades after 30 seconds, and drops off the whole stack of Alex's letters once Alex answers.",
+    "disproof_test": "Send a burst of 10 datagrams to an unknown next-hop IP within 1 second: if the interface emits 10 ARP broadcasts instead of 1, or fails to flush all 10 queued datagrams upon receiving the ARP reply, or still delivers frames using a stale MAC after 30 seconds without re-querying, this model is falsified."
+  },
+  "familiar_situation": {
+    "example": "A receptionist paging a visiting guest over an intercom once, holding five packages at the desk until the guest walks up, and remembering their desk for the rest of the half hour.",
+    "what_analogy_does_not_preserve": "In an office, only the receptionist hears the answer; on an Ethernet broadcast link, the neighbor also learns the caller's Ethernet address directly from the incoming ARP request, avoiding a second lookup in reverse."
+  },
+  "concepts": [
+    {
+      "word": "shout",
+      "meaning": "A broadcast query sent to every machine on the local link asking who owns an IP address."
+    },
+    {
+      "word": "note",
+      "meaning": "A temporary cache entry linking a next-hop IP address to its local Ethernet address."
+    },
+    {
+      "word": "wait",
+      "meaning": "Holding outbound IP datagrams in a queue until the missing local address arrives."
+    },
+    {
+      "word": "door",
+      "meaning": "The hardware Ethernet address identifying a specific network card on the local wire."
+    },
+    {
+      "word": "expire",
+      "meaning": "Deleting a cached mapping after 30 seconds so stale entries are refreshed automatically."
+    }
+  ],
+  "relationships": [
+    "An unknown next-hop address triggers one broadcast shout and puts outbound messages into a wait queue.",
+    "Receiving an answer records a temporary note and flushes every message waiting for that door.",
+    "Letting each note expire after 30 seconds forces a fresh lookup whenever a neighbor changes hardware or leaves."
+  ],
+  "mechanism": [
+    "Step 1: On send_datagram(dgram, next_hop), if next_hop has an unexpired Ethernet entry in the cache, immediately encapsulate the IPv4 datagram in an Ethernet frame and transmit.",
+    "Step 2: On a cache miss, queue the datagram; if no ARP request for next_hop was sent within the last 5 seconds, broadcast an ARP request and record the request timestamp.",
+    "Step 3: On recv_frame(frame), ignore frames not addressed to our Ethernet address or broadcast; for valid ARP frames (both requests and replies), cache the sender's IP-to-Ethernet mapping for 30 seconds and flush queued datagrams for that IP.",
+    "Step 4: If the inbound ARP frame is a request for our IP address, send a unicast ARP reply; on tick(ms), expire cache mappings older than 30 seconds and drop unresolvable queued datagrams past the 5-second window."
+  ],
+  "boundary": "ARP only resolves addresses within a single local broadcast domain and relies on unauthenticated replies, so a malicious local host can poison the cache with a false Ethernet address.",
+  "precise_terms": [
+    {
+      "term": "NetworkInterface",
+      "plain_anchor": "the bridge that wraps global Internet datagrams into single-hop local frames"
+    },
+    {
+      "term": "Address Resolution Protocol (ARP)",
+      "plain_anchor": "the local shout-and-reply protocol that maps a next-hop IP address to a hardware door"
+    },
+    {
+      "term": "Soft State (30-second TTL)",
+      "plain_anchor": "temporary notes that expire automatically and rebuild themselves after a restart"
+    },
+    {
+      "term": "ARP Request Rate Limit (5 seconds)",
+      "plain_anchor": "the pause rule that stops a burst of packets from repeating the same shout"
+    },
+    {
+      "term": "Next-Hop IP vs. Ultimate Destination IP",
+      "plain_anchor": "the local neighbor receiving the next hop versus the far-away final recipient"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/06-arp-link-layer-and-network-interface.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "CS144 Checkpoint 5 specifies IPv4-over-Ethernet ARP with fixed 30-second cache and 5-second retry timers, but does not cover IPv6 Neighbor Discovery, gratuitous ARP, or ICMP host-unreachable error generation.",
+    "source_sha256": "2c721cbf93337eb64f1628be5bce7bddfc327571b1f28cdca9d47ca705876967"
+  },
+  "challenge": "Objection: Why not cache IP-to-Ethernet mappings forever once learned? Check: CS144 Checkpoint 5 treats the table as expiring soft state because DHCP leases or replaced network cards reassign IP addresses to new hardware.",
+  "transfer": {
+    "scenario": "A warehouse robot delivers bins to packing stations labeled by worker names, but each worker moves to a different bay every hour. The robot broadcasts a bay query when it does not know a worker's bay and caches the answer permanently.",
+    "question": "Predict what happens when a worker switches bays, and name the missing soft-state guard."
+  },
+  "rubric": {
+    "strong": "Predicts that the robot keeps delivering bins to the worker's old bay (blackholing deliveries) until restarted, and names an expiring TTL (soft-state cache timeout) as the missing guard.",
+    "partial": "Notes that bins go to the wrong bay after a move without connecting it to the absence of cache expiration and automatic re-resolution.",
+    "misconception": "Claims the robot should broadcast a query before every single bin delivery, ignoring the broadcast storm and latency cost."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

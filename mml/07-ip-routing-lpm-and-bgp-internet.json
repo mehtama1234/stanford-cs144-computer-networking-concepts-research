@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:07-ip-routing-lpm-and-bgp-internet",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs144-computer-networking",
+  "title": "How do independent networks pick paths across the world without a central map or boss?",
+  "question_and_purpose": "How can thousands of separate networks steer packets across the globe without storing every address or obeying one central boss?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "rule",
+    "specific",
+    "border",
+    "pay",
+    "loop"
+  ],
+  "layer_1_plain_answer": "Each router groups addresses into short prefix rules and always picks the most specific rule that matches, dropping any packet that stays in a loop too long. Between independent networks, border routers share full paths and filter them by who will pay whom. That works until competing business rules hide a shorter path or a broken link sends bad distance rumors.",
+  "why_ladder": {
+    "what_changed": "Routers combine hierarchical Longest-Prefix Match (LPM) forwarding and TTL hop limits in the data plane with policy-filtered path-vector advertisements (BGP) across Autonomous Systems in the control plane.",
+    "why_it_helps": "Aggregating addresses into prefixes lets routers summarize millions of hosts in one rule while still overriding exceptions with longer prefixes, and advertising full AS paths lets each network detect loops and enforce customer-provider-peer export filters locally.",
+    "why_that_matters": "It addresses the boundary_constraint limit because no router can hold flat routes for all four billion IPv4 addresses and no single authority controls all Autonomous Systems, so every packet and route must respect finite table boundaries, TTL limits, and commercial AS borders.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "A postal sorting room has one broad bin for 'California', a more specific bin for 'Stanford 94305', and a stamp that cancels any letter passed more than 64 times, while separate courier companies only hand off bags to partners who pay them.",
+    "disproof_test": "Feed a router overlapping /0, /16, and /24 prefixes plus a packet with TTL=1: if the router picks the shorter /16 rule over /24, forwards the TTL=1 packet instead of dropping it, or if naive distance-vector avoids count-to-infinity on a link cut without split-horizon or full path vectors, this explanation is falsified."
+  },
+  "familiar_situation": {
+    "example": "Regional rail companies run their own train lines and only sell through-tickets to paying partners or equal-size peers, while each station sign points passengers to the most specific matching city or default regional hub.",
+    "what_analogy_does_not_preserve": "Train passengers see their entire itinerary at purchase time, whereas an IP packet only carries its final destination address and relies on each independent router along the way to make a local longest-prefix decision."
+  },
+  "concepts": [
+    {
+      "word": "rule",
+      "meaning": "A table entry mapping a range of destination addresses to an outgoing link and next router."
+    },
+    {
+      "word": "specific",
+      "meaning": "Matching more leading address bits so a narrower subnetwork rule overrides a broader default."
+    },
+    {
+      "word": "border",
+      "meaning": "The handoff point where one independently managed network connects to another."
+    },
+    {
+      "word": "pay",
+      "meaning": "The customer-to-provider money flow that decides which routes a network advertises to neighbors."
+    },
+    {
+      "word": "loop",
+      "meaning": "A circular path where routers bounce a packet back and forth until its hop limit hits zero."
+    }
+  ],
+  "relationships": [
+    "Choosing the most specific matching rule allows a small subnetwork exception to override a broad default route.",
+    "Decrementing a packet's hop counter at each router prevents a transient forwarding loop from circulating forever.",
+    "Filtering route announcements by who will pay whom stops a network from carrying free transit between two providers."
+  ],
+  "mechanism": [
+    "Step 1: On each arriving IP datagram, compare the destination IP against all routing table prefixes on their leading prefix_length bits (handling /0 safely).",
+    "Step 2: Select the matching entry with the largest prefix_length (Longest-Prefix Match); if none matches, drop the datagram.",
+    "Step 3: Decrement the datagram's TTL; if TTL was 0 or reaches 0, drop it; otherwise pass it to the chosen NetworkInterface toward the next hop.",
+    "Step 4: Across Autonomous Systems, BGP routers advertise full AS paths subject to valley-free export policies (customer routes to all; provider and peer routes only to customers) and select routes by local preference, AS path length, MED, and hot-potato IGP cost."
+  ],
+  "boundary": "Policy-driven BGP routing prioritizes commercial agreements and local preference over physical shortest paths, and standard BGP lacks cryptographic route validation.",
+  "precise_terms": [
+    {
+      "term": "Longest-Prefix Match (LPM)",
+      "plain_anchor": "picking the most specific matching address rule out of overlapping prefix entries"
+    },
+    {
+      "term": "Time-to-Live (TTL)",
+      "plain_anchor": "the hop counter decremented at each router that kills packets trapped in a loop"
+    },
+    {
+      "term": "Autonomous System (AS)",
+      "plain_anchor": "an independently managed network behind its own administrative border"
+    },
+    {
+      "term": "Border Gateway Protocol (BGP) Path-Vector",
+      "plain_anchor": "sharing the full list of traversed networks across borders to enforce pay policies and stop loops"
+    },
+    {
+      "term": "Transit vs. Settlement-Free Peering",
+      "plain_anchor": "paying a provider for full reachability versus swapping customer routes for free between peers"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/07-ip-routing-lpm-and-bgp-internet.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "CS144 Checkpoints 6–7 and routing-intro cover IPv4 LPM forwarding, Bellman-Ford convergence, and standard BGP valley-free policies, but do not model persistent BGP policy oscillations (Gao-Rexford violations) or IPv6 table scaling.",
+    "source_sha256": "e3473f9bddc6f38ee8489da00b7206c41bd372ad5a22bd7fc1d76023b6e1c3c3"
+  },
+  "challenge": "Objection: Why not simply pick the shortest hop count across the entire Internet? Check: CS144 routing-intro shows ASes are independent commercial entities—a network will not pay one provider to carry another provider's traffic even if that path has fewer hops.",
+  "transfer": {
+    "scenario": "Three competing trucking firms share transfer depots. Firm B pays Firm A and Firm C for long-haul access. Firm A has a direct route to City X, and Firm C asks Firm B to haul City X freight from A to C because it is 50 miles shorter than C's own route.",
+    "question": "Predict whether Firm B will advertise Firm A's City X route to Firm C, and name the boundary constraint driving its decision."
+  },
+  "rubric": {
+    "strong": "Predicts that Firm B will refuse to advertise Firm A's route to Firm C because B pays both A and C (transit boundary), so carrying traffic between two providers would cost B money with zero revenue.",
+    "partial": "Says Firm B will block the route to save money without distinguishing customer-provider transit export rules from shortest-distance routing.",
+    "misconception": "Claims Firm B must advertise the 50-mile shorter route so global shipping distance is minimized."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

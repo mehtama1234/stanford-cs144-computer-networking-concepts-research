@@ -1,29 +1,31 @@
 {
-  "generated_at": "2026-12-09T15:38:25+00:00",
+  "generated_at": "2026-12-09T15:45:24+00:00",
   "domain_id": "stanford-cs144-computer-networking-concepts-research",
   "source_type": "course",
   "drive_subfolder": "stanford-cs144-computer-networking-concepts-research",
-  "files_scanned": 27,
-  "new_files": 27,
+  "files_scanned": 44,
+  "new_files": 17,
   "changed_files": 0,
-  "unchanged_files": 0,
-  "existing_mml_packets": 0,
-  "cluster_count": 1,
+  "unchanged_files": 27,
+  "existing_mml_packets": 8,
+  "cluster_count": 3,
   "wave_size": 4,
   "waves": [
     {
       "wave": 1,
       "clusters": [
-        "raw-material"
+        "raw-material",
+        "research-deep-surveys",
+        "analysis"
       ]
     }
   ],
   "clusters": [
     {
       "cluster": "raw-material",
-      "file_count": 27,
-      "new_or_changed": 27,
-      "total_kb": 2517.4,
+      "file_count": 35,
+      "new_or_changed": 8,
+      "total_kb": 2545.2,
       "has_mml_packet": false,
       "needs_action": true,
       "sample_files": [
@@ -60,7 +62,54 @@
         "raw-material/auto-ingested/week-4-how-congestion-control.txt",
         "raw-material/auto-ingested/week-4-what-congestion-control.txt",
         "raw-material/auto-ingested/week-4-why-congestion-control.txt",
-        "raw-material/auto-ingested/winstein-bad-attitude-guide-8april2016.txt"
+        "raw-material/auto-ingested/winstein-bad-attitude-guide-8april2016.txt",
+        "raw-material/frontier-sources/arxiv-2605-26986-rpki-spec-vulnerabilities.md",
+        "raw-material/frontier-sources/ietf-draft-ccwg-bbr-v3.md",
+        "raw-material/frontier-sources/ietf-rfc8446-tls13.md",
+        "raw-material/frontier-sources/ietf-rfc8985-rack-tlp.md",
+        "raw-material/frontier-sources/ietf-rfc9000-quic.md",
+        "raw-material/frontier-sources/ietf-rfc9330-l4s-architecture.md",
+        "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md",
+        "raw-material/frontier-sources/uec-ultra-ethernet-spec-1-1.md"
+      ]
+    },
+    {
+      "cluster": "research-deep-surveys",
+      "file_count": 8,
+      "new_or_changed": 8,
+      "total_kb": 61.3,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "research/deep-surveys/01-byte-stream-reassembly.md",
+        "research/deep-surveys/02-tcp-receiver-wraparound-and-flow-control.md",
+        "research/deep-surveys/03-tcp-sender-retransmission-and-rtt-feedback.md",
+        "research/deep-surveys/04-packet-switching-buffers-and-queueing.md",
+        "research/deep-surveys/05-congestion-control-aimd-bbr-and-fairness.md"
+      ],
+      "all_files": [
+        "research/deep-surveys/01-byte-stream-reassembly.md",
+        "research/deep-surveys/02-tcp-receiver-wraparound-and-flow-control.md",
+        "research/deep-surveys/03-tcp-sender-retransmission-and-rtt-feedback.md",
+        "research/deep-surveys/04-packet-switching-buffers-and-queueing.md",
+        "research/deep-surveys/05-congestion-control-aimd-bbr-and-fairness.md",
+        "research/deep-surveys/06-arp-link-layer-and-network-interface.md",
+        "research/deep-surveys/07-ip-routing-lpm-and-bgp-internet.md",
+        "research/deep-surveys/08-internet-security-tls-and-trust-boundaries.md"
+      ]
+    },
+    {
+      "cluster": "analysis",
+      "file_count": 1,
+      "new_or_changed": 1,
+      "total_kb": 27.8,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "analysis/survey/themes-and-3-lens-survey.md"
+      ],
+      "all_files": [
+        "analysis/survey/themes-and-3-lens-survey.md"
       ]
     }
   ]
