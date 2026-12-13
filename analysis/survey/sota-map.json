@@ -1,0 +1,531 @@
+{
+  "schema_version": "1.0",
+  "repo": "stanford-cs144-computer-networking-concepts-research",
+  "title": "SOTA Map: Topics, Subtopics, Research Problems & Solution Approaches (Computer Networking, 2025-2026)",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false,
+  "topic_count": 8,
+  "subtopic_count": 32,
+  "source_registries": [
+    "raw-material/auto-ingested/index.json",
+    "raw-material/frontier-sources/index.json",
+    "data/exports/lab-verification-results.json"
+  ],
+  "topics": [
+    {
+      "id": "01-reliable-byte-streams-and-framing",
+      "topic": "Reliable Byte Streams & Framing",
+      "fundamental_limit": "information",
+      "core_why_question": "How do endpoints reconstruct an exact, ordered byte stream on top of a packet network that drops, duplicates, and reorders datagrams—without stalling unrelated conversations or overflowing receiver memory?",
+      "subtopics": [
+        {
+          "name": "End-to-End Principle",
+          "research_problem": "Putting full reliability checks inside every intermediate switch adds per-flow state and delay at every hop, yet still cannot detect corruption inside host memory, NICs, or application bugs.",
+          "solution_approaches": [
+            "Keep the network core stateless and best-effort (IP datagrams) while placing end-to-end integrity, ordering, and retransmission in the communicating endpoints.",
+            "Treat link-layer retries (such as Wi-Fi ARQ or datacenter PFC) strictly as local latency optimizations rather than replacements for endpoint verification."
+          ],
+          "open_gap": "High-throughput AI fabrics and mobile links suffer severe tail latency when relying purely on end-to-end recovery, pushing operators to reintroduce hop-by-hop flow control (PFC) and in-network collectives (UEC INC) that complicate fault isolation.",
+          "local_sources": [
+            "raw-material/auto-ingested/week-1-reliability.txt",
+            "raw-material/auto-ingested/mitres6-033-s09-textbook.txt",
+            "raw-material/frontier-sources/uec-ultra-ethernet-spec-1-1.md"
+          ]
+        },
+        {
+          "name": "Bounded Out-of-Order Reassembly",
+          "research_problem": "Packets arrive out of order, duplicated, or overlapping; a receiver must hold future bytes until missing gaps arrive, yet cannot allocate unbounded RAM when a single early byte is missing.",
+          "solution_approaches": [
+            "Maintain a strict memory ceiling covering both unassembled out-of-order segments and unread contiguous bytes (CS144 Reassembler + ByteStream).",
+            "Deduplicate overlapping byte ranges by stream offset, clip bytes beyond the current capacity horizon, and flush contiguous prefixes immediately once gaps close (verified in lab01: 512 B reassembled through 64 B cap across 253 shuffled inserts with peak memory 64/64 B)."
+          ],
+          "open_gap": "When out-of-order bytes exceed the receiver's fixed memory cap, valid already-transmitted data must be dropped and resent; hardware RDMA NICs historically avoided reassembly buffers altogether by forcing strict in-order delivery.",
+          "local_sources": [
+            "raw-material/auto-ingested/check0.txt",
+            "raw-material/auto-ingested/check1.txt",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "TCP Head-of-Line Blocking",
+          "research_problem": "TCP exposes only one globally ordered byte stream per connection, so multiplexing multiple independent application objects (such as HTTP/2 streams) onto one TCP socket stalls every object whenever a single packet is lost.",
+          "solution_approaches": [
+            "Open multiple parallel TCP connections to shard loss impact across separate kernel receive buffers (at the cost of extra handshakes and separate congestion states).",
+            "Move framing and stream demultiplexing into a multi-stream transport protocol so packet loss only pauses the specific stream whose bytes were in that packet."
+          ],
+          "open_gap": "Even when transport-level blocking is removed, application-level dependencies (such as shared compression tables or sequential RPC barriers) can still recreate head-of-line stalls above the transport.",
+          "local_sources": [
+            "raw-material/auto-ingested/week-2-tcp.txt",
+            "raw-material/frontier-sources/ietf-rfc9000-quic.md"
+          ]
+        },
+        {
+          "name": "QUIC Independent Stream Multiplexing (RFC 9000)",
+          "research_problem": "Legacy TCP headers are inspected and ossified by middleboxes, preventing new framing and per-stream delivery semantics from deploying cleanly over TCP.",
+          "solution_approaches": [
+            "Encapsulate a TLS 1.3-encrypted transport inside UDP with independent 62-bit multiplexed STREAM frames (Stream ID + Offset) and no cross-stream ordering.",
+            "Use opaque Connection IDs to keep multiplexed streams alive across NAT rebinding and Wi-Fi-to-cellular IP migrations without breaking framing."
+          ],
+          "open_gap": "UDP throttling or blocking by legacy enterprise middleboxes still forces client fallback to TCP, and user-space QUIC stacks pay higher per-packet CPU overhead than mature kernel-offloaded TCP unless hardware GSO/GRO is tuned.",
+          "local_sources": [
+            "raw-material/frontier-sources/ietf-rfc9000-quic.md",
+            "raw-material/frontier-sources/uec-ultra-ethernet-spec-1-1.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "02-sequence-space-wraparound-and-flow-control",
+      "topic": "Sequence Space, Wraparound & Flow Control",
+      "fundamental_limit": "boundary_constraint",
+      "core_why_question": "How do compact wire sequence numbers and receiver credit windows protect finite host memory without wrapping into ambiguity or starving high-speed links?",
+      "subtopics": [
+        {
+          "name": "32-Bit Wraparound & PAWS/Epoch Ambiguity",
+          "research_problem": "A 32-bit TCP sequence number spans only 4 GiB (2^32 bytes), which wraps in seconds on multi-gigabit links; delayed segments from an older wrap cycle can collide with current sequence numbers and corrupt the stream.",
+          "solution_approaches": [
+            "Unwrap 32-bit wire sequence numbers relative to a random Initial Sequence Number (ISN) and a 64-bit checkpoint, which is unique as long as offsets stay strictly below 2^31 bytes (verified in lab02: 39/39 checks pass below 2^31; exceeding by 100 B causes an exact 2^32-byte epoch error).",
+            "Attach monotonic TCP Timestamps (PAWS) to reject old-epoch duplicates, or replace 32-bit counters with 62-bit variable-length stream offsets in QUIC (RFC 9000)."
+          ],
+          "open_gap": "Middleboxes that strip TCP timestamp options weaken PAWS protection on legacy TCP links, and very high-rate links narrow the safe time margin before 32-bit timestamp clocks themselves wrap.",
+          "local_sources": [
+            "raw-material/auto-ingested/check2.txt",
+            "raw-material/auto-ingested/week-2-tcp.txt",
+            "raw-material/frontier-sources/ietf-rfc9000-quic.md",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "Sliding Receiver Windows",
+          "research_problem": "If a fast sender transmits without knowing how much free buffer space remains at the receiver, packets overflow the receiver's RAM and trigger wasteful retransmissions.",
+          "solution_approaches": [
+            "Advertise a dynamic receiver window (left edge = ackno, right edge = ackno + window_size) capped at 65,535 bytes in base TCP (lab02) and extended via TCP Window Scale options for high-BDP paths.",
+            "Split credit into two levels in QUIC (RFC 9000): per-stream MAX_STREAM_DATA so one greedy stream cannot starve siblings, plus connection-wide MAX_DATA to cap total host memory."
+          ],
+          "open_gap": "If advertised credit drops below the path's Bandwidth-Delay Product (BDP), receiver flow control—not network capacity—caps throughput; in Meta's 400G AI clusters, NCCL must prioritize receiver Clear-To-Send (CTS) control packets in dedicated switch queues so data bursts do not starve flow-control updates.",
+          "local_sources": [
+            "raw-material/auto-ingested/check2.txt",
+            "raw-material/frontier-sources/ietf-rfc9000-quic.md",
+            "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "Zero-Window Probing & Silly-Window Syndrome",
+          "research_problem": "When a receiver advertises window_size = 0 and its later window-reopen ACK is lost, both sides deadlock forever; conversely, advertising tiny 1-byte openings triggers tiny segments dominated by header overhead.",
+          "solution_approaches": [
+            "Treat a zero receiver window as size 1 for periodic 1-byte probes without exponentially backing off RTO (verified in lab03: 1-byte probe holds RTO at 100 ms so recovery stays responsive once the app drains).",
+            "Suppress tiny window advertisements until a full MSS or substantial buffer fraction frees up (Clark's solution) and coalesce tiny sender writes (Nagle's algorithm) to avoid header-heavy micro-segments."
+          ],
+          "open_gap": "Nagle coalescing collides with delayed ACKs to add 40-200 ms stalls on interactive request/response workloads, forcing latency-sensitive applications to set TCP_NODELAY; in QUIC, waiting for DATA_BLOCKED frames before sending credit still costs a full RTT stall.",
+          "local_sources": [
+            "raw-material/auto-ingested/check3.txt",
+            "raw-material/auto-ingested/week-2-tcp.txt",
+            "raw-material/frontier-sources/ietf-rfc9000-quic.md",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "Socket Buffer Autotuning",
+          "research_problem": "Static socket buffer sizes force an impossible choice: small buffers throttle high-BDP WAN transfers, while oversized buffers waste gigabytes of kernel RAM across thousands of idle or slow connections.",
+          "solution_approaches": [
+            "Measure each connection's live delivery rate and RTT to scale send and receive socket buffers dynamically toward roughly 2x BDP while respecting global kernel memory pressure.",
+            "In QUIC and RDMA collectives, pair dynamic credit thresholds (MAX_DATA / MAX_STREAM_DATA or NCCL channel buffer sizing) with proactive credit refresh before the sender runs dry."
+          ],
+          "open_gap": "Autotuning lags behind sudden path shifts (such as cellular handoffs or multi-rail bursts), and oversized receive buffers can mask receiver-side application stalls while inflating memory footprint under DDoS or high-fanout workloads.",
+          "local_sources": [
+            "raw-material/auto-ingested/week-4-what-congestion-control.txt",
+            "raw-material/frontier-sources/ietf-rfc9000-quic.md",
+            "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-retransmission-loss-detection-and-rtt-feedback",
+      "topic": "Retransmission, Loss Detection & RTT Feedback",
+      "fundamental_limit": "feedback_or_delay",
+      "core_why_question": "When a sender hears silence, how can it tell whether a packet was dropped, merely delayed by queueing, or reordered—without triggering spurious retransmissions or waiting a full second to recover?",
+      "subtopics": [
+        {
+          "name": "EWMA SRTT/RTO & Karn's Algorithm",
+          "research_problem": "A single fixed timeout either fires too early on slow paths or waits too long on fast paths; worse, when a segment is resent with the same TCP sequence number, the sender cannot tell which copy triggered a returning ACK.",
+          "solution_approaches": [
+            "Track smoothed RTT (SRTT) and RTT variance (RTTVAR) via exponentially weighted moving averages (EWMA) to set RTO = SRTT + 4 * RTTVAR.",
+            "Apply Karn's algorithm to discard RTT samples from retransmitted segments (verified in lab03: during an 80->160 ms RTT spike, naive sampling corrupted SRTT to 66.46 ms with 5 spurious retransmits vs. 98.75 ms and 3 under Karn's rule), or use monotonic per-transmission packet numbers in QUIC (RFC 9000)."
+          ],
+          "open_gap": "During sustained congestion where every packet is retransmitted, Karn's rule starves the RTT estimator of fresh samples, leaving RTO temporarily pinned to stale or backed-off values until an unambiguous transmission succeeds.",
+          "local_sources": [
+            "raw-material/auto-ingested/check3.txt",
+            "raw-material/auto-ingested/check4.txt",
+            "raw-material/frontier-sources/ietf-rfc9000-quic.md",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "Exponential Backoff vs False Timeouts",
+          "research_problem": "Retransmitting immediately at a fixed interval during congestion pours extra packets into an already full queue (congestion collapse), yet backing off aggressively on a transient RTT spike stalls healthy connections.",
+          "solution_approaches": [
+            "Double RTO on each consecutive timeout when window_size > 0 (verified in lab03: [100, 200, 400, 800] ms) and reset RTO to baseline as soon as fresh data is acknowledged.",
+            "Detect spurious timeouts via DSACK or TCP Timestamps (F-RTO / Eifel) so the sender can undo unnecessary congestion-window collapses when delayed original ACKs arrive."
+          ],
+          "open_gap": "Classical RTO remains a coarse last-resort hammer (often 1 second+ minimum on public WANs) that collapses cwnd to 1 MSS and destroys tail latency for short RPCs and interactive streams.",
+          "local_sources": [
+            "raw-material/auto-ingested/check3.txt",
+            "raw-material/auto-ingested/sp23-midterm-ans.txt",
+            "raw-material/frontier-sources/ietf-rfc8985-rack-tlp.md",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "Fast Retransmit & SACK",
+          "research_problem": "Waiting for an RTO timer wastes hundreds of milliseconds even when later packets are actively arriving at the receiver; cumulative ACKs alone also hide which specific segments after a gap already arrived.",
+          "solution_approaches": [
+            "Trigger fast retransmit upon receiving duplicate ACKs before the RTO expires, avoiding a full timeout stall.",
+            "Attach Selective Acknowledgment (SACK) blocks so the receiver reports exact received byte ranges above the gap, allowing the sender to retransmit only the genuinely missing segments in one recovery cycle."
+          ],
+          "open_gap": "Fixed 3-DupAck thresholds fail on tail losses (fewer than 3 packets left in flight), lost retransmissions under traffic policers, and ECMP/Wi-Fi packet reordering exceeding 3 segments; SACK also uses limited TCP option space and can be stripped by legacy middleboxes.",
+          "local_sources": [
+            "raw-material/auto-ingested/week-2-tcp.txt",
+            "raw-material/auto-ingested/21fa-midterm-ans.txt",
+            "raw-material/frontier-sources/ietf-rfc8985-rack-tlp.md"
+          ]
+        },
+        {
+          "name": "Time-Based RACK-TLP (RFC 8985)",
+          "research_problem": "Modern multi-path networks (ECMP, Wi-Fi 802.11 block-ACK, cellular aggregation) routinely reorder packets by more than 3 positions, while short request/response flights frequently lose their final 1-3 tail packets.",
+          "solution_approaches": [
+            "Replace packet-count DupThresh with time-based loss inference (RACK): declare segment S lost once a later-sent segment is ACKed and elapsed time passes RACK.rtt + RACK.reo_wnd, adapting the reordering window in min_RTT/4 steps on DSACKs (bounding spurious recoveries below 7%).",
+            "Arm a Tail Loss Probe (TLP) at PTO = 2 * SRTT to send 1 new or trailing segment and solicit SACK feedback, turning 1s+ tail-loss RTOs into ~2-4 RTT fast recoveries."
+          ],
+          "open_gap": "RACK-TLP still depends on SACK support and fine-grained per-segment timestamps (< min_RTT/4), and extreme reordering longer than one full SRTT still forces fallback to RTO.",
+          "local_sources": [
+            "raw-material/frontier-sources/ietf-rfc8985-rack-tlp.md",
+            "raw-material/auto-ingested/check4.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-packet-switching-buffers-and-queueing",
+      "topic": "Packet Switching, Buffers & Queueing",
+      "fundamental_limit": "waiting_or_movement",
+      "core_why_question": "Why do shared switch buffers turn bursty traffic into hundred-millisecond latency spikes, and how do queue sizing, scheduling, and ECN trade queueing delay against link utilization?",
+      "subtopics": [
+        {
+          "name": "Statistical Multiplexing & Little's Law",
+          "research_problem": "Reserving fixed circuits wastes link capacity when flows are bursty, but pooling packets onto shared links creates transient queues whose average waiting time grows linearly with average queue occupancy (L = lambda * W).",
+          "solution_approaches": [
+            "Share link capacity via packet switching and analyze router occupancy with deterministic arrival/departure curves Q(t) = A(t) - D(t) and Little's Law (verified in lab04: deep FIFO mean delay 32.15 ticks closely matches Little's Law prediction of 33.87 ticks, and sp23 Q2 161 ms end-to-end / 9 ms back-to-back queueing).",
+            "Decompose total delay into irreducible physical propagation (t_l = l / c, ~5 ms per 1,000 km in fiber), serialization delay, and controllable queueing delay."
+          ],
+          "open_gap": "Statistical multiplexing guarantees neither per-flow isolation nor bounded tail latency when bursty elephant flows share a single FIFO queue with interactive traffic.",
+          "local_sources": [
+            "raw-material/auto-ingested/week-3-packet-switching-a.txt",
+            "raw-material/auto-ingested/sp23-midterm-ans.txt",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "Deep-Buffer Bufferbloat",
+          "research_problem": "Oversized drop-tail router buffers let loss-based TCP flows (Reno/CUBIC) fill hundreds of milliseconds of standing queue before a single drop occurs, inflating latency without adding any link throughput.",
+          "solution_approaches": [
+            "Size buffers near 1x BDP (or BDP / sqrt(N) for many desynchronized flows) instead of arbitrary multi-BDP drop-tail queues (verified in lab04: 10-BDP FIFO suffered 15.84x higher mean delay than AQM—32.15 vs 2.03 ticks—while 1-BDP dropped delay to 5.51 ticks at 100% utilization).",
+            "Decouple congestion signaling from buffer overflow via delay-sensitive AQM or pacing senders."
+          ],
+          "open_gap": "In a single FIFO queue, shrinking buffers aggressively to kill bufferbloat forces Classic sawtooth senders (which halve cwnd on drop) to underutilize the link at the bottom of every sawtooth.",
+          "local_sources": [
+            "raw-material/auto-ingested/week-3-packet-switching-a.txt",
+            "raw-material/auto-ingested/week-4-how-congestion-control.txt",
+            "raw-material/frontier-sources/ietf-rfc9330-l4s-architecture.md",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "Active Queue Management (CoDel / FQ-CoDel)",
+          "research_problem": "Drop-tail queues react only after a buffer is completely full, and plain FIFO lets bulk transfers starve interactive flows sitting behind them.",
+          "solution_approaches": [
+            "Measure packet sojourn time inside the switch (CoDel / PIE) and drop or ECN-mark packets once standing queueing delay persists above a low target.",
+            "Combine AQM with per-flow hash queues (FQ-CoDel, building on Demers-Keshav-Shenker Fair Queueing / WFQ from CS144 Week 3) so sparse interactive flows bypass bulk queues."
+          ],
+          "open_gap": "RFC 9330 notes that Classic traffic under FQ-CoDel or PIE still sees 5-20 ms average and 20-30 ms p99 queueing delay, and full transport-header encryption (IPsec/VPN tunnels) hides 5-tuple flow headers from FQ-CoDel's flow classifier.",
+          "local_sources": [
+            "raw-material/auto-ingested/week-3-packet-switching-a.txt",
+            "raw-material/frontier-sources/ietf-rfc9330-l4s-architecture.md",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "Low-Latency L4S/ECN (RFC 9330) & Datacenter Incast",
+          "research_problem": "Interactive cloud/XR workloads need sub-millisecond queueing at full link utilization, while synchronized datacenter fan-in bursts (incast) overflow shallow switch buffers within microseconds.",
+          "solution_approaches": [
+            "Deploy L4S DualQ Coupled AQM (RFC 9330 / RFC 9332): classify ECT(1) Scalable-CC packets into a shallow (~1 ms) queue that achieves <1 ms average and ~1-2 ms p99 queueing while coupling mark probability to share bandwidth fairly with Classic flows without Layer-4 DPI.",
+            "For AI datacenter incast, combine deep-buffer modular spine switches with receiver-driven NCCL Clear-To-Send (CTS) admission (Meta SIGCOMM '24) or switch-injected 4/8-byte Layer-2 CSIG congestion telemetry tags (Ultra Ethernet v1.1)."
+          ],
+          "open_gap": "L4S requires coordinated upgrades on both hosts (Scalable CC + AccECN/QUIC ECN) and bottleneck routers (DualQ AQM); incast under microsecond GPU bursts still risks PFC pause-frame spreading if switch buffers and collective schedules are not co-tuned.",
+          "local_sources": [
+            "raw-material/frontier-sources/ietf-rfc9330-l4s-architecture.md",
+            "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md",
+            "raw-material/frontier-sources/uec-ultra-ethernet-spec-1-1.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-congestion-control-and-fairness",
+      "topic": "Congestion Control & Fairness",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "core_why_question": "How do independent senders share a hidden bottleneck link fairly without central coordination—and why do loss-based proxies break at 10-400 Gbps speeds?",
+      "subtopics": [
+        {
+          "name": "AIMD Convergence vs MIMD",
+          "research_problem": "Senders do not know the bottleneck rate, minimum RTT, or competing flow count N; picking the wrong window update law either collapses the network or locks in permanent unfairness.",
+          "solution_approaches": [
+            "Use Slow Start to discover capacity quickly, then Additive Increase / Multiplicative Decrease (+1 MSS/RTT, /2 on loss) so unequal flows move monotonically toward equal share (verified in lab05: 80/20 split converges to Jain fairness 1.0 under AIMD, while MIMD stays stuck at 0.7353).",
+            "Frame allocation tradeoffs formally via max-min fairness, proportional fairness, alpha-fairness, and Kleinrock's power (throughput / delay)."
+          ],
+          "open_gap": "AIMD fairness relies entirely on voluntary endpoint compliance: lab05 verifies that one uncooperative flow refusing to halve on loss starves a polite AIMD flow to 2.82% vs 97.18% (Jain 0.529) unless routers enforce per-flow isolation.",
+          "local_sources": [
+            "raw-material/auto-ingested/week-4-why-congestion-control.txt",
+            "raw-material/auto-ingested/week-4-what-congestion-control.txt",
+            "raw-material/auto-ingested/week-4-how-congestion-control.txt",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "CUBIC & Loss-Based Limits on High-BDP Paths",
+          "research_problem": "Linear +1 MSS/RTT growth takes minutes to recover after a single packet drop on gigabit WANs, yet even CUBIC's cubic growth function hits a hard mathematical wall because packet loss is both an impairment and a slow signal.",
+          "solution_approaches": [
+            "Replace linear growth with CUBIC's time-based cubic curve (RFC 9438) to improve RTT-independence and reach high windows faster than Reno.",
+            "Transition from loss-as-signal to explicit fine-grained ECN (L4S) or rate/RTT model probing (BBR) on high-BDP paths."
+          ],
+          "open_gap": "IETF draft-ietf-ccwg-bbr-07 and RFC 9330 document CUBIC's scaling cliff: sustaining 10 Gbps at 100 ms RTT requires <0.000003% loss (>40 s between drops), 1% loss caps CUBIC at <=3 Mbps, and at 30 ms RTT CUBIC recovery slows from 4.3 s (120 Mb/s) to 24.3 s (7.68 Gb/s).",
+          "local_sources": [
+            "raw-material/frontier-sources/ietf-draft-ccwg-bbr-v3.md",
+            "raw-material/frontier-sources/ietf-rfc9330-l4s-architecture.md",
+            "raw-material/auto-ingested/week-4-how-congestion-control.txt"
+          ]
+        },
+        {
+          "name": "Model-Based BBRv3 Probing",
+          "research_problem": "Filling router buffers until packets drop inflates latency (bufferbloat) and misinterprets random wireless drops as congestion, whereas early BBRv1 over-injected inflight data and starved competing CUBIC flows.",
+          "solution_approaches": [
+            "Estimate bottleneck delivery rate and 10 s windowed min_rtt to control pacing_rate, cwnd, and send_quantum directly, capping standing queues at <=1.5x BDP and probing min_rtt every 10 s (200 ms at 0.5x cwnd).",
+            "Add explicit loss sensitivity (BBR.LossThresh = 2%, BBR.Beta = 0.7, BBR.Headroom = 0.15) and a two-timescale model in BBRv3 (draft-ietf-ccwg-bbr-07) to coexist more fairly with Reno/CUBIC."
+          ],
+          "open_gap": "BBRv3 remains Experimental in the IETF: Classic/L4S ECN responses are not yet standardized, burst aggregation can overestimate delivery rate, and persistently application-limited real-time streams struggle to trigger fresh bandwidth probes.",
+          "local_sources": [
+            "raw-material/frontier-sources/ietf-draft-ccwg-bbr-v3.md",
+            "raw-material/auto-ingested/week-4-what-congestion-control.txt"
+          ]
+        },
+        {
+          "name": "AI-Cluster RoCEv2 & Ultra Ethernet v1.1 Fabrics",
+          "research_problem": "Distributed AI training produces low-entropy, line-rate 400G+ elephant flows with synchronized millisecond bursts where standard 5-tuple ECMP collides and opaque NIC congestion firmware (DCQCN) can misbehave.",
+          "solution_approaches": [
+            "Meta SIGCOMM '24 paired Enhanced ECMP (hashing on RoCE destination Queue Pairs) with multi-QP NCCL posting (up to +40% AllReduce speedup), deep-buffer spine switches, PFC, and receiver-driven NCCL Clear-To-Send (CTS) admission—running over a year with DCQCN disabled after NIC firmware CNP bugs.",
+            "Ultra Ethernet v1.1 introduces packet-sprayed UET transport, 4/8-byte L2 CSIG switch telemetry feeding NSCC/RCCC controllers, Programmable Congestion Management (PCM) on NICs, and In-Network Collectives (cutting per-endpoint all-reduce traffic 2x from 2 GB to 1 GB per 1 GB result)."
+          ],
+          "open_gap": "Operating lossless RoCEv2 without DCQCN depends tightly on GPU-to-network throughput balance and collective co-design, while UEC v1.1 requires end-to-end switch and NIC silicon upgrades for UFH, CSIG, and PCM.",
+          "local_sources": [
+            "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md",
+            "raw-material/frontier-sources/uec-ultra-ethernet-spec-1-1.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-link-layer-arp-and-host-networking-stack",
+      "topic": "Link Layer, ARP & Host Networking Stack",
+      "fundamental_limit": "information",
+      "core_why_question": "How does a host bridge global IP addresses to one-hop hardware frames at multi-hundred-gigabit rates without broadcast storms, stale link state, or CPU packet-processing bottlenecks?",
+      "subtopics": [
+        {
+          "name": "ARP Caching, TTL Expiry & Request Throttling",
+          "research_problem": "A host knows the next-hop IP address from its routing table but lacks the corresponding 48-bit Ethernet MAC address; broadcasting an ARP request for every packet floods the LAN, while caching forever breaks when hardware changes.",
+          "solution_approaches": [
+            "Broadcast one ARP request per unknown next-hop IP, throttle repeat requests to at most once every 5 seconds, queue waiting datagrams until the reply arrives, and cache learned mappings for 30 seconds with passive learning (verified in lab06: 6-datagram burst emits 1 ARP, throttles 5, flushes all 6 on reply, expires cleanly after 30 s).",
+            "Drop queued datagrams for unresolvable next hops after a bounded timeout so pending queues cannot leak memory."
+          ],
+          "open_gap": "Unauthenticated broadcast ARP on shared LANs remains vulnerable to local ARP spoofing/poisoning unless switches enforce dynamic ARP inspection or cloud SDN controllers answer ARP via control-plane proxies.",
+          "local_sources": [
+            "raw-material/auto-ingested/check5.txt",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "Ethernet Framing & Switching",
+          "research_problem": "Flat Layer-2 Ethernet broadcast domains simplify local forwarding via MAC learning tables, but fail to scale across tens of thousands of hosts and pay fixed per-packet header and inter-packet gap overhead on small AI messages.",
+          "solution_approaches": [
+            "Keep Ethernet scoped to single-hop links under IP routing (the Internet hourglass), migrating large AI fabrics from non-routable L2 RoCEv1 to IP/UDP-routed RoCEv2 (Meta SIGCOMM '24).",
+            "Trim wire framing overhead in Ultra Ethernet v1.1 via Reduced IPG (saving up to 11 bytes/packet) and Unified Forwarding Header (saving 20 bytes vs. traditional IP while retaining IP routability and wire interoperability)."
+          ],
+          "open_gap": "Layer-2 Priority Flow Control (PFC) pause frames used to keep Ethernet lossless can trigger head-of-line pause spreading and deadlocks across multi-hop switches if topologies or buffer watermarks are misconfigured.",
+          "local_sources": [
+            "raw-material/auto-ingested/check5.txt",
+            "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md",
+            "raw-material/frontier-sources/uec-ultra-ethernet-spec-1-1.md"
+          ]
+        },
+        {
+          "name": "Kernel-Bypass DPDK / XDP / eBPF",
+          "research_problem": "Traditional OS kernel networking pays per-packet interrupts, context switches, socket-buffer allocations, and memory copies that exhaust host CPU cores long before saturating 100-400G NICs.",
+          "solution_approaches": [
+            "Process packets inside the NIC driver hook before kernel socket allocation using eBPF/XDP for line-rate DDoS filtering, load balancing, and forwarding.",
+            "Map NIC rings directly into user space (DPDK / RDMA verbs) to eliminate kernel transitions and copies for high-rate packet processing and collective communication."
+          ],
+          "open_gap": "User-space kernel bypass sacrifices standard OS observability, firewalling, and scheduling isolation, while burning dedicated polling CPU cores even under light traffic.",
+          "local_sources": [
+            "raw-material/auto-ingested/check5.txt",
+            "raw-material/auto-ingested/mitres6-033-s09-textbook.txt",
+            "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md"
+          ]
+        },
+        {
+          "name": "SmartNIC & DPU Offloads",
+          "research_problem": "As link rates reach 400-800G and protocols add encryption (TLS/QUIC), virtualization, and fine-grained congestion control, host CPUs cannot sustain both application compute and line-rate transport processing.",
+          "solution_approaches": [
+            "Offload checksums, segmentation (TSO/GSO/GRO), RDMA framing, and crypto to NIC hardware, and isolate tenant virtual switching/storage on dedicated Data Processing Units (DPUs).",
+            "Adopt Ultra Ethernet v1.1 Programmable Congestion Management (PCM) and UET Verbs synchronization groups so NICs execute out-of-order packet spraying and custom congestion control in silicon."
+          ],
+          "open_gap": "As Meta SIGCOMM '24 demonstrated with 400G RoCEv2 DCQCN, closed NIC firmware creates an opacity and debuggability wall: subtle hardware/firmware counter bugs can silently degrade cluster-wide AI training and force operators to disable offloaded congestion control.",
+          "local_sources": [
+            "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md",
+            "raw-material/frontier-sources/uec-ultra-ethernet-spec-1-1.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "07-ip-forwarding-routing-and-inter-domain-bgp",
+      "topic": "IP Forwarding, Routing & Inter-Domain BGP",
+      "fundamental_limit": "boundary_constraint",
+      "core_why_question": "How do independent Autonomous Systems forward packets globally in nanoseconds using hierarchical prefixes and commercial routing policies without loops, blackholes, or fabric bottlenecks?",
+      "subtopics": [
+        {
+          "name": "Longest-Prefix Match Tries & TCAM",
+          "research_problem": "CIDR aggregation lets routers hold ~1 million prefixes instead of 4 billion host routes, but every incoming packet must match the most specific overlapping prefix at line rate while decrementing TTL to kill loops.",
+          "solution_approaches": [
+            "Select the matching routing table entry with the largest prefix_length, decrement IP TTL (dropping TTL <= 1), and recompute header checksums completely decoupled from TCP or ARP (verified in lab07: LPM selects /19 over /18 and /0, resolves direct subnets to destination IP, and drops TTL=1).",
+            "Accelerate LPM in hardware using multi-bit radix tries in SRAM or parallel Ternary Content-Addressable Memory (TCAM) pipelines."
+          ],
+          "open_gap": "TCAM is power-hungry and chip-area limited, and LPM's own rule—most-specific prefix always wins—becomes an attack amplifier when a rogue router announces a forged /24 to hijack a victim's legitimate /16.",
+          "local_sources": [
+            "raw-material/auto-ingested/check6.txt",
+            "raw-material/auto-ingested/check7.txt",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "Distance-Vector Count-to-Infinity vs Link-State Dijkstra",
+          "research_problem": "When a link fails inside a network, naive distance-vector routers exchange stale hop counts with neighbors and bounce packets in loops (count-to-infinity) before converging.",
+          "solution_approaches": [
+            "Apply split-horizon with poison reverse to break two-node routing loops immediately (verified in lab07: naive distance-vector counts to infinity in 14 rounds vs. 1 round with poison reverse).",
+            "Flood full link-state topology maps (OSPF / IS-IS) so every router independently runs Dijkstra's shortest-path algorithm with fast convergence."
+          ],
+          "open_gap": "Poison reverse does not prevent count-to-infinity loops of three or more hops, while link-state flooding scales poorly across administrative boundaries where competing networks refuse to disclose internal topology.",
+          "local_sources": [
+            "raw-material/auto-ingested/routing-intro.txt",
+            "raw-material/auto-ingested/sp23-final-ans.txt",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "BGP Policy Routing & Valley-Free Economics",
+          "research_problem": "The global Internet consists of thousands of independent, commercially competing Autonomous Systems (ASes) that refuse to route purely by shortest hop count because transit costs money.",
+          "solution_approaches": [
+            "Use BGP path-vector announcements carrying the full AS_PATH (preventing inter-AS loops) while letting each AS rank routes via local policy (prefer customer > peer > provider).",
+            "Enforce valley-free export rules (Gao-Rexford: do not transit traffic between two providers or two peers) so global BGP converges to stable paths under commercial incentives."
+          ],
+          "open_gap": "Policy-driven BGP sacrifices shortest-path optimality, can still oscillate if commercial preferences violate valley-free structure, and lacks native cryptographic proof of who owns a prefix or who traversed a path.",
+          "local_sources": [
+            "raw-material/auto-ingested/routing-intro.txt",
+            "raw-material/auto-ingested/21fa-final-ans.txt",
+            "raw-material/frontier-sources/arxiv-2605-26986-rpki-spec-vulnerabilities.md"
+          ]
+        },
+        {
+          "name": "Anycast & Software-Defined Cloud WANs",
+          "research_problem": "Public BGP routing reacts slowly to congestion and ignores real-time link utilization, while low-entropy datacenter flows collide under static ECMP hashing.",
+          "solution_approaches": [
+            "Announce identical IP prefixes from globally distributed edge PoPs (BGP Anycast) so users land on nearby frontends, then carry traffic over private software-defined WAN backbones with centralized traffic engineering.",
+            "Inside hyperscale AI Zones (Meta SIGCOMM '24), combine Enhanced ECMP (QP-field hashing) with topology-aware minimum-cut job scheduling to limit traffic crossing oversubscribed aggregation switches."
+          ],
+          "open_gap": "Anycast shifts can break long-lived stateful TCP flows during BGP route flaps unless paired with connection-migrating transports (QUIC Connection IDs) or stateful edge proxies; static path pinning in AI fabrics degraded performance by >30% under rack fragmentation.",
+          "local_sources": [
+            "raw-material/auto-ingested/routing-intro.txt",
+            "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md",
+            "raw-material/frontier-sources/ietf-rfc9000-quic.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "08-internet-security-and-trust-boundaries",
+      "topic": "Internet Security & Trust Boundaries",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "core_why_question": "How do endpoints establish confidentiality, integrity, and identity over an adversary-controlled network—and why do security failures persist at trust anchors and specification boundaries?",
+      "subtopics": [
+        {
+          "name": "Transport Confidentiality & Integrity via TLS 1.3 (RFC 8446)",
+          "research_problem": "Unkeyed transport checksums detect accidental bit flips but accept 100% of active attacker forgeries (lab08), while legacy TLS versions carried downgrade flaws, non-AEAD padding oracles, and 2-RTT handshake overhead.",
+          "solution_approaches": [
+            "Mandate AEAD-only authenticated encryption and ephemeral forward-secret key exchange ((EC)DHE) in TLS 1.3 (RFC 8446; later updated by RFC 9846), cutting full setup to 1-RTT and encrypting server certificates after ServerHello (lab08: 0% forgery rate under keyed AEAD vs 100% plaintext).",
+            "Fuse TLS 1.3 directly into QUIC (RFC 9000) so transport headers and ACKs are also encrypted and authenticated against middlebox tampering."
+          ],
+          "open_gap": "Optional 0-RTT early data sacrifices replay protection unless servers enforce single-use tickets or strict idempotency, TLS does not hide traffic lengths/timing without padding, and implementation logic bugs (like Apple goto fail cited in Winstein's guide) can still bypass strong math.",
+          "local_sources": [
+            "raw-material/auto-ingested/winstein-bad-attitude-guide-8april2016.txt",
+            "raw-material/auto-ingested/21fa-final-ans.txt",
+            "raw-material/frontier-sources/ietf-rfc8446-tls13.md",
+            "raw-material/frontier-sources/ietf-rfc9000-quic.md",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "PKI & Certificate Transparency",
+          "research_problem": "TLS proves you are talking to whoever holds a certificate's private key, but Web PKI uses a flat trust model where any single compromised browser-trusted Certificate Authority (CA) can mint valid certificates for any domain (verified in lab08 and 21fa-final).",
+          "solution_approaches": [
+            "Require publicly auditable, append-only Certificate Transparency (CT) logs so domain owners can detect fraudulent certificates minted by rogue or breached CAs.",
+            "Shorten certificate lifetimes, automate ACME renewal/rotation, and restrict issuance via DNS CAA records to shrink the blast radius and window of key compromise."
+          ],
+          "open_gap": "CT is detective rather than preventive—a rogue CA can still impersonate a domain until the misissued certificate is noticed and revoked—and revocation checking (OCSP/CRLs) remains fragile under fail-open client policies.",
+          "local_sources": [
+            "raw-material/auto-ingested/winstein-bad-attitude-guide-8april2016.txt",
+            "raw-material/auto-ingested/21fa-final-ans.txt",
+            "raw-material/frontier-sources/ietf-rfc8446-tls13.md",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "BGP Prefix Hijacking & RPKI / ROA Validation",
+          "research_problem": "Because BGP announcements carry no native cryptographic origin proof, any misconfigured or malicious AS can announce a victim's more-specific /24 prefix and divert 100% of traffic via LPM (lab08).",
+          "solution_approaches": [
+            "Publish cryptographically signed Route Origin Authorizations (ROAs) in the Resource Public Key Infrastructure (RPKI) and enforce BGP Route Origin Validation (ROV) at border routers to drop RPKI-invalid announcements (lab08: hijack rate drops from 1.0 to 0.0).",
+            "Audit RPKI Relying Party validators (Routinator 72%, rpki-client 21%, FORT 5%) with structure-aware differential fuzzing to reconcile divergent RFC interpretations."
+          ],
+          "open_gap": "Jacobsen et al. (arXiv:2605.26986) show >55% of prefixes have ROAs but only ~30% of networks enforce ROV; across 50 RPKI RFCs and >400K objects, 61 validator inconsistencies (24 of 52 known vulns tracing to RFC flaws) threaten global determinism—previously invalidating 6K Amazon prefixes—and ROAs still do not authenticate the full AS_PATH against forged-origin hijacks.",
+          "local_sources": [
+            "raw-material/auto-ingested/routing-intro.txt",
+            "raw-material/frontier-sources/arxiv-2605-26986-rpki-spec-vulnerabilities.md",
+            "data/exports/lab-verification-results.json"
+          ]
+        },
+        {
+          "name": "DNSSEC / DoH & Zero-Trust mTLS",
+          "research_problem": "Plaintext DNS queries leak browsing destinations and allow on-path spoofing before TLS even starts, while perimeter-only datacenter firewalls fail once an attacker breaches any single internal host.",
+          "solution_approaches": [
+            "Authenticate DNS records end-to-end with cryptographic signatures (DNSSEC) and encrypt stub-to-resolver queries inside HTTPS/TLS (DoH / DoT) to block passive eavesdropping and on-path injection.",
+            "Replace implicit LAN/VPC trust with zero-trust mutual TLS (mTLS) so every east-west service-to-service connection authenticates both client and server identities with short-lived certificates."
+          ],
+          "open_gap": "DNSSEC deployment remains incomplete across domains and validating resolvers, DoH centralizes query metadata into a handful of large resolver operators (shifting rather than eliminating trust), and zero-trust mTLS shifts operational risk onto internal identity-issuance pipelines and certificate rotation.",
+          "local_sources": [
+            "raw-material/auto-ingested/winstein-bad-attitude-guide-8april2016.txt",
+            "raw-material/frontier-sources/ietf-rfc8446-tls13.md",
+            "raw-material/frontier-sources/ietf-rfc9330-l4s-architecture.md"
+          ]
+        }
+      ]
+    }
+  ]
+}
