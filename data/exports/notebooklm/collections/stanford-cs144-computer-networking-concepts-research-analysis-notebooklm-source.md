@@ -1,6 +1,45 @@
 # stanford-cs144-computer-networking-concepts-research — Collection: analysis
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 1
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 2
+
+## Source: `analysis/survey/sota-taxonomy-problems-and-solutions.md`
+
+# Stanford CS144 (Computer Networking) — SOTA Taxonomy: Topics, Subtopics, Research Problems & Solution Approaches (2025–2026)
+
+- **Repository:** `stanford-cs144-computer-networking-concepts-research`
+- **Review Status:** `draft_awaiting_meaning_review`
+- **Claims Allowed:** `false` (pending human Meaning Review)
+- **Machine-Readable Map:** [`analysis/survey/sota-map.json`](sota-map.json) (8 Topics × 4 Subtopics = 32 Subtopics)
+- **Pinned Local Provenance Registries:**
+  - Course primary sources: [`raw-material/auto-ingested/index.json`](../../raw-material/auto-ingested/index.json) (27 SHA-256 pinned CS144 PDFs)
+  - Frontier RFCs & papers: [`raw-material/frontier-sources/index.json`](../../raw-material/frontier-sources/index.json) (8 SHA-256 pinned external sources)
+  - Zero-GPU verification labs: [`data/exports/lab-verification-results.json`](../../data/exports/lab-verification-results.json) (8 deterministic Python simulations)
+
+---
+
+## Executive Taxonomy Matrix (8 Topics × 4 Subtopics = 32 Subtopics)
+
+| # | Topic | Fundamental Limit | 4 Subtopics Covered | Verified Lab Anchor |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | **Reliable Byte Streams & Framing** | `information` | End-to-End Principle · Bounded out-of-order reassembly · TCP head-of-line blocking · QUIC independent stream multiplexing (RFC 9000) | `lab01`: 512 B reassembled through 64 B cap across 253 shuffled inserts (`64/64 B` peak) |
+| 2 | **Sequence Space, Wraparound & Flow Control** | `boundary_constraint` | 32-bit wraparound & PAWS/epoch ambiguity · Sliding receiver windows · Zero-window probing & silly-window syndrome · Socket buffer autotuning | `lab02`: 39/39 `Wrap32` checks pass `< 2^31`; exceeding by 100 B causes exact `2^32` epoch error; `window_size` caps at `65535` |
+| 3 | **Retransmission, Loss Detection & RTT Feedback** | `feedback_or_delay` | EWMA SRTT/RTO & Karn's algorithm · Exponential backoff vs false timeouts · Fast retransmit & SACK · Time-based RACK-TLP (RFC 8985) | `lab03`: RTO backoff `[100, 200, 400, 800]` ms; zero-window probe holds RTO at `100` ms; Karn's SRTT `98.75` vs naive `66.46` ms |
+| 4 | **Packet Switching, Buffers & Queueing** | `waiting_or_movement` | Statistical multiplexing & Little's Law · Deep-buffer bufferbloat · Active Queue Management (CoDel/FQ-CoDel) · Low-latency L4S/ECN (RFC 9330) & datacenter incast | `lab04`: 10-BDP FIFO inflates delay `15.84×` vs AQM (`32.15` vs `2.03` ticks), matching Little's Law (`33.87` ticks) |
+| 5 | **Congestion Control & Fairness** | `incentive_or_proxy_gap` | AIMD convergence vs MIMD · CUBIC & loss-based limits on high-BDP paths · Model-based BBRv3 probing · AI-cluster RoCEv2 & Ultra Ethernet v1.1 fabrics | `lab05`: AIMD converges 80/20 → Jain `1.0`; MIMD stalls at `0.7353`; cheater starves polite AIMD to `2.82%` vs `97.18%` |
+| 6 | **Link Layer, ARP & Host Networking Stack** | `information` | ARP caching, TTL expiry & request throttling · Ethernet framing & switching · Kernel-bypass DPDK/XDP/eBPF · SmartNIC & DPU offloads | `lab06`: 6-datagram burst emits `1` ARP (`5` throttled by 5 s guard), flushes all `6` frames on reply, expires after 30 s TTL |
+| 7 | **IP Forwarding, Routing & Inter-Domain BGP** | `boundary_constraint` | Longest-Prefix Match tries/TCAM · Distance-vector count-to-infinity vs Link-state Dijkstra · BGP policy routing & valley-free economics · Anycast & software-defined cloud WANs | `lab07`: LPM picks `/19` over `/18` and `/0`, drops `TTL=1`; naive DV counts to infinity in `14` rounds vs `1` with poison reverse |
+| 8 | **Internet Security & Trust Boundaries** | `incentive_or_proxy_gap` | Transport confidentiality/integrity via TLS 1.3 (RFC 8446) · PKI & Certificate Transparency · BGP prefix hijacking & RPKI/ROA validation · DNSSEC/DoH & zero-trust mTLS | `lab08`: Plaintext forgery rate `1.0` vs AEAD `0.0` (rogue CA still impersonates); BGP `/24` hijack `1.0` without RPKI vs `0.0` with ROA |
+
+---
+
+## Topic 1: Reliable Byte Streams & Framing
+
+- **Fundamental Limit:** `information`
+- **Core Why Question:** How do endpoints reconstruct an exact, ordered byte stream on top of a packet network that drops, duplicates, and reorders datagrams—without stalling unrelated conversations or overflowing receiver memory?
+
+### 1.1 End-to-End Principle
+- **Research Problem:** Putting full reliability checks inside every intermediate switch adds per-flow state and delay at every hop, yet still cannot detect corruption inside host memory, NICs, or application bugs.
+- **Solution Appr
 
 ## Source: `analysis/survey/themes-and-3-lens-survey.md`
 

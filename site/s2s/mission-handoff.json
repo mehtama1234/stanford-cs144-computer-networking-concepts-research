@@ -1,0 +1,18 @@
+{
+  "handoff": {
+    "schema_version": "mission-spec-handoff.v1",
+    "mission_id": "mission-stanford-cs144-computer-networking-concepts-research-s2s",
+    "source_repo": "stanford-cs144-computer-networking-concepts-research",
+    "source_path": "papers/findings-ledger.json",
+    "source_sha256": "11860c9d3267721241eae2c84d95dc152895a7634035498629187e0b99843d53",
+    "target_product": "citedesk",
+    "fundamental_limit": "boundary_constraint",
+    "objective": "Four interlocking products built on one shared evidence-pinned kernel for stanford-cs144-computer-networking-concepts-research.",
+    "max_budget_usd": 25.0,
+    "max_latency_ms": 5000,
+    "payload_sha256": "205d02a7002a379f0c7f333709e99b2de006791b8bae9dd7ce72738bc3c629e3"
+  },
+  "handoff_b64": "eyJmdW5kYW1lbnRhbF9saW1pdCI6ImJvdW5kYXJ5X2NvbnN0cmFpbnQiLCJtYXhfYnVkZ2V0X3VzZCI6MjUuMCwibWF4X2xhdGVuY3lfbXMiOjUwMDAsIm1pc3Npb25faWQiOiJtaXNzaW9uLXN0YW5mb3JkLWNzMTQ0LWNvbXB1dGVyLW5ldHdvcmtpbmctY29uY2VwdHMtcmVzZWFyY2gtczJzIiwib2JqZWN0aXZlIjoiRm91ciBpbnRlcmxvY2tpbmcgcHJvZHVjdHMgYnVpbHQgb24gb25lIHNoYXJlZCBldmlkZW5jZS1waW5uZWQga2VybmVsIGZvciBzdGFuZm9yZC1jczE0NC1jb21wdXRlci1uZXR3b3JraW5nLWNvbmNlcHRzLXJlc2VhcmNoLiIsInBheWxvYWRfc2hhMjU2IjoiMjA1ZDAyYTcwMDJhMzc5ZjBjN2YzMzM3MDllOTliMmRlMDA2NzkxYjhiYWU5ZGQ3Y2U3MjczOGJjM2M2MjllMyIsInNjaGVtYV92ZXJzaW9uIjoibWlzc2lvbi1zcGVjLWhhbmRvZmYudjEiLCJzb3VyY2VfcGF0aCI6InBhcGVycy9maW5kaW5ncy1sZWRnZXIuanNvbiIsInNvdXJjZV9yZXBvIjoic3RhbmZvcmQtY3MxNDQtY29tcHV0ZXItbmV0d29ya2luZy1jb25jZXB0cy1yZXNlYXJjaCIsInNvdXJjZV9zaGEyNTYiOiIxMTg2MGM5ZDMyNjc3MjEyNDFlYWUyYzg0ZDk1ZGMxNTI4OTVhNzYzNDAzNTQ5ODYyOTE4N2UwYjk5ODQzZDUzIiwidGFyZ2V0X3Byb2R1Y3QiOiJjaXRlZGVzayJ9",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

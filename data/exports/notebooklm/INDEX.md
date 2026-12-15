@@ -1,6 +1,6 @@
 # stanford-cs144-computer-networking-concepts-research — NotebookLM Source & First-Principles Companion Index
 
-Generated: `2026-12-13` | Drive subfolder: `Signal-Desk-NotebookLM/stanford-cs144-computer-networking-concepts-research/`
+Generated: `2026-12-15` | Drive subfolder: `Signal-Desk-NotebookLM/stanford-cs144-computer-networking-concepts-research/`
 
 | Slug | Fundamental Limit | NotebookLM Source | Custom Host Prompt | Clean 3-Min Writeup |
 | --- | --- | --- | --- | --- |
