@@ -1,7 +1,7 @@
 {
   "handoff": {
     "schema_version": "mission-spec-handoff.v1",
-    "mission_id": "mission-stanford-cs144-computer-networking-concepts-research-s2s",
+    "mission_id": "mission-stanford-cs144-computer-networking-concepts-research-guide",
     "source_repo": "stanford-cs144-computer-networking-concepts-research",
     "source_path": "papers/findings-ledger.json",
     "source_sha256": "11860c9d3267721241eae2c84d95dc152895a7634035498629187e0b99843d53",
