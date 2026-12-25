@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reliable Internet Transport and Routing From Four Fundamental Limits — Whitepaper</title>
+  <style>
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  }
+    :root {
+      --bg: #f4ede1;
+      --surface: #fbf8f2;
+      --surface-alt: #ece4d5;
+      --line: #dccfba;
+      --ink: #211a16;
+      --muted: #54493f;
+      --line-strong: #8f7d69;
+      --espresso: #3a2e26;
+      --sand: #e3b98f;
+      --accent: #9b4019;
+      --rust: #9b4019;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Inter Tight', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --bg-paper: var(--bg);
+      --bg-surface: var(--surface-alt);
+      --bg-card: var(--surface);
+      --ink-primary: var(--ink);
+      --ink-heading: var(--espresso);
+      --ink-muted: var(--muted);
+      --accent-copper: var(--accent);
+      --accent-terracotta: var(--rust);
+      --accent-teal: var(--line-strong);
+      --border-warm: var(--line);
+      --border-strong: var(--line-strong);
+      --font-serif: var(--font-display);
+      --font-sans: var(--font-body);
+    }
+    h1 em, h2 em, h3 em { font-style: italic; color: #9b4019; }
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { margin: 0; padding: 0; background-color: var(--bg-paper); }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(244, 237, 225, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+      padding: 0.75rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    .topbar-brand {
+      font-family: var(--font-mono); font-size: 0.78rem;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--ink-muted); font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+    .btn-print {
+      font-family: var(--font-sans); font-size: 0.82rem; font-weight: 600;
+      color: #f4ede1; background-color: var(--ink-heading);
+      border: 1px solid var(--ink-heading); padding: 0.42rem 0.9rem;
+      border-radius: 6px; cursor: pointer; transition: background-color 0.15s ease;
+    }
+    .btn-print:hover { background-color: var(--accent-copper); border-color: var(--accent-copper); }
+    .btn-link {
+      font-family: var(--font-sans); font-size: 0.82rem; font-weight: 500;
+      color: var(--ink-heading); text-decoration: none;
+      padding: 0.4rem 0.75rem; border: 1px solid var(--border-strong);
+      border-radius: 6px; background: var(--bg-surface);
+    }
+    .btn-link:hover { border-color: var(--accent-copper); color: var(--accent-copper); }
+    .container { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.75rem 5rem; }
+    .hero { border-bottom: 2px solid var(--ink-heading); padding-bottom: 2rem; margin-bottom: 2.25rem; }
+    .kicker {
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent-copper); margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-family: var(--font-serif); font-size: clamp(2.1rem, 4vw, 3rem);
+      line-height: 1.12; font-weight: 700; color: var(--ink-heading);
+      margin: 0 0 1rem 0; letter-spacing: -0.015em;
+    }
+    .subtitle {
+      font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.48;
+      color: var(--ink-muted); margin: 0 0 1.4rem 0; max-width: 780px;
+    }
+    .meta-strip {
+      display: flex; flex-wrap: wrap; gap: 0.65rem 1.5rem;
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted);
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: 8px; padding: 0.75rem 1rem;
+    }
+    .meta-strip strong { color: var(--ink-heading); }
+    .abstract-box {
+      background: var(--bg-surface); border-left: 4px solid var(--accent-copper);
+      padding: 1.25rem 1.5rem; border-radius: 0 8px 8px 0; margin-bottom: 2.25rem;
+    }
+    .abstract-box h2 {
+      font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent-copper);
+      margin: 0 0 0.5rem 0; border: none; padding: 0;
+    }
+    .abstract-box p { margin: 0; font-size: 0.98rem; color: var(--ink-primary); }
+    .toc {
+      background: var(--bg-card); border: 1px solid var(--border-warm);
+      border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2.75rem;
+    }
+    .toc-title {
+      font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--ink-muted); margin: 0 0 0.75rem 0; font-weight: 600;
+    }
+    .toc-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.45rem 1.5rem; list-style: none; padding: 0; margin: 0; font-size: 0.9rem;
+    }
+    .toc-grid a { color: var(--ink-heading); text-decoration: none; border-bottom: 1px solid transparent; }
+    .toc-grid a:hover { color: var(--accent-copper); border-bottom-color: var(--accent-copper); }
+    h2 {
+      font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.22;
+      color: var(--ink-heading); margin: 3rem 0 1rem 0;
+      padding-bottom: 0.45rem; border-bottom: 1px solid var(--border-strong);
+    }
+    h3 {
+      font-family: var(--font-serif); font-size: 1.32rem; line-height: 1.28;
+      color: var(--ink-heading); margin: 1.8rem 0 0.65rem 0;
+    }
+    p { margin: 0 0 1rem 0; }
+    code {
+      font-family: var(--font-mono); font-size: 0.86em; background: var(--bg-surface);
+      padding: 0.12em 0.36em; border-radius: 4px; color: var(--ink-heading);
+      border: 1px solid var(--border-warm);
+    }
+    .limit-badge {
+      display: inline-block; font-family: var(--font-mono); font-size: 0.74rem;
+      font-weight: 600; padding: 0.18rem 0.55rem; border-radius: 999px;
+      background: #f4ede1; color: var(--accent-copper); border: 1px solid #8f7d69;
+      vertical-align: middle; margin-left: 0.35rem;
+    }
+    .limit-badge.teal { background: #ece4d5; color: var(--ink-muted); border-color: #8f7d69; }
+    .metric-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.85rem; margin: 1.25rem 0 1.75rem;
+    }
+    .metric-card {
+      background: var(--bg-card); border: 1px solid var(--border-warm);
+      border-top: 3px solid var(--accent-copper); border-radius: 8px; padding: 0.9rem 1rem;
+    }
+    .metric-card.teal { border-top-color: var(--accent-teal); }
+    .metric-val {
+      font-family: var(--font-mono); font-size: 1.32rem; font-weight: 700;
+      color: var(--ink-heading); line-height: 1.2;
+    }
+    .metric-label { font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.25rem; }
+    figure.visual-block {
+      margin: 1.75rem 0 2.25rem; background: var(--bg-card);
+      border: 1px solid var(--border-strong); border-radius: 12px;
+      overflow: hidden; box-shadow: 0 2px 10px rgba(33, 26, 22, 0.04);
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    .visual-header {
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-warm);
+      padding: 0.75rem 1.25rem; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .visual-tag {
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent-copper);
+    }
+    .visual-tag.teal { color: var(--ink-muted); }
+    .visual-title {
+      font-family: var(--font-serif); font-size: 1.08rem; font-weight: 600;
+      color: var(--ink-heading); margin: 0;
+    }
+    .visual-media { padding: 1rem 1.25rem 0.75rem; background: #fbf8f2; text-align: center; }
+    .visual-media svg { width: 100%; height: auto; display: block; }
+    figcaption.callout-panel {
+      padding: 1rem 1.25rem 1.25rem; background: var(--bg-paper);
+      border-top: 1px solid var(--border-warm);
+    }
+    .callout-lead {
+      font-size: 0.92rem; color: var(--ink-heading); font-weight: 600; margin-bottom: 0.65rem;
+    }
+    .callout-list {
+      margin: 0; padding: 0; list-style: none;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.6rem 1.15rem;
+    }
+    .callout-list li {
+      font-size: 0.87rem; line-height: 1.5; color: var(--ink-primary);
+      display: flex; gap: 0.55rem; align-items: flex-start;
+    }
+    .num-pill {
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      width: 1.35rem; height: 1.35rem; border-radius: 50%;
+      background: var(--accent-copper); color: #f4ede1;
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; margin-top: 0.1rem;
+    }
+    .num-pill.teal { background: var(--accent-teal); }
+    .causal-note {
+      background: #f4ede1; border-left: 3px solid var(--accent-teal);
+      padding: 0.85rem 1.1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0 1.5rem; font-size: 0.93rem; break-inside: avoid;
+    }
+    .causal-note strong { color: var(--espresso); }
+    .table-wrap {
+      overflow-x: auto; margin: 1.5rem 0 2.5rem;
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      background: var(--bg-card); break-inside: avoid;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th {
+      background: var(--bg-surface); color: var(--ink-heading);
+      font-family: var(--font-mono); font-size: 0.75rem;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      text-align: left; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border-strong);
+    }
+    td { padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--border-warm); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    footer {
+      margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-strong);
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+    }
+    .sd-ico { flex-shrink: 0; vertical-align: middle; }
+    h2.with-ico, h3.with-ico { display: inline-flex; align-items: center; gap: 9px; }
+    @media print {
+      @page { size: letter; margin: 0.6in 0.65in; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      html, body { font-size: 10.5pt; background: #fbf8f2; }
+      .topbar { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      figure.visual-block, .metric-row, .causal-note, .abstract-box, .toc, .table-wrap {
+        break-inside: avoid; page-break-inside: avoid;
+      }
+      h2, h3 { break-after: avoid; page-break-after: avoid; }
+      .visual-block { box-shadow: none; border-color: #8f7d69; }
+      a { color: var(--ink-heading); text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">Stanford CS144 · Computer Networking</div>
+    <div class="topbar-actions">
+      <a class="btn-link" href="index.html">Portal</a>
+      <a class="btn-link" href="deck.html">Deck</a>
+      <a class="btn-link" href="learn.html">Study Cards</a>
+      <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="kicker">First-Principles Systems Whitepaper · 8 Mechanisms · 8 Labs</div>
+      <h1>Reliable Transport and Routing Emerge From <em>Four Fundamental Limits</em></h1>
+      <p class="subtitle">How byte-stream reassembly, 32-bit sequence wraparound, retransmission timers, router buffers, congestion control, ARP, BGP, and TLS/RPKI guard against silent corruption, bufferbloat, and hijacks.</p>
+      <div class="meta-strip">
+        <span><strong>Source Anchor:</strong> <code>research/deep-surveys/01</code>–<code>08</code> + <code>data/exports/lab-verification-results.json</code></span>
+        <span><strong>Review Status:</strong> <code>draft_awaiting_meaning_review</code></span>
+        <span><strong>Gate:</strong> <code>claims_allowed: false</code></span>
+      </div>
+    </section>
+
+    <section class="abstract-box">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Why Every Layer Confronts Missing Information, Boundaries, Delay, or Incentives</span></h2>
+      <p>Building an Internet stack from raw frames up to encrypted transport reveals that reliability, fairness, and security are not bolt-on features—they are exact defenses against four fundamental limits: <code>information</code>, <code>boundary_constraint</code>, <code>feedback_or_delay</code> / <code>waiting_or_movement</code>, and <code>incentive_or_proxy_gap</code>. Crossing any of these boundaries without a guard causes silent byte corruption, standing queue delay, flow starvation, or route hijacking.</p>
+    </section>
+
+    <nav class="toc">
+      <div class="toc-title">Causal Roadmap: Mechanisms, Limits, and Measured Thresholds</div>
+      <ol class="toc-grid">
+        <li><a href="#sec-1">1. Bounded Reassembly Restores Order Without Overflowing Memory</a></li>
+        <li><a href="#sec-2">2. 32-Bit Sequence Numbers Must Stay Within Half a Wrap Cycle</a></li>
+        <li><a href="#sec-3">3. Exponential Backoff and Karn&#x27;s Rule Guard Delayed Feedback</a></li>
+        <li><a href="#sec-4">4. Deep Router Buffers Turn Drops Into 15.84x Standing Delay</a></li>
+        <li><a href="#sec-5">5. Voluntary AIMD Converges to Fairness Yet Starves Against Defectors</a></li>
+        <li><a href="#sec-6">6. ARP Soft-State Resolution Bridges Missing Local Link Addresses</a></li>
+        <li><a href="#sec-7">7. Longest-Prefix Match, TTL, and Path-Vector Policies Bound Global Routing</a></li>
+        <li><a href="#sec-8">8. Cryptographic Keys and RPKI Close Delegated Trust Gaps</a></li>
+      </ol>
+    </nav>
+
+    <section id="sec-1">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>1. Bounded Reassembly Restores Order Without Overflowing Memory <span class="limit-badge teal">information</span></span></h2>
+      <p>IP datagrams arrive out of order, duplicated, or dropped. A <code>Reassembler</code> restores exact order by attaching 64-bit byte indices while sharing one strict memory budget with <code>ByteStream</code> (<code>bytes_buffered + count_bytes_pending <= capacity</code>).</p>
+      <p>In <code>lab01_byte_stream_reassembly.py</code>, reassembling a <code>512</code>-byte stream through a <code>64</code>-byte buffer (<code>8.0x</code> capacity) across <code>253</code> shuffled inserts ignored <code>342</code> duplicate bytes, clipped <code>3,579</code> out-of-window bytes, held peak memory at <code>64/64</code> bytes, and matched byte-for-byte.</p>
+      <div class="metric-row">
+        <div class="metric-card"><div class="metric-val">512 B</div><div class="metric-label">Reassembled stream length</div></div>
+        <div class="metric-card teal"><div class="metric-val">64/64 B</div><div class="metric-label">Peak shared buffer memory</div></div>
+        <div class="metric-card"><div class="metric-val">342 B</div><div class="metric-label">Duplicate bytes ignored</div></div>
+        <div class="metric-card"><div class="metric-val">3,579 B</div><div class="metric-label">Out-of-window bytes clipped</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag teal">2.5D Buffer Architecture · lab01_byte_stream_reassembly</span>
+          <p class="visual-title">Shared 64-Byte Capacity Gate: Ordered Stream vs. Pending Window</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 620 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bounded Reassembly Across 253 Shuffled Inserts">
+<rect x="0" y="0" width="620" height="270" fill="#fbf8f2"/>
+<text x="310" y="22" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">Bounded Reassembly Across 253 Shuffled Inserts</text>
+<rect x="16" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#dccfba" stroke-width="1.2"/>
+<text x="153" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#54493f">Incoming Shuffled Packets</text>
+<rect x="330" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#9b4019" stroke-width="1.4"/>
+<text x="467" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">64-Byte Shared Cap</text>
+<path d="M 296 141 L 322 141" stroke="#211a16" stroke-width="2.2"/>
+<polygon points="326,141 318,136 318,146" fill="#211a16"/>
+<g><polygon points="61,96 153,120 153,135 61,111" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,120 245,96 245,111 153,135" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,72 245,96 153,120 61,96" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">342 Dup Bytes</text><text x="153" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Ignored safely</text></g>
+<g><polygon points="61,158 153,182 153,197 61,173" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,182 245,158 245,173 153,197" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,134 245,158 153,182 61,158" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">3,579 Out-of-Win</text><text x="153" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Clipped at cap</text></g>
+<g><polygon points="375,96 467,120 467,135 375,111" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,120 559,96 559,111 467,135" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,72 559,96 467,120 375,96" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Reassembler</text><text x="467" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Holds pending gaps</text></g>
+<g><polygon points="375,158 467,182 467,197 375,173" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,182 559,158 559,173 467,197" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,134 559,158 467,182 375,158" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">512B ByteStream</text><text x="467" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Exact 64/64B peak</text></g>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">How Strict Capacity Accounting Prevents Out-of-Order Exhaustion:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill">1</span><span><strong>Deduplication &amp; Clipping:</strong> 342 duplicate bytes are dropped and 3,579 out-of-window bytes are clipped.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>Exact Byte Match:</strong> 512 bytes pass through a 64-byte budget (8.0x ratio) at 64/64 peak.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="sec-2">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>2. 32-Bit Sequence Numbers Must Stay Within Half a Wrap Cycle <span class="limit-badge">boundary_constraint</span></span></h2>
+      <p>TCP squeezes 64-bit stream positions into 32-bit sequence headers. Unwrapping is unambiguous only when in-flight offsets stay strictly below <code>2^31</code> bytes (<code>2,147,483,647</code>) from the receiver checkpoint.</p>
+      <p>In <code>lab02_tcp_receiver_wraparound.py</code>, all <code>39/39</code> wrap/unwrap checks across 3 epochs passed below <code>2^31</code>. Exceeding <code>2^31</code> by 100 bytes caused an exact <code>2^32</code> (<code>4,294,967,296</code>-byte) epoch error (<code>6,443,451,044</code> true vs. <code>2,148,483,748</code> unwrapped), while a <code>128 KiB</code> buffer capped advertised window at <code>65,535</code> bytes (<code>UINT16_MAX</code>).</p>
+      <div class="metric-row">
+        <div class="metric-card teal"><div class="metric-val">39 / 39</div><div class="metric-label">Checks passed below 2^31</div></div>
+        <div class="metric-card"><div class="metric-val">2^31 - 1</div><div class="metric-label">Max unambiguous offset (2.15 GB)</div></div>
+        <div class="metric-card"><div class="metric-val">4.29 GB</div><div class="metric-label">Exact 2^32 epoch error past limit</div></div>
+        <div class="metric-card"><div class="metric-val">65,535 B</div><div class="metric-label">16-bit advertised window cap</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">2.5D Epoch Boundary · lab02_tcp_receiver_wraparound</span>
+          <p class="visual-title">Closest-Epoch Unwrapping Breaks by 2^32 Past the 2^31 Half-Cycle Boundary</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="32-Bit Sequence Wraparound &amp; Window Cap">
+<rect x="0" y="0" width="520" height="240" fill="#fbf8f2"/>
+<text x="260" y="24" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">32-Bit Sequence Wraparound &amp; Window Cap</text>
+<g><polygon points="90,66 220,100 220,118 90,84" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="220,100 350,66 350,84 220,118" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="220,32 350,66 220,100 90,66" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="220" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Offset &lt; 2^31</text><text x="220" y="77" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">39/39 checks unwrap cleanly</text></g>
+<line x1="352" y1="66" x2="373" y2="66" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="385" cy="66" r="10" fill="#9b4019"/>
+<text x="385" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">1</text>
+<g><polygon points="90,111 220,145 220,163 90,129" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="220,145 350,111 350,129 220,163" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="220,77 350,111 220,145 90,111" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="220" y="109" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">Offset &gt; 2^31 + 100</text><text x="220" y="122" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">4,294,967,296B epoch jump</text></g>
+<line x1="352" y1="111" x2="373" y2="111" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="385" cy="111" r="10" fill="#3a2e26"/>
+<text x="385" y="115" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">2</text>
+<g><polygon points="90,156 220,190 220,208 90,174" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="220,190 350,156 350,174 220,208" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="220,122 350,156 220,190 90,156" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="220" y="154" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">16-Bit Window</text><text x="220" y="167" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">128 KiB buffer capped at 65,535B</text></g>
+<line x1="352" y1="156" x2="373" y2="156" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="385" cy="156" r="10" fill="#3a2e26"/>
+<text x="385" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">3</text>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Why Fixed-Width Headers Impose Hard Distance Rules:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill teal">1</span><span><strong>Half-Cycle Rule (&lt; 2^31):</strong> All 39 checks pass when in-flight offsets stay below 2,147,483,647 bytes.</span></li>
+            <li><span class="num-pill">2</span><span><strong>2^32 Epoch Snap:</strong> Crossing 2^31 by 100 bytes flips unwrapping by an entire 4.29 GB epoch.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="sec-3">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>3. Exponential Backoff and Karn&#x27;s Rule Guard Delayed Feedback <span class="limit-badge">feedback_or_delay</span></span></h2>
+      <p>Without explicit drop signals, senders rely on delayed cumulative acknowledgments. In <code>lab03_tcp_sender_retransmission.py</code>, 3 consecutive losses doubled the retransmission timer deterministically (<code>[100, 200, 400, 800]</code> ms), while zero-window probing sent <code>1</code>-byte probes without backoff.</p>
+      <p>During an 80-to-160 ms round-trip delay spike, naive sampling corrupted smoothed RTT (SRTT) to <code>66.46</code> ms (<code>5</code> spurious retransmits), whereas Karn's rule (skipping ambiguous retransmitted samples) held SRTT at <code>98.75</code> ms with <code>3</code> spurious retransmits.</p>
+      <div class="metric-row">
+        <div class="metric-card"><div class="metric-val">100-&gt;800ms</div><div class="metric-label">3-loss exponential timer backoff</div></div>
+        <div class="metric-card"><div class="metric-val">66.46 ms</div><div class="metric-label">Corrupted naive SRTT (5 spurious)</div></div>
+        <div class="metric-card teal"><div class="metric-val">98.75 ms</div><div class="metric-label">Karn&#x27;s rule SRTT (3 spurious)</div></div>
+        <div class="metric-card"><div class="metric-val">1 B</div><div class="metric-label">Zero-window probe (no backoff)</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Inline Curve · lab03_tcp_sender_retransmission</span>
+          <p class="visual-title">Exponential Retransmission Backoff Across Consecutive Losses</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Retransmission Timer (ms) vs. Consecutive Loss Count">
+<rect x="0" y="0" width="640" height="250" fill="#fbf8f2"/>
+<text x="20" y="24" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">Retransmission Timer (ms) vs. Consecutive Loss Count</text>
+<line x1="62" y1="46" x2="62" y2="212" stroke="#8f7d69" stroke-width="1.2"/>
+<line x1="62" y1="212" x2="616" y2="212" stroke="#8f7d69" stroke-width="1.2"/>
+<text x="339" y="242" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Consecutive Losses</text>
+<text x="14" y="129" text-anchor="middle" transform="rotate(-90 14 129)" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Timer (ms)</text>
+<polyline points="62.0,212.0 246.7,188.3 431.3,140.9 616.0,46.0" fill="none" stroke="#9b4019" stroke-width="2.4"/>
+<circle cx="62.0" cy="212.0" r="3.5" fill="#9b4019"/>
+<circle cx="246.7" cy="188.3" r="3.5" fill="#9b4019"/>
+<circle cx="431.3" cy="140.9" r="3.5" fill="#9b4019"/>
+<circle cx="616.0" cy="46.0" r="3.5" fill="#9b4019"/>
+<text x="610.0" y="40.0" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">Exponential Backoff</text>
+<polyline points="62.0,212.0 246.7,212.0 431.3,212.0 616.0,212.0" fill="none" stroke="#54493f" stroke-width="2.4" stroke-dasharray="5,4"/>
+<circle cx="62.0" cy="212.0" r="3.5" fill="#54493f"/>
+<circle cx="246.7" cy="212.0" r="3.5" fill="#54493f"/>
+<circle cx="431.3" cy="212.0" r="3.5" fill="#54493f"/>
+<circle cx="616.0" cy="212.0" r="3.5" fill="#54493f"/>
+<text x="610.0" y="206.0" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#54493f">Zero-Window Probe</text>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Separating Congestion Loss From Receiver Window Fullness:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill teal">1</span><span><strong>Congestion Backoff:</strong> Timers double [100, 200, 400, 800] ms on consecutive drops to relieve queues.</span></li>
+            <li><span class="num-pill">2</span><span><strong>Karn&#x27;s Rule:</strong> Ignoring ambiguous retransmitted RTTs prevents false SRTT collapse (98.75 vs 66.46 ms).</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="sec-4">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>4. Deep Router Buffers Turn Drops Into 15.84x Standing Delay <span class="limit-badge">waiting_or_movement</span></span></h2>
+      <p>Oversized drop-tail FIFO buffers do not raise link speed; under loss-based TCP, they stay completely full and turn excess depth into standing queueing delay (bufferbloat).</p>
+      <p>In <code>lab04_packet_switching_buffers.py</code>, a deep <code>10</code>-pipe-full FIFO hit <code>100.0%</code> utilization at <code>32.15</code> ticks mean delay (matching Little's Law <code>33.87</code>), which is <code>15.84x</code> higher than active queue management (<code>2.03</code> ticks at <code>96.2%</code> utilization), while <code>1</code>-pipe-full sizing hit <code>100.0%</code> utilization at <code>5.51</code> ticks.</p>
+      <div class="metric-row">
+        <div class="metric-card"><div class="metric-val">32.15 ticks</div><div class="metric-label">10-BDP FIFO mean delay (100% util)</div></div>
+        <div class="metric-card teal"><div class="metric-val">5.51 ticks</div><div class="metric-label">1-BDP FIFO delay (100% util)</div></div>
+        <div class="metric-card teal"><div class="metric-val">2.03 ticks</div><div class="metric-label">AQM delay (96.2% util)</div></div>
+        <div class="metric-card"><div class="metric-val">15.84x</div><div class="metric-label">Bufferbloat delay penalty</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Inline Bar Comparison · lab04_packet_switching_buffers</span>
+          <p class="visual-title">Mean Queueing Delay: 10-BDP Drop-Tail vs. 1-BDP vs. Active Queue Management</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 760 206" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mean Packet Delay (Ticks) at Full / Near-Full Link Utilization">
+<rect x="0" y="0" width="760" height="206" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">Mean Packet Delay (Ticks) at Full / Near-Full Link Utilization</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab04_packet_switching_buffers (Little&#x27;s Law check: 33.87 ticks)</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Active Queue Mgmt (96.2% util)</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="22.8" height="24" rx="4" fill="#9b4019"/>
+<text x="250.8" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">2.03 ticks  [1]</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">1-Pipe-Full FIFO (100.0% util)</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="62.0" height="24" rx="4" fill="#9b4019"/>
+<text x="290.0" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">5.51 ticks  [2]</text>
+<text x="208" y="158" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">10-Pipe-Full FIFO (100.0% util)</text>
+<rect x="220" y="142" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="142" width="361.7" height="24" rx="4" fill="#8f7d69"/>
+<text x="589.7" y="158" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">32.15 ticks (15.84x)  [3]</text>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Why Bigger Buffers Hurt Latency Without Adding Bandwidth:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill teal">1</span><span><strong>AQM (2.03 ticks):</strong> Early marking keeps queues shallow while holding 96.2% utilization.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>1-Pipe-Full (5.51 ticks):</strong> Sizing buffers to one bandwidth-delay product hits 100% link speed cleanly.</span></li>
+            <li><span class="num-pill">3</span><span><strong>10-Pipe-Full Bloat (32.15 ticks):</strong> Excess depth adds 15.84x standing delay with zero extra throughput.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="sec-5">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>5. Voluntary AIMD Converges to Fairness Yet Starves Against Defectors <span class="limit-badge teal">incentive_or_proxy_gap</span></span></h2>
+      <p>Without router flow isolation, TCP relies on packet loss as a shared proxy and voluntary backoff. Starting from an <code>80/20</code> split (Jain fairness <code>0.7353</code>), cooperating AIMD flows converge to exact fairness (Jain <code>1.0</code>, <code>[25.0, 25.0]</code>), whereas MIMD stays stuck at <code>0.735294</code> (<code>lab05_congestion_control_aimd_bbr.py</code>).</p>
+      <p>However, when one flow ignores loss backoff, the polite AIMD flow is starved to <code>2.82%</code> of link bandwidth while the cheater captures <code>97.18%</code> (Jain <code>0.529</code>).</p>
+      <div class="metric-row">
+        <div class="metric-card teal"><div class="metric-val">1.000</div><div class="metric-label">AIMD Jain fairness (from 0.7353)</div></div>
+        <div class="metric-card"><div class="metric-val">0.7353</div><div class="metric-label">MIMD stuck fairness</div></div>
+        <div class="metric-card"><div class="metric-val">97.18%</div><div class="metric-label">Uncooperative flow share</div></div>
+        <div class="metric-card"><div class="metric-val">2.82%</div><div class="metric-label">Polite AIMD share vs. cheater</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag teal">Inline Bar Comparison · lab05_congestion_control_aimd_bbr</span>
+          <p class="visual-title">Bandwidth Share Under Cooperating AIMD vs. Uncooperative Flow</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 760 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Link Share (%) After Convergence">
+<rect x="0" y="0" width="760" height="248" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">Link Share (%) After Convergence</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab05_congestion_control_aimd_bbr</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Cooperating AIMD Flow A</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="192.9" height="24" rx="4" fill="#9b4019"/>
+<text x="420.9" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">50.0% (Jain 1.0)</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Cooperating AIMD Flow B</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="192.9" height="24" rx="4" fill="#9b4019"/>
+<text x="420.9" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">50.0% (Jain 1.0)</text>
+<text x="208" y="158" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Polite AIMD vs. Cheater</text>
+<rect x="220" y="142" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="142" width="10.9" height="24" rx="4" fill="#8f7d69"/>
+<text x="238.9" y="158" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">2.82% (Starved)</text>
+<text x="208" y="200" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Uncooperative Cheater</text>
+<rect x="220" y="184" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="184" width="374.8" height="24" rx="4" fill="#8f7d69"/>
+<text x="602.8" y="200" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">97.18% (Jain 0.529)</text>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Why Shared FIFO Queues Reward Defectors:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill teal">1</span><span><strong>Cooperating AIMD:</strong> Additive increase + multiplicative decrease converges from 80/20 to 50/50 (Jain 1.0).</span></li>
+            <li><span class="num-pill">2</span><span><strong>Cheater Starvation:</strong> Ignoring loss lets one flow seize 97.18% of a shared drop-tail queue.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="sec-6">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>6. ARP Soft-State Resolution Bridges Missing Local Link Addresses <span class="limit-badge teal">information</span></span></h2>
+      <p>Global 32-bit IPv4 addresses carry zero bits of information about which 48-bit local hardware card holds the next hop on an Ethernet segment. <code>NetworkInterface</code> learns IP-to-MAC mappings dynamically as expiring soft state.</p>
+      <p>In <code>lab06_arp_network_interface.py</code>, a <code>6</code>-datagram burst to an unknown next hop emitted <code>1</code> ARP broadcast (<code>5</code> throttled by the 5-second rate limit), flushed all <code>6</code> queued frames on reply, expired entries after the <code>30</code>-second TTL, and dropped <code>2</code> unresolvable datagrams after <code>5</code> seconds.</p>
+      <div class="metric-row">
+        <div class="metric-card teal"><div class="metric-val">1 / 6</div><div class="metric-label">ARP requests for 6-packet burst</div></div>
+        <div class="metric-card"><div class="metric-val">6 flushed</div><div class="metric-label">Queued frames sent on reply</div></div>
+        <div class="metric-card"><div class="metric-val">30 s</div><div class="metric-label">Cached MAC entry TTL</div></div>
+        <div class="metric-card"><div class="metric-val">2 dropped</div><div class="metric-label">Unresolvable frames after 5s</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag teal">2.5D Link Resolution · lab06_arp_network_interface</span>
+          <p class="visual-title">Rate-Limited ARP Broadcast, Queue Flush, and 30-Second Soft-State Expiry</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 520 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ARP Soft-State Resolution Lifecycle">
+<rect x="0" y="0" width="520" height="235" fill="#fbf8f2"/>
+<text x="260" y="24" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">ARP Soft-State Resolution Lifecycle</text>
+<g><polygon points="90,66 220,100 220,118 90,84" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="220,100 350,66 350,84 220,118" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="220,32 350,66 220,100 90,66" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="220" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">6-Packet Burst</text><text x="220" y="77" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">1 ARP sent, 5 throttled (5s limit)</text></g>
+<line x1="352" y1="66" x2="373" y2="66" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="385" cy="66" r="10" fill="#9b4019"/>
+<text x="385" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">1</text>
+<g><polygon points="90,109 220,143 220,161 90,127" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="220,143 350,109 350,127 220,161" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="220,75 350,109 220,143 90,109" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="220" y="107" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">ARP Reply</text><text x="220" y="120" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">All 6 queued frames flushed</text></g>
+<line x1="352" y1="109" x2="373" y2="109" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="385" cy="109" r="10" fill="#9b4019"/>
+<text x="385" y="113" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">2</text>
+<g><polygon points="90,152 220,186 220,204 90,170" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="220,186 350,152 350,170 220,204" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="220,118 350,152 220,186 90,152" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="220" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">Cache Hit / TTL</text><text x="220" y="163" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Served from cache; expires at 30s</text></g>
+<line x1="352" y1="152" x2="373" y2="152" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="385" cy="152" r="10" fill="#3a2e26"/>
+<text x="385" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">3</text>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Preventing Broadcast Storms While Keeping Local Maps Fresh:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill teal">1</span><span><strong>5s Rate Limit:</strong> 6 back-to-back datagrams trigger only 1 broadcast, queuing all 6 safely.</span></li>
+            <li><span class="num-pill">2</span><span><strong>30s Soft-State TTL:</strong> Expiring entries adapt to hardware swaps while dropping dead hops at 5s.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="sec-7">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>7. Longest-Prefix Match, TTL, and Path-Vector Policies Bound Global Routing <span class="limit-badge">boundary_constraint</span></span></h2>
+      <p>Routers compress <code>2^32</code> hosts into CIDR prefixes, pick the longest matching prefix, and decrement TTL to kill forwarding loops. In <code>lab07_ip_routing_lpm_bgp.py</code>, LPM selects <code>/19</code> (<code>hs4_19</code>) for <code>143.195.200.5</code> and <code>/18</code> for <code>143.195.130.5</code>, resolves direct subnets to <code>192.168.0.2</code>, and drops <code>TTL=1</code> packets (<code>DROP_TTL</code>).</p>
+      <p>On a link cut, naive distance-vector takes <code>14</code> rounds to count to infinity versus <code>1</code> round with poison-reverse.</p>
+      <div class="metric-row">
+        <div class="metric-card teal"><div class="metric-val">/19 vs /18</div><div class="metric-label">Longest-prefix tie-break</div></div>
+        <div class="metric-card"><div class="metric-val">TTL = 1</div><div class="metric-label">Loop guard drops packet (DROP_TTL)</div></div>
+        <div class="metric-card"><div class="metric-val">14 rounds</div><div class="metric-label">Naive distance-vector count-to-infinity</div></div>
+        <div class="metric-card teal"><div class="metric-val">1 round</div><div class="metric-label">Poison-reverse convergence</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Inline Bar Comparison · lab07_ip_routing_lpm_bgp</span>
+          <p class="visual-title">Link-Cut Convergence Rounds: Naive Distance-Vector vs. Poison-Reverse</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 760 164" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rounds to Converge After Link Cut">
+<rect x="0" y="0" width="760" height="164" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">Rounds to Converge After Link Cut</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab07_ip_routing_lpm_bgp</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Poison-Reverse</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="25.3" height="24" rx="4" fill="#9b4019"/>
+<text x="253.3" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">1 round  [1]</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Naive Distance-Vector</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="354.4" height="24" rx="4" fill="#8f7d69"/>
+<text x="582.4" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">14 rounds (count-to-infinity)  [2]</text>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Stopping Routing Loops and Count-to-Infinity:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill teal">1</span><span><strong>Poison-Reverse (1 round):</strong> Advertising infinite cost back to the next hop eliminates the 14-round loop.</span></li>
+            <li><span class="num-pill">2</span><span><strong>TTL Guard:</strong> Decrementing TTL at every hop guarantees transient loops terminate.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="sec-8">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>8. Cryptographic Keys and RPKI Close Delegated Trust Gaps <span class="limit-badge teal">incentive_or_proxy_gap</span></span></h2>
+      <p>Unkeyed checksums offer zero defense against active tampering, and BGP lacks built-in origin authentication. In <code>lab08_internet_security_trust.py</code>, plaintext checksums suffered a <code>1.0</code> forgery rate versus <code>0.0</code> for TLS AEAD.</p>
+      <p>Yet a rogue Certificate Authority still succeeded in impersonation, and a rogue <code>/24</code> prefix hijacked <code>1.0</code> of target traffic without RPKI versus <code>0.0</code> with RPKI ROA validation.</p>
+      <div class="metric-row">
+        <div class="metric-card teal"><div class="metric-val">1.0 -&gt; 0.0</div><div class="metric-label">Forgery rate: checksum vs. TLS AEAD</div></div>
+        <div class="metric-card teal"><div class="metric-val">1.0 -&gt; 0.0</div><div class="metric-label">BGP hijack: no RPKI vs. RPKI ROA</div></div>
+        <div class="metric-card"><div class="metric-val">Rogue CA</div><div class="metric-label">Still impersonates without pinning</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag teal">2.5D Trust Boundary · lab08_internet_security_trust</span>
+          <p class="visual-title">Unkeyed Checksums &amp; Unauthenticated BGP vs. TLS AEAD &amp; RPKI ROA</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 620 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Active Tampering &amp; Route Hijack Rates">
+<rect x="0" y="0" width="620" height="270" fill="#fbf8f2"/>
+<text x="310" y="22" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">Active Tampering &amp; Route Hijack Rates</text>
+<rect x="16" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#dccfba" stroke-width="1.2"/>
+<text x="153" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#54493f">Unauthenticated Proxies (1.0 fail)</text>
+<rect x="330" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#9b4019" stroke-width="1.4"/>
+<text x="467" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Cryptographic Anchors (0.0 fail)</text>
+<path d="M 296 141 L 322 141" stroke="#211a16" stroke-width="2.2"/>
+<polygon points="326,141 318,136 318,146" fill="#211a16"/>
+<g><polygon points="61,96 153,120 153,135 61,111" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,120 245,96 245,111 153,135" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,72 245,96 153,120 61,96" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">Plain Checksum</text><text x="153" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">1.0 forgery rate</text></g>
+<g><polygon points="61,158 153,182 153,197 61,173" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,182 245,158 245,173 153,197" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,134 245,158 153,182 61,158" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">Plain BGP /24</text><text x="153" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">1.0 hijack rate</text></g>
+<g><polygon points="375,96 467,120 467,135 375,111" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,120 559,96 559,111 467,135" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,72 559,96 467,120 375,96" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">TLS AEAD</text><text x="467" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">0.0 forgery rate</text></g>
+<g><polygon points="375,158 467,182 467,197 375,173" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,182 559,158 559,173 467,197" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,134 559,158 467,182 375,158" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">RPKI ROA</text><text x="467" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">0.0 hijack rate</text></g>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Why Trust Boundaries Must Be Cryptographically Anchored:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill teal">1</span><span><strong>TLS AEAD (0.0 forgery):</strong> Keyed authentication blocks active packet tampering that fools checksums.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>RPKI ROA (0.0 hijack):</strong> Signed origin authorizations block rogue /24 BGP announcements.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-matrix">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16" stroke="#9b4019"/></svg><span>Eight Verified Experiments Across the CS144 Stack</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Experiment</th><th>Mechanism</th><th>Fundamental Limit</th><th>Verified Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>lab01_byte_stream_reassembly</code></td><td>Bounded Reassembly</td><td><code>information</code></td><td><code>512</code>B in <code>64</code>B buffer (<code>8.0x</code>), <code>342</code> dups ignored, <code>64/64</code> peak</td></tr>
+            <tr><td><code>lab02_tcp_receiver_wraparound</code></td><td>32-Bit Wraparound</td><td><code>boundary_constraint</code></td><td><code>39/39</code> below <code>2^31</code>; <code>2^32</code> error past limit; <code>65,535</code>B window cap</td></tr>
+            <tr><td><code>lab03_tcp_sender_retransmission</code></td><td>Retransmission &amp; Karn</td><td><code>feedback_or_delay</code></td><td>Backoff <code>[100,200,400,800]</code> ms; Karn SRTT <code>98.75</code> vs. <code>66.46</code> ms</td></tr>
+            <tr><td><code>lab04_packet_switching_buffers</code></td><td>Bufferbloat vs. AQM</td><td><code>waiting_or_movement</code></td><td>10-BDP <code>32.15</code> ticks (<code>15.84x</code> AQM <code>2.03</code>); 1-BDP <code>5.51</code> ticks</td></tr>
+            <tr><td><code>lab05_congestion_control_aimd_bbr</code></td><td>AIMD Fairness</td><td><code>incentive_or_proxy_gap</code></td><td>AIMD Jain <code>1.0</code> vs. MIMD <code>0.7353</code>; cheater <code>97.18%</code> vs. <code>2.82%</code></td></tr>
+            <tr><td><code>lab06_arp_network_interface</code></td><td>ARP Soft State</td><td><code>information</code></td><td><code>1</code> ARP for <code>6</code> burst; <code>30s</code> TTL; <code>2</code> dropped at <code>5s</code></td></tr>
+            <tr><td><code>lab07_ip_routing_lpm_bgp</code></td><td>LPM, TTL &amp; BGP</td><td><code>boundary_constraint</code></td><td>LPM <code>/19</code> & <code>/18</code>; <code>DROP_TTL</code>; poison-reverse <code>1</code> vs. <code>14</code> rounds</td></tr>
+            <tr><td><code>lab08_internet_security_trust</code></td><td>TLS AEAD &amp; RPKI</td><td><code>incentive_or_proxy_gap</code></td><td>AEAD forgery <code>0.0</code> vs. <code>1.0</code>; RPKI hijack <code>0.0</code> vs. <code>1.0</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="causal-note">
+        <strong>Observable Falsification Boundaries:</strong>
+        <ul style="margin:0.4rem 0 0 1.2rem;padding:0;">
+        <li>If unwrapping worked past <code>2^31</code> without epoch ambiguity, the 32-bit sequence boundary would be falsified.</li>
+        <li>If a 10-pipe-full drop-tail FIFO improved link throughput over 1-pipe-full sizing without inflating delay, the bufferbloat model would be falsified.</li>
+        <li>If unauthenticated BGP or unkeyed checksums resisted active rogue /24 hijacks and tampering, the incentive-proxy boundary would be falsified.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <span>Stanford CS144 · Computer Networking · Grounded in <code>docs/WHITEPAPER.md</code></span>
+      <span>Provenance: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span>
+    </footer>
+  </main>
+</body>
+</html>
