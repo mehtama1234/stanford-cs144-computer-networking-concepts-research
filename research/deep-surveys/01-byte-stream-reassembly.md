@@ -1,6 +1,7 @@
-# Deep Survey: Byte-Stream Abstraction and Bounded Out-of-Order Reassembly
+# End-Host Sequence Positions Turn Unreliable Datagrams Into an Exact Bounded Byte Stream
 
 > **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 1 (Wave 1)** · **Fundamental Limit:** `information`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/check0.txt` (SHA-256 `cd8aaa61773771e8…`, Pages 3–6, 10–11)
 > - `raw-material/auto-ingested/check1.txt` (SHA-256 `25bd175ac8f5506d…`, Pages 1, 4–7)
@@ -10,7 +11,7 @@
 
 ---
 
-## 1. The Abstraction Gap: Best-Effort Datagrams vs. Reliable Byte Streams
+## Why Can End Hosts Build an Exact Ordered Byte Stream Over a Network That Drops, Reorders, and Duplicates Packets?
 
 The Internet does not natively provide reliable, ordered byte streams. As stated in `check0.txt` (Page 6) and `week-1-reliability.txt` (Page 2), the network layer only offers **"best-effort" delivery of Internet datagrams** (short packets up to roughly 1,500 bytes). Under best-effort delivery, any datagram may be:
 

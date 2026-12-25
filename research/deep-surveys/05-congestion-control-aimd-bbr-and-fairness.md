@@ -1,4 +1,7 @@
-# Deep Survey 05: Congestion Control, AIMD, Rate/Delay Probing, and Fairness
+# Decentralized Congestion Control Relies on Imperfect Loss Proxies and Voluntary Backoff
+
+> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 5** · **Fundamental Limit:** `incentive_or_proxy_gap`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources
 - `raw-material/auto-ingested/week-4-why-congestion-control.txt` (CS144 Week 4: *Why congestion control?*)
@@ -9,7 +12,7 @@
 
 ---
 
-## 1. The Core Problem: Flow Control Is Not Congestion Control
+## Why Is Receiver Flow Control Not Enough to Prevent Network Collapse?
 TCP provides a flow-controlled, reliable, bidirectional byte stream (`week-4-why-congestion-control.txt`, p. 2). Flow control only protects the **receiver's buffer** via the receiver-advertised window, which caps the number of outstanding (sent, not yet acknowledged or judged lost) bytes (`week-4-why-congestion-control.txt`, p. 8).
 
 If the receiver advertises a very large window, a sender can inject segments faster than an intermediate bottleneck router can drain them. From the sender's perspective, packets in flight sit in one of three places (`week-4-why-congestion-control.txt`, p. 4; `week-4-what-congestion-control.txt`, p. 3):

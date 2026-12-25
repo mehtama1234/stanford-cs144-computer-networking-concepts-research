@@ -1,4 +1,7 @@
-# Deep Survey 07: IP Routing, Longest-Prefix Match, and the BGP Internet
+# Hierarchical Prefix Matching and Commercial Path-Vector Policies Govern Global Packet Forwarding
+
+> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 7** · **Fundamental Limit:** `boundary_constraint`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources
 - `raw-material/auto-ingested/check6.txt` (CS144 Lab Checkpoint 6: *Building an IP router*)
@@ -8,7 +11,7 @@
 
 ---
 
-## 1. Data Plane vs. Control Plane and the Router Abstraction
+## Why Must Global Routing Separate Fast Local Forwarding From Commercial Policy Exchange?
 An IP router connects multiple `NetworkInterface` ports and forwards arriving IP datagrams from an inbound interface to an outbound interface and next hop (`check6.txt`, pp. 1–2). CS144 cleanly separates:
 - **Forwarding (Data Plane, Checkpoint 6)**: Following an existing routing table for every arriving datagram.
 - **Routing (Control Plane, Lectures & Exams)**: Running distributed protocols—such as Bellman-Ford/RIP, OSPF (IGPs), or BGP—to populate the routing table (`check6.txt`, p. 1).

@@ -1,4 +1,7 @@
-# Deep Survey 06: ARP, the Link Layer, and the Network Interface
+# Expiring Soft-State Address Resolution Bridges Global IP Routing and Single-Hop Ethernet Frames
+
+> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 6** · **Fundamental Limit:** `information`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources
 - `raw-material/auto-ingested/check5.txt` (CS144 Lab Checkpoint 5: *Down the stack — the network interface*)
@@ -7,14 +10,14 @@
 
 ---
 
-## 1. Bridging Two Addressing Worlds
+## Why Must a Host Broadcast Locally Before Any Internet Packet Can Leave the Wire?
 An Internet host or router operates across two distinct addressing layers (`check5.txt`, pp. 1–3):
 - **Internet layer (IP)**: Global 32-bit IPv4 datagrams that travel end-to-end across multiple hops around the world.
 - **Link layer (Ethernet)**: Local Ethernet frames that travel exactly **one hop** over a physical or virtual link (such as `eth0`, `eth1`, `wlan0`, or a Linux TAP device).
 
 CS144 contrasts three encapsulation boundaries (`check5.txt`, pp. 1–3):
-1. **TCP-in-UDP-in-IP** (`UDPSocket`): The OS kernel writes UDP, IP, and Ethernet headers and enforces port/address isolation between applications.
-2. **TCP-in-IP** (Linux `TUN` device): The application constructs full IP datagrams; the kernel resolves next-hop Ethernet addresses and sends Ethernet frames.
+1. **TCP-in-UDP-in-IP** (`UDPSocket`): The operating system core writes UDP, IP, and Ethernet headers and enforces port/address isolation between applications.
+2. **TCP-in-IP** (Linux `TUN` device): The application constructs full IP datagrams; the operating system core resolves next-hop Ethernet addresses and sends Ethernet frames.
 3. **TCP-in-IP-in-Ethernet** (Linux `TAP` device): The application itself implements the **NetworkInterface**, translating outbound IP datagrams into raw Ethernet frames and parsing inbound Ethernet frames back into IP datagrams.
 
 Crucially, the exact same `NetworkInterface` abstraction sits at the bottom of a host's TCP/IP stack (underneath `TCPConnection`) AND inside every port of an IP router (`check5.txt`, Figure 1, p. 2).

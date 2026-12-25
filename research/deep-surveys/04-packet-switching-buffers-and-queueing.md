@@ -1,6 +1,7 @@
-# Deep Survey: Packet Switching, Router Buffers, Queueing Delay, and Scheduling
+# Oversized Router Buffers Convert Packet Drops Into Standing Queueing Delay Without Raising Link Rate
 
 > **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 4 (Wave 1)** · **Fundamental Limit:** `waiting_or_movement`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/week-3-packet-switching-a.txt` (SHA-256 `b97fb8893c955338…`, Pages 1–58)
 > - `raw-material/auto-ingested/21fa-midterm-ans.txt` (SHA-256 `726683283316e318…`, Pages 9–15)
@@ -8,7 +9,7 @@
 
 ---
 
-## 1. End-to-End Delay Decomposition (`week-3-packet-switching-a.txt`, Pages 3–8)
+## Why Does Making a Drop-Tail Router Buffer Deeper Inflate Latency Without Increasing Throughput?
 
 In a store-and-forward packet-switched network, a packet of length $p$ bits crossing links $i = 1, \dots, H$ (each with length $l_i$, propagation speed $c_i$, link rate $r_i$, and queueing delay $Q_i(t)$ at switch $i$) experiences total one-way end-to-end delay (`week-3-packet-switching-a.txt`, Page 8; `21fa-midterm-ans.txt`, Pages 12–13):
 

@@ -1,4 +1,7 @@
-# Deep Survey 08: Internet Security, TLS, and Trust Boundaries
+# Internet Security Fails Where Delegated Trust Proxies Diverge From User Incentives
+
+> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 8** · **Fundamental Limit:** `incentive_or_proxy_gap`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources
 - `raw-material/auto-ingested/winstein-bad-attitude-guide-8april2016.txt` (Keith Winstein: *The Bad-Attitude Guide to Computer Security*)
@@ -8,7 +11,7 @@
 
 ---
 
-## 1. Accidental Errors vs. Malicious Adversaries: Checksums vs. MAC/AEAD
+## Why Do Unkeyed Checksums, Browser Trust Roots, and Unauthenticated Routes Break Under Active Attack?
 Standard Internet headers (IP, UDP, TCP) include checksums, but checksums provide **zero protection against an active attacker** (`sp23-final-ans.txt`, Q2, p. 3). An adversary on the network path can alter the payload and recompute a matching checksum (or craft modifications that leave the checksum unchanged).
 
 To preserve integrity against intentional tampering, protocols use a **Message Authentication Code (MAC)** or an **Authenticated Encryption with Associated Data (AEAD)** cipher—such as AES-OCB in Mosh (`winstein-bad-attitude-guide-8april2016.txt`, p. 6)—which relies on a **shared secret session key** known only to the sender and receiver (`sp23-final-ans.txt`, Q2, p. 3). Without that secret key, an on-path attacker cannot forge a valid authentication tag for a modified payload.

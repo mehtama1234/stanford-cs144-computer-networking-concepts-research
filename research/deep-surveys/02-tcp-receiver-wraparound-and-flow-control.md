@@ -1,6 +1,7 @@
-# Deep Survey: TCP Receiver, 32-Bit Sequence Wraparound, and Flow Control
+# Fixed-Width 32-Bit Sequence Headers Force Unwrapping Within Half a Wrap Cycle
 
 > **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 2 (Wave 1)** · **Fundamental Limit:** `boundary_constraint`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/check2.txt` (SHA-256 `2de9a21b29b903d7…`, Pages 1–7)
 > - `raw-material/auto-ingested/week-2-tcp.txt` (SHA-256 `b27c045555968b1e…`, Pages 7–8)
@@ -8,7 +9,7 @@
 
 ---
 
-## 1. The Header Boundary Problem: Fitting Unbounded Streams into 32 Bits
+## Why Does Fitting Unbounded Byte Streams Into 32-Bit Headers Impose a Hard Distance Limit?
 
 In `check1.txt`, the `Reassembler` indexes every byte with a 64-bit unsigned integer (`uint64_t`) starting at `0`. At 100 Gbit/s, a 64-bit counter takes nearly 50 years to overflow (`check2.txt`, Page 3 footnote 1). However, TCP headers have a strict fixed-width **32-bit sequence number (`seqno`)** field (`check2.txt`, Page 3). At 100 Gbit/s, $2^{32}$ bytes (4 GiB) wraps around in **about one-third of a second** (`check2.txt`, Page 3 footnote 1).
 

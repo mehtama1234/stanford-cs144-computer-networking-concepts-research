@@ -1,6 +1,7 @@
-# Deep Survey: TCP Sender, Retransmission Timers, Exponential Backoff, and RTT Feedback
+# Delayed Acknowledgments Force Retransmission Timers to Balance Stall Time Against Congestion Collapse
 
 > **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 3 (Wave 1)** · **Fundamental Limit:** `feedback_or_delay`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/check3.txt` (SHA-256 `0378f526663139b3…`, Pages 1–9)
 > - `raw-material/auto-ingested/check4.txt` (SHA-256 `d9586f708aba5707…`, Pages 1–3)
@@ -9,7 +10,7 @@
 
 ---
 
-## 1. The Sender's Core Problem: Detecting Loss Across Delayed Feedback
+## Why Can a Sender Never Immediately Tell a Dropped Packet From a Delayed One?
 
 A `TCPSender` reads bytes from an outbound `ByteStream`, slices them into segments up to `TCPConfig::MAX_PAYLOAD_SIZE` (~1,460 bytes), and transmits them into an unreliable datagram network (`check3.txt`, Pages 2, 5). Because the network gives **no explicit notification** when a packet is dropped, the sender must rely entirely on delayed cumulative acknowledgments (`ackno`) and receiver window advertisements (`window_size`) returning from the peer (`week-2-tcp.txt`, Pages 3–4; `check3.txt`, Page 2).
 
