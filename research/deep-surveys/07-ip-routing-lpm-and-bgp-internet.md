@@ -64,7 +64,7 @@ As `routing-intro.txt` (p. 18) puts it: *"Internet routing is only incidentally 
 
 ## 5. Fundamental Limit: Administrative & Topological Boundaries (`boundary_constraint`)
 IP routing and BGP bottom out in the **`boundary_constraint`** limit:
-- **Forwarding-table scalability boundary**: Routers cannot store a flat entry for every one of `2^32` IPv4 hosts; hierarchical CIDR prefix aggregation and Longest-Prefix Match compress global reachability into prefix rules while allowing specific subnetwork exceptions, and TTL bounds packet lifetime across loops.
+- **Forwarding-table scale-out growth boundary**: Routers cannot store a flat entry for every one of `2^32` IPv4 hosts; hierarchical CIDR prefix aggregation and Longest-Prefix Match compress global reachability into prefix rules while allowing specific subnetwork exceptions, and TTL bounds packet lifetime across loops.
 - **Administrative & economic boundary**: Because the Internet is partitioned across thousands of self-interested ASes with no central authority, routing cannot simply optimize global shortest paths. BGP's path-vector advertisements and import/export filters exist specifically to enforce commercial valley-free boundaries (transit vs. peering) across independent administrative domains.
 
 ---

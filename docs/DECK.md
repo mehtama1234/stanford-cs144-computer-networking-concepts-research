@@ -2,7 +2,7 @@
 
 `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
-**Grounded Sources:** `research/deep-surveys/01`–`08` and deterministic Python simulations across byte-stream reassembly, TCP wraparound, RTT feedback, bufferbloat, AIMD/BBR, ARP, IP/BGP, and TLS.
+**Grounded Sources:** `research/deep-surveys/01`–`08` and deterministic Python simulations across byte-stream reassembly, TCP wraparound, round-trip delay feedback, bufferbloat, AIMD/BBR, ARP, IP/BGP, and TLS.
 
 ---
 
@@ -30,14 +30,14 @@
 ## Slide 4 — Why Do Retransmission Timers Double on Loss and Skip Ambiguous RTTs? (`03` / `lab03`)
 
 - **Mechanism:** Without explicit drop signals, senders rely on delayed ACKs, exponential backoff, zero-window probes, and Karn's rule.
-- **Verified Signal (`feedback_or_delay`):** RTO doubled `[100, 200, 400, 800]` ms on 3 losses; 1-byte zero-window probes did not back off; Karn's rule held SRTT at `98.75` ms vs. naive `66.46` ms.
+- **Verified Signal (`feedback_or_delay`):** resend timer doubled `[100, 200, 400, 800]` ms on 3 losses; 1-byte zero-window probes did not back off; Karn's rule held SRTT at `98.75` ms vs. naive `66.46` ms.
 
 ---
 
 ## Slide 5 — Why Do Deep Router Buffers Inflate Latency Without Raising Throughput? (`04` / `lab04`)
 
 - **Mechanism:** Oversized drop-tail FIFOs fill completely under loss-based TCP, turning excess buffer depth into standing queueing delay.
-- **Verified Signal (`waiting_or_movement`):** `10`-BDP FIFO hit `100.0%` utilization at `32.15` ticks delay (`15.84x` AQM's `2.03` ticks at `96.2%` utilization), matching Little's Law (`33.87` ticks).
+- **Verified Signal (`waiting_or_movement`):** `10`-pipe-full size FIFO hit `100.0%` utilization at `32.15` ticks delay (`15.84x` AQM's `2.03` ticks at `96.2%` utilization), matching Little's Law (`33.87` ticks).
 
 ---
 

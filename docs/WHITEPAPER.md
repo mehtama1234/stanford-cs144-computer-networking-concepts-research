@@ -34,8 +34,8 @@ Across Stanford CS144, building a working Internet stack from raw frames up to e
 
 **Why do retransmission timers double on loss while oversized router buffers inflate latency?**
 
-- **RTT ambiguity and exponential backoff (`03-tcp-sender-retransmission-and-rtt-feedback.md`, `lab03`):** Without explicit drop signals, senders rely on delayed cumulative acknowledgments. In `lab03_tcp_sender_retransmission.py`, 3 consecutive losses doubled RTO deterministically (`[100, 200, 400, 800]` ms), while zero-window probing sent `1`-byte probes without backoff. During an 80-to-160 ms RTT spike, naive RTT sampling corrupted SRTT to `66.46` ms (`5` spurious retransmits) versus Karn's rule (`3` spurious retransmits, SRTT `98.75` ms).
-- **Bufferbloat vs. 1-BDP sizing (`04-packet-switching-buffers-and-queueing.md`, `lab04`):** Deep drop-tail FIFO buffers do not raise link speed; they turn drops into standing waiting time. In `lab04_packet_switching_buffers.py`, a deep `10`-BDP FIFO achieved `100.0%` utilization at `32.15` ticks mean delay (matching Little's Law `33.87`), which is `15.84x` higher than active queue management (`2.03` ticks at `96.2%` utilization), while `1`-BDP sizing hit `100.0%` utilization at `5.51` ticks.
+- **round-trip delay ambiguity and exponential backoff (`03-tcp-sender-retransmission-and-round-trip delay-feedback.md`, `lab03`):** Without explicit drop signals, senders rely on delayed cumulative acknowledgments. In `lab03_tcp_sender_retransmission.py`, 3 consecutive losses doubled resend timer deterministically (`[100, 200, 400, 800]` ms), while zero-window probing sent `1`-byte probes without backoff. During an 80-to-160 ms round-trip delay spike, naive round-trip delay sampling corrupted SRTT to `66.46` ms (`5` spurious retransmits) versus Karn's rule (`3` spurious retransmits, SRTT `98.75` ms).
+- **Bufferbloat vs. 1-pipe-full size sizing (`04-packet-switching-buffers-and-queueing.md`, `lab04`):** Deep drop-tail FIFO buffers do not raise link speed; they turn drops into standing waiting time. In `lab04_packet_switching_buffers.py`, a deep `10`-pipe-full size FIFO achieved `100.0%` utilization at `32.15` ticks mean delay (matching Little's Law `33.87`), which is `15.84x` higher than active queue management (`2.03` ticks at `96.2%` utilization), while `1`-pipe-full size sizing hit `100.0%` utilization at `5.51` ticks.
 
 ---
 
@@ -54,8 +54,8 @@ Across Stanford CS144, building a working Internet stack from raw frames up to e
 | --- | --- | --- |
 | `01` Reassembly | `information` | `512`B stream through `64`B buffer (`8.0x`), `342` dups ignored, `64/64` peak |
 | `02` Wraparound | `boundary_constraint` | `39/39` safe unwrap checks; `2^32` (`4,294,967,296`B) error past `2^31`; cap `65535` |
-| `03` Retransmission | `feedback_or_delay` | RTO `[100, 200, 400, 800]` ms; Karn SRTT `98.75` ms vs. naive `66.46` ms |
-| `04` Buffers | `waiting_or_movement` | `10`-BDP delay `32.15` ticks (`15.84x` AQM `2.03` ticks); `1`-BDP `5.51` ticks |
+| `03` Retransmission | `feedback_or_delay` | resend timer `[100, 200, 400, 800]` ms; Karn SRTT `98.75` ms vs. naive `66.46` ms |
+| `04` Buffers | `waiting_or_movement` | `10`-pipe-full size delay `32.15` ticks (`15.84x` AQM `2.03` ticks); `1`-pipe-full size `5.51` ticks |
 | `05` Congestion | `incentive_or_proxy_gap` | AIMD Jain `1.0` vs. MIMD `0.7353`; cheater takes `97.18%` vs. `2.82%` polite |
 | `06` ARP & Link | `information` | `1` ARP for `6` bursts (`5` throttled); `30s` TTL expiry; `2` dropped at `5s` |
 | `07` IP & BGP | `boundary_constraint` | LPM `/19` & `/18`; `DROP_TTL` at `TTL=1`; poison-reverse `1` round vs. `14` |

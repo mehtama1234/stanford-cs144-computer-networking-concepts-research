@@ -31,15 +31,15 @@ To protect the network, TCP adds a second window maintained by the sender: the *
 
 Using a window rather than an open-loop sending rate gives TCP **self-clocking**: a new byte can be sent only when a previous byte is acknowledged (or judged lost). Even a 1% error in an open-loop sending rate causes unbounded queue growth or underutilization, whereas a window naturally paces transmissions to the bottleneck's ACK return rate (`week-4-what-congestion-control.txt`, p. 5).
 
-The ideal number of outstanding bytes is the **Bandwidth-Delay Product (BDP)** (`week-4-what-congestion-control.txt`, pp. 6–7):
+The ideal number of outstanding bytes is the **Bandwidth-Delay Product (pipe-full size)** (`week-4-what-congestion-control.txt`, pp. 6–7):
 - Example from CS144: `(5 Mbit/s) × (100 ms) = 62.5 kilobytes`.
-- At `cwnd = BDP`, a single flow keeps the bottleneck link 100% busy with **zero bytes queued** in the router.
-- With `N` flows sharing a bottleneck, each flow's ideal window is `BDP / N`.
-- The "no loss" window is anything strictly less than `BDP + max_queue_size`.
+- At `cwnd = pipe-full size`, a single flow keeps the bottleneck link 100% busy with **zero bytes queued** in the router.
+- With `N` flows sharing a bottleneck, each flow's ideal window is `pipe-full size / N`.
+- The "no loss" window is anything strictly less than `pipe-full size + max_queue_size`.
 
 However, an end-host TCP sender is **not omniscient** at runtime (`week-4-what-congestion-control.txt`, p. 8; `week-4-how-congestion-control.txt`, p. 4). It does not know:
 1. The bottleneck link rate.
-2. The minimum RTT without queueing.
+2. The minimum round-trip delay without queueing.
 3. The number of other flows currently contending for the same bottleneck.
 
 ---
@@ -64,10 +64,10 @@ Because senders cannot directly read router state, classical TCP uses **packet l
 
 1. **Slow-Start (startup phase)**:
    - Start small (`cwnd = 3` segments) because starting at the full receiver window risks immediate collapse, while linear growth from 3 segments is too slow.
-   - On each byte acknowledged: `cwnd++` (exponential growth: doubles every RTT).
+   - On each byte acknowledged: `cwnd++` (exponential growth: doubles every round-trip delay).
    - On the first inferred loss, cut `cwnd` in half and transition to AIMD.
 2. **Additive Increase, Multiplicative Decrease (AIMD)**:
-   - **Additive Increase (`AI = +1` segment/RTT)**: On each byte acknowledged, `cwnd += segment_size / cwnd`.
+   - **Additive Increase (`AI = +1` segment/round-trip delay)**: On each byte acknowledged, `cwnd += segment_size / cwnd`.
    - **Multiplicative Decrease (`MD = /2`)**: On inferred loss (either timeout or several later-sent segments acknowledged), halve `cwnd`.
 
 Why does AIMD converge to fairness between two competing flows sharing a bottleneck? Adding the same fixed amount (`+1`) moves both flows along a 45-degree line toward higher utilization, while halving (`× 0.5`) pulls them straight toward the origin, shrinking the absolute gap between the larger flow and the smaller flow on every congestion epoch. By contrast, Multiplicative Increase / Multiplicative Decrease (MIMD) preserves the ratio between flows and never converges to equal shares.
@@ -78,9 +78,9 @@ Why does AIMD converge to fairness between two competing flows sharing a bottlen
 Congestion control bottoms out in the **`incentive_or_proxy_gap`** limit for two tightly coupled reasons grounded in CS144:
 
 1. **Proxy Gap (Loss vs. Actual Congestion)**:
-   - Loss-based AIMD only learns that the link is full *after* it has already filled the router's buffer to overflow (`BDP + max_queue_size`), inflating queueing delay.
+   - Loss-based AIMD only learns that the link is full *after* it has already filled the router's buffer to overflow (`pipe-full size + max_queue_size`), inflating queueing delay.
    - If a link drops packets due to wireless noise rather than congestion, loss-based TCP falsely halves `cwnd`.
-   - Modern rate/delay-based designs (such as BBR, which estimates bottleneck bandwidth and minimum propagation RTT rather than waiting for buffer overflow) attempt to operate closer to the BDP point where `power = throughput / delay` is maximized, yet still face partial observability when sharing queues with loss-based flows.
+   - Modern rate/delay-based designs (such as BBR, which estimates bottleneck bandwidth and minimum propagation round-trip delay rather than waiting for buffer overflow) attempt to operate closer to the pipe-full size point where `power = throughput / delay` is maximized, yet still face partial observability when sharing queues with loss-based flows.
 2. **Incentive Gap (Voluntary End-Host Compliance)**:
    - Because standard FIFO routers do not isolate flows, AIMD fairness depends on **voluntary cooperation** by senders.
    - As `sp23-final-ans.txt` (Q3c, Q5a) explains, UDP does not enforce congestion control at the transport layer; applications choose their own scheme (QUIC uses TCP-like schemes, BitTorrent uses gentler schemes, real-time video uses custom schemes), and tunneling UDP inside TCP forces UDP to become TCP-friendly by subjecting it to `cwnd`.

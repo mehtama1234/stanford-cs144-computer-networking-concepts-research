@@ -15,10 +15,10 @@
 A `TCPSender` reads bytes from an outbound `ByteStream`, slices them into segments up to `TCPConfig::MAX_PAYLOAD_SIZE` (~1,460 bytes), and transmits them into an unreliable datagram network (`check3.txt`, Pages 2, 5). Because the network gives **no explicit notification** when a packet is dropped, the sender must rely entirely on delayed cumulative acknowledgments (`ackno`) and receiver window advertisements (`window_size`) returning from the peer (`week-2-tcp.txt`, Pages 3–4; `check3.txt`, Page 2).
 
 This creates an inherent **feedback-and-delay dilemma** (`check3.txt`, Page 3):
-- **Wait too short (RTO too small):** The sender falsely declares a delayed packet lost and retransmits it prematurely, wasting link capacity and worsening congestion.
-- **Wait too long (RTO too large):** A genuinely lost segment stalls the receiver's in-order `Reassembler` for the entire timeout duration, delaying byte delivery to the application.
+- **Wait too short (resend timer too small):** The sender falsely declares a delayed packet lost and retransmits it prematurely, wasting link capacity and worsening congestion.
+- **Wait too long (resend timer too large):** A genuinely lost segment stalls the receiver's in-order `Reassembler` for the entire timeout duration, delaying byte delivery to the application.
 
-Real Internet paths make this dilemma sharp: as `check4.txt` (Pages 2–3) demonstrates via hour-long ICMP ping traces (`ping -D -n -i 0.2`), real paths exhibit both **bursty packet loss** (positive loss autocorrelation at lags $k \in [-10, 10]$) and **time-correlated RTT variation** (wide gap between `MinRTT` and `MaxRTT`, visible in RTT CDFs and lag-1 scatter plots).
+Real Internet paths make this dilemma sharp: as `check4.txt` (Pages 2–3) demonstrates via hour-long ICMP ping traces (`ping -D -n -i 0.2`), real paths exhibit both **bursty packet loss** (positive loss autocorrelation at lags $k \in [-10, 10]$) and **time-correlated round-trip delay variation** (wide gap between `MinRTT` and `MaxRTT`, visible in round-trip delay CDFs and lag-1 scatter plots).
 
 ---
 
@@ -38,28 +38,28 @@ The `TCPSender` maintains an **outstanding queue** of segments that have been tr
 
 Based on simplified RFC 6298 recommendations 5.1–5.6 (`check3.txt`, Page 3 footnote 2), CS144's `TCPSender` advances time purely through `tick(ms_since_last_tick, transmit)` (never OS wall-clock calls) to remain deterministic and testable:
 
-1. **Timer start:** Whenever a segment with nonzero sequence length is sent and the retransmission timer is not running, start it to expire after the current `RTO` milliseconds.
+1. **Timer start:** Whenever a segment with nonzero sequence length is sent and the retransmission timer is not running, start it to expire after the current `resend timer` milliseconds.
 2. **Timer stop:** When all outstanding segments are acknowledged (`sequence_numbers_in_flight() == 0`), stop the timer.
-3. **Timer expiration (`elapsed >= RTO`):**
+3. **Timer expiration (`elapsed >= resend timer`):**
    - Retransmit the **earliest** (lowest sequence number) outstanding segment.
    - **If `window_size > 0`:**
      - Increment `consecutive_retransmissions`.
-     - **Double `RTO`** (`RTO *= 2`, so after $k$ consecutive timeouts $\text{RTO}_k = 2^k \cdot \text{initial\_RTO}$). This **exponential backoff** prevents the sender from flooding a congested or broken path (`check3.txt`, Page 4).
-   - **If `window_size == 0`:** Do **not** double `RTO` and do **not** increment `consecutive_retransmissions` (the receiver is simply full, not experiencing network congestion).
-   - Restart the timer for the (possibly doubled) `RTO`.
+     - **Double `resend timer`** (`resend timer *= 2`, so after $k$ consecutive timeouts $\text{resend timer}_k = 2^k \cdot \text{initial\_RTO}$). This **exponential backoff** prevents the sender from flooding a congested or broken path (`check3.txt`, Page 4).
+   - **If `window_size == 0`:** Do **not** double `resend timer` and do **not** increment `consecutive_retransmissions` (the receiver is simply full, not experiencing network congestion).
+   - Restart the timer for the (possibly doubled) `resend timer`.
 4. **New data acknowledged (`receive(msg)` with strictly larger `ackno`):**
    - Remove all outstanding segments whose entire sequence range is `< ackno`.
-   - Reset `RTO = initial_RTO_ms`.
+   - Reset `resend timer = initial_RTO_ms`.
    - Reset `consecutive_retransmissions = 0`.
-   - If any outstanding segments remain, restart the timer for `RTO`; otherwise stop it.
+   - If any outstanding segments remain, restart the timer for `resend timer`; otherwise stop it.
 
 ---
 
-## 4. RTT Estimation Ambiguity (Karn's Algorithm) and Connection Teardown
+## 4. round-trip delay Estimation Ambiguity (Karn's Algorithm) and Connection Teardown
 
-In full RFC 6298 TCP (referenced in `check3.txt`, Page 3 footnote 2), senders dynamically update `RTO` from measured RTT samples. However, when a segment is **retransmitted** and an ACK later arrives for it, the sender faces **retransmission ambiguity (Karn's problem)**: it cannot tell whether the ACK was triggered by the *original* transmission (meaning true RTT is long) or the *retransmission* (meaning true RTT is short).
-- Sampling RTT from retransmitted segments corrupts the RTT estimate—either underestimating RTT (causing spurious retransmission storms) or overestimating it.
-- **Karn's rule** resolves this by refusing to take RTT samples from retransmitted segments and keeping the backed-off `RTO` until an unambiguous ACK for a non-retransmitted segment arrives.
+In full RFC 6298 TCP (referenced in `check3.txt`, Page 3 footnote 2), senders dynamically update `resend timer` from measured round-trip delay samples. However, when a segment is **retransmitted** and an ACK later arrives for it, the sender faces **retransmission ambiguity (Karn's problem)**: it cannot tell whether the ACK was triggered by the *original* transmission (meaning true round-trip delay is long) or the *retransmission* (meaning true round-trip delay is short).
+- Sampling round-trip delay from retransmitted segments corrupts the round-trip delay estimate—either underestimating round-trip delay (causing spurious retransmission storms) or overestimating it.
+- **Karn's rule** resolves this by refusing to take round-trip delay samples from retransmitted segments and keeping the backed-off `resend timer` until an unambiguous ACK for a non-retransmitted segment arrives.
 
 Additionally, `check3.txt` (Pages 8–9) highlights the **Two Generals' Problem** at connection teardown: when both directions send `FIN`, the last ACK can be lost, so the peer that closes first must **linger** (`TIME_WAIT` / `wait_until_closed()`) before releasing port reservations.
 
@@ -68,8 +68,8 @@ Additionally, `check3.txt` (Pages 8–9) highlights the **Two Generals' Problem*
 ## 5. Why This Bottoms Out in the `feedback_or_delay` Limit
 
 Every `TCPSender` mechanism is a direct consequence of **delayed, lossy feedback**:
-- Because feedback takes at least one `RTT` and can itself be dropped or delayed, the sender cannot instantly distinguish a **dropped packet** from a **temporarily delayed packet**.
-- Exponential backoff ($2^k \cdot \text{RTO}_0$) trades slower recovery during severe loss bursts for protection against congestion collapse when feedback disappears.
+- Because feedback takes at least one `round-trip delay` and can itself be dropped or delayed, the sender cannot instantly distinguish a **dropped packet** from a **temporarily delayed packet**.
+- Exponential backoff ($2^k \cdot \text{resend timer}_0$) trades slower recovery during severe loss bursts for protection against congestion collapse when feedback disappears.
 - Zero-window probing actively solicits feedback when passive waiting would deadlock forever.
 
 ---
@@ -77,4 +77,4 @@ Every `TCPSender` mechanism is a direct consequence of **delayed, lossy feedback
 ## 6. Evidence Boundaries & Scope Limits
 - CS144's Checkpoint 3 uses a simplified fixed `initial_RTO_ms` with exponential backoff rather than full RFC 6298 SRTT/RTTVAR estimation (`check3.txt`, Page 3 footnote 2).
 - `TCPSender` in Checkpoint 3 implements flow control (respecting receiver `window_size`) and ARQ retransmission, but does **not** yet implement congestion control (`cwnd` / AIMD) or Fast Retransmit on 3 duplicate ACKs.
-- `check4.txt` empirically measures RTT and loss on real paths using ICMP `ping`, which may experience different router queueing or rate-limiting than TCP data packets.
+- `check4.txt` empirically measures round-trip delay and loss on real paths using ICMP `ping`, which may experience different router queueing or rate-limiting than TCP data packets.

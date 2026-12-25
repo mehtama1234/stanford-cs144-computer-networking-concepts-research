@@ -12,7 +12,7 @@
 
 ## Why Must a Host Broadcast Locally Before Any Internet Packet Can Leave the Wire?
 An Internet host or router operates across two distinct addressing layers (`check5.txt`, pp. 1–3):
-- **Internet layer (IP)**: Global 32-bit IPv4 datagrams that travel end-to-end across multiple hops around the world.
+- **Internet layer (IP)**: Global 32-bit IPv4 datagrams that travel sender-to-receiver across multiple hops around the world.
 - **Link layer (Ethernet)**: Local Ethernet frames that travel exactly **one hop** over a physical or virtual link (such as `eth0`, `eth1`, `wlan0`, or a Linux TAP device).
 
 CS144 contrasts three encapsulation boundaries (`check5.txt`, pp. 1–3):
