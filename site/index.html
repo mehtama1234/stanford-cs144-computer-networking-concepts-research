@@ -4,9 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Signal Desk Studio — Stanford CS144 Computer Networking</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
   <style>
 :root {
   --ink: #1d1815;
@@ -16,7 +13,7 @@
   --rust: #c8522a;
   --rust-dark: #933818;
   --rust-soft: #f7e6de;
-  --green: #456657;
+  --green: #54493f;
   --green-soft: #e6efea;
   --rule: #c9c0b1;
   --rule-strong: #8f7d69;
@@ -26,10 +23,10 @@
   --peach: #e3b98f;
   --peach-soft: #f5e6d3;
 
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-cond: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-cond: 'Fraunces', 'Arial Narrow', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --radius: 6px;
   --radius-sm: 4px;
@@ -641,7 +638,7 @@ button { cursor: pointer; }
 
 .callout-green {
   background: var(--green-soft);
-  border-color: #b7cfc3;
+  border-color: #dccfba;
   border-left-color: var(--green);
 }
 
@@ -1363,6 +1360,15 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
   table { min-width: 0; font-size: 9pt; }
 }
 </style>
+<style id="s2s-house-kit">
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400;font-display:swap;src:url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:400;font-display:swap;src:url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400;font-display:swap;src:url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 600;font-display:swap;src:url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500 600;font-display:swap;src:url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2')}
+:root{--s2s-page:#f4ede1;--s2s-paper:#fbf8f2;--s2s-sand:#ece4d5;--s2s-line:#dccfba;--s2s-ink:#211a16;--s2s-muted:#54493f;--s2s-espresso:#3a2e26;--s2s-peach:#e3b98f;--s2s-rust:#9b4019;--s2s-serif:'Fraunces',Georgia,serif;--s2s-sans:'Inter Tight',system-ui,sans-serif;--s2s-mono:'JetBrains Mono',ui-monospace,monospace;}
+</style>
 </head>
 <body>
   <header class="masthead">
@@ -1501,7 +1507,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
           <div class="toy-panel">
             <div class="gauge-wrap">
               <svg viewBox="0 0 220 122" width="240" height="132" role="img" aria-label="TCP Bufferbloat and AIMD Falsifier Gauge">
-                <path d="M 22 105 A 88 88 0 0 1 82 22" fill="none" stroke="#456657" stroke-width="14" stroke-linecap="round" />
+                <path d="M 22 105 A 88 88 0 0 1 82 22" fill="none" stroke="#54493f" stroke-width="14" stroke-linecap="round" />
                 <path d="M 86 21 A 88 88 0 0 1 138 22" fill="none" stroke="#e3b98f" stroke-width="14" />
                 <path d="M 142 23 A 88 88 0 0 1 198 105" fill="none" stroke="#c8522a" stroke-width="14" stroke-linecap="round" />
                 <g data-gauge-needle transform="rotate(-30 110 105)">
@@ -1515,7 +1521,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
               <div style="width:100%;">
                 <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;">
                   <span>Window &amp; Queue Dynamics (90 RTTs)</span>
-                  <span><strong style="color:#456657;">— Polite AIMD</strong> · <strong style="color:#c8522a;">— Competing Flow</strong> · -- Queue</span>
+                  <span><strong style="color:#54493f;">— Polite AIMD</strong> · <strong style="color:#c8522a;">— Competing Flow</strong> · -- Queue</span>
                 </div>
                 <svg data-trace-svg viewBox="0 0 420 136" width="100%" height="136" style="background:var(--paper);border:1px solid var(--rule);border-radius:4px;"></svg>
               </div>
@@ -1595,7 +1601,19 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
         <div class="nlm-grid" id="nlmGrid"></div>
       </div>
     </section>
-  </main>
+  
+<section id="s2s-isometric-kit" style="max-width:1120px;margin:28px auto;padding:22px 24px;background:#f4ede1;border:1.5px solid #dccfba;border-radius:10px;color:#211a16;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#9b4019;font-weight:600;margin-bottom:4px;">Sense-to-Silicon House Kit · 2.5D Architecture</div>
+  <h2 style="font-family:'Fraunces',Georgia,serif;font-size:24px;line-height:1.2;margin:0 0 6px;color:#3a2e26;font-weight:400;">Packet Switching & Congestion Control</h2>
+  <p style="font-family:'Inter Tight',system-ui,sans-serif;font-size:14.5px;color:#54493f;margin:0 0 16px;">2.5D Isometric Network Path & Queue-Delay Chart</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:stretch;">
+    <div><svg viewBox="0 0 580 185" width="100%" role="img" aria-label="Packet Switching & Congestion Control 2.5D isometric architecture" style="display:block;max-width:100%;height:auto"><rect x="2" y="2" width="576" height="181" rx="8" fill="#fbf8f2" stroke="#dccfba" stroke-width="1.2"/><g class="s2s-iso-node"><ellipse cx="65" cy="159" rx="40" ry="12" fill="rgba(58,46,38,0.10)"/><polygon points="23,91 65,113 65,153 23,131" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="65,113 107,91 107,131 65,153" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="65,69 107,91 65,113 23,91" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><rect x="29" y="43" width="72" height="18" rx="4" fill="#3a2e26"/><text x="65" y="56" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fbf8f2" font-weight="500">Sender</text><text x="65" y="173" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#211a16" font-weight="600">cwnd AIMD</text></g><line x1="111" y1="111" x2="169" y2="111" stroke="#211a16" stroke-width="1.6" stroke-dasharray="4 3"/><polygon points="169,111 162,107 162,115" fill="#9b4019"/><g class="s2s-iso-node"><ellipse cx="215" cy="159" rx="40" ry="12" fill="rgba(58,46,38,0.10)"/><polygon points="173,91 215,113 215,153 173,131" fill="#ebe3d6" stroke="#9b4019" stroke-width="2.2" stroke-linejoin="round"/><polygon points="215,113 257,91 257,131 215,153" fill="#ddd3c4" stroke="#9b4019" stroke-width="2.2" stroke-linejoin="round"/><polygon points="215,69 257,91 215,113 173,91" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" stroke-linejoin="round"/><polygon points="215,69 257,91 215,113 173,91" fill="rgba(155,64,25,0.12)"/><rect x="179" y="43" width="72" height="18" rx="4" fill="#9b4019"/><text x="215" y="56" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fbf8f2" font-weight="500">Bottleneck</text><text x="215" y="173" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#9b4019" font-weight="600">Queue Buffer</text></g><line x1="261" y1="111" x2="319" y2="111" stroke="#211a16" stroke-width="1.6" stroke-dasharray="4 3"/><polygon points="319,111 312,107 312,115" fill="#9b4019"/><g class="s2s-iso-node"><ellipse cx="365" cy="159" rx="40" ry="12" fill="rgba(58,46,38,0.10)"/><polygon points="323,91 365,113 365,153 323,131" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="365,113 407,91 407,131 365,153" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="365,69 407,91 365,113 323,91" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><rect x="329" y="43" width="72" height="18" rx="4" fill="#3a2e26"/><text x="365" y="56" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fbf8f2" font-weight="500">Receiver</text><text x="365" y="173" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#211a16" font-weight="600">ACK Clock</text></g><line x1="411" y1="111" x2="469" y2="111" stroke="#211a16" stroke-width="1.6" stroke-dasharray="4 3"/><polygon points="469,111 462,107 462,115" fill="#9b4019"/><g class="s2s-iso-node"><ellipse cx="515" cy="159" rx="40" ry="12" fill="rgba(58,46,38,0.10)"/><polygon points="473,91 515,113 515,153 473,131" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="515,113 557,91 557,131 515,153" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="515,69 557,91 515,113 473,91" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><rect x="479" y="43" width="72" height="18" rx="4" fill="#3a2e26"/><text x="515" y="56" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fbf8f2" font-weight="500">Fair Share</text><text x="515" y="173" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#211a16" font-weight="600">BDP Match</text></g></svg></div>
+    <div><svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Queueing Latency: Deep-Buffer Bloat vs BDP-Matched Pacing" style="display:block;max-width:100%;height:auto"><rect x="2" y="2" width="416" height="181" rx="8" fill="#fbf8f2" stroke="#dccfba" stroke-width="1.2"/><text x="20" y="26" font-family="'JetBrains Mono',monospace" font-size="10.5" fill="#54493f" font-weight="600">Queueing Latency: Deep-Buffer Bloat vs BDP-Matched Pacing</text><line x1="36" y1="142" x2="392" y2="142" stroke="#211a16" stroke-width="1.5"/><line x1="36" y1="44" x2="36" y2="142" stroke="#211a16" stroke-width="1.5"/><rect x="78" y="88" width="96" height="54" rx="3" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/><text x="126" y="80" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10.5" fill="#54493f">Baseline</text><text x="126" y="162" text-anchor="middle" font-family="'Inter Tight',sans-serif" font-size="11.5" fill="#211a16">Bufferbloat Spike</text><rect x="246" y="48" width="96" height="94" rx="3" fill="#9b4019" stroke="#211a16" stroke-width="1.5"/><text x="294" y="41" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10.5" fill="#9b4019" font-weight="600">First-Principles</text><text x="294" y="162" text-anchor="middle" font-family="'Inter Tight',sans-serif" font-size="11.5" fill="#211a16" font-weight="600">AIMD / Paced</text></svg></div>
+  </div>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#54493f;margin:12px 0 0;">Sense-to-Silicon House Kit · Stanford CS144: Matching sending rate to the bottleneck bandwidth-delay product keeps queues shallow and throughput high.</p>
+</section>
+
+</main>
 
   <footer class="footer">
     <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
@@ -2333,7 +2351,7 @@ function initTcpLiveToy(rootEl) {
       <path d="${qFill}" fill="rgba(143, 125, 105, 0.16)" stroke="none" />
       <path d="${toPath(sim.traceQ)}" fill="none" stroke="#8f7d69" stroke-width="1.5" stroke-dasharray="4 3" />
       <path d="${toPath(sim.traceB)}" fill="none" stroke="#c8522a" stroke-width="2.1" />
-      <path d="${toPath(sim.traceA)}" fill="none" stroke="#456657" stroke-width="2.3" />
+      <path d="${toPath(sim.traceA)}" fill="none" stroke="#54493f" stroke-width="2.3" />
     `;
   }
 
