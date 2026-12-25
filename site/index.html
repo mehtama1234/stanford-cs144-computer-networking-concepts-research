@@ -1374,7 +1374,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
   <header class="masthead">
     <div class="masthead-top">
       <div class="wrap masthead-top-inner">
-        <span>Signal Desk Studio · First-Principles Course Edition · stanford-cs144-computer-networking-concepts-research</span>
+        <span>Stanford CS144 · Computer Networking in Plain Words</span>
         <span class="gov-seal" title="Human Meaning Review pending before external claims">
           <span class="gov-dot" aria-hidden="true"></span>
           DRAFT_ONLY · claims_allowed: false
@@ -1408,7 +1408,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
         <p class="hero-deck">
           Every protocol mechanism starts in plain everyday words, climbs five causal rungs down to
           one of six fundamental limits, names where its analogy breaks, and pins exact SHA-256
-          CS144 checkpoints, IETF RFCs, and deterministic Zero-GPU verification labs.
+          CS144 checkpoints, IETF RFCs, and checked Python simulations.
         </p>
       </div>
       <div class="stat-strip" aria-label="Repository inventory">
@@ -1418,11 +1418,11 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
         </div>
         <div class="stat-box">
           <div class="stat-num">16</div>
-          <div class="stat-label">Ledger Findings</div>
+          <div class="stat-label">Primary Findings</div>
         </div>
         <div class="stat-box">
           <div class="stat-num">8</div>
-          <div class="stat-label">Zero-GPU Labs</div>
+          <div class="stat-label">Checked Math Models</div>
         </div>
         <div class="stat-box">
           <div class="stat-num">24</div>
@@ -1556,7 +1556,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
         <div class="section-head">
           <div>
             <p class="eyebrow">SHA-256 Pinned · draft_awaiting_meaning_review · claims_allowed: false</p>
-            <h2>Evidence Findings Ledger (16 Entries)</h2>
+            <h2>Primary Source Findings</h2>
           </div>
         </div>
         <div class="filter-bar">
@@ -1618,7 +1618,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
   <footer class="footer">
     <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
       <div>
-        <strong>Signal Desk Studio</strong> · stanford-cs144-computer-networking-concepts-research · Compiled 2026-12-13 06:54 UTC
+        <strong>Stanford CS144</strong> · Computer Networking · Compiled 2026-12-13 06:54 UTC
         <div style="color:#d6cab9;margin-top:4px;">
           Governance: <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> ·
           Source course: <a href="https://cs144.github.io/" target="_blank" rel="noopener">https://cs144.github.io/</a>
@@ -1635,7 +1635,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
     <div class="modal-box">
       <div class="modal-head">
         <span class="kbd">⌘K</span>
-        <input type="text" id="searchInput" placeholder="Search 8 CS144 themes, 16 ledger findings, and 8 Zero-GPU labs..." autocomplete="off" />
+        <input type="text" id="searchInput" placeholder="Search CS144 themes, primary findings, and interactive simulations..." autocomplete="off" />
         <button type="button" class="btn" id="closeSearchBtn" style="min-height:30px;padding:4px 10px;">Esc</button>
       </div>
       <div class="modal-results" id="searchResults"></div>
@@ -1773,7 +1773,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
     if (!list.length) {
       rail.innerHTML = `<div class="callout callout-rust">
         <div class="callout-label">No themes directly tagged with this primary limit</div>
-        <p style="margin:0;font-size:14px;">Check the <strong>Evidence Ledger</strong> below or clear the limit filter to inspect all 8 CS144 themes.</p>
+        <p style="margin:0;font-size:14px;">Check the <strong>Primary Sources</strong> below or clear the limit filter to inspect all themes.</p>
       </div>`;
       return;
     }
@@ -1895,7 +1895,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
         </div>
         ${lab ? `<div class="lab-panel">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
-            <span class="badge badge-green">Zero-GPU Verification Lab · ${esc(lab.lab_id)}</span>
+            <span class="badge badge-green">Checked Math Model · ${esc(lab.topic || lab.lab_id)}</span>
             <span class="badge badge-rust">${esc(lab.fundamental_limit)}</span>
           </div>
           <h4 style="font-family:var(--font-serif);margin:8px 0 6px;">${esc(lab.topic)}</h4>
@@ -2007,7 +2007,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
         <td>${esc(p.measured_delta)}</td>
         <td>${esc(p.where_it_breaks)}</td>
       </tr>`;
-    }).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No ledger entries match this filter.</td></tr>`;
+    }).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No source entries match this filter.</td></tr>`;
   }
 
   function renderNotebookLM() {
@@ -2139,7 +2139,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
       },
     }))),
     ...DATA.ledger.map(p => ({
-      type: 'Ledger · ' + (p.lens || p.institution_type || ''),
+      type: 'Source · ' + (p.lens || p.institution_type || ''),
       title: p.title,
       snip: p.what_changed.slice(0, 110) + '…',
       hay: `${p.title} ${p.theme} ${p.what_changed} ${p.measured_delta} ${p.where_it_breaks} ${p.fundamental_limit}`.toLowerCase(),
@@ -2150,7 +2150,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
       },
     })),
     ...DATA.labs.map((l, idx) => ({
-      type: 'Zero-GPU Lab',
+      type: 'Math Simulation',
       title: l.topic,
       snip: l.takeaway.slice(0, 110) + '…',
       hay: `${l.lab_id} ${l.topic} ${l.takeaway} ${l.fundamental_limit}`.toLowerCase(),

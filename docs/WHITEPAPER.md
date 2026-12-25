@@ -48,7 +48,7 @@ Across Stanford CS144, building a working Internet stack from raw frames up to e
 
 ---
 
-## Summary Table of Verified Lab Outcomes (8/8 PASS)
+## What Each Simulation Proves Across the Network Stack
 
 | Pillar | Fundamental Limit | Key Verified Metric (`data/exports/lab-verification-results.json`) |
 | --- | --- | --- |
