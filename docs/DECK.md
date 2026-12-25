@@ -2,7 +2,7 @@
 
 `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
-**Grounded Sources:** `research/deep-surveys/01`–`08` and `data/exports/lab-verification-results.json` (8/8 labs PASS).
+**Grounded Sources:** `research/deep-surveys/01`–`08` and deterministic Python simulations across byte-stream reassembly, TCP wraparound, RTT feedback, bufferbloat, AIMD/BBR, ARP, IP/BGP, and TLS.
 
 ---
 

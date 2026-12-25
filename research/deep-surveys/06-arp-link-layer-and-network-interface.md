@@ -1,6 +1,6 @@
 # Expiring Soft-State Address Resolution Bridges Global IP Routing and Single-Hop Ethernet Frames
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 6** · **Fundamental Limit:** `information`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 6** · **Fundamental Limit:** `information`
 > `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources

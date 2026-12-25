@@ -1,6 +1,6 @@
 # Fixed-Width 32-Bit Sequence Headers Force Unwrapping Within Half a Wrap Cycle
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 2 (Wave 1)** · **Fundamental Limit:** `boundary_constraint`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 2 (Wave 1)** · **Fundamental Limit:** `boundary_constraint`
 > `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/check2.txt` (SHA-256 `2de9a21b29b903d7…`, Pages 1–7)

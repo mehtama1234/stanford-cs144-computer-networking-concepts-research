@@ -1,6 +1,6 @@
 # Internet Security Fails Where Delegated Trust Proxies Diverge From User Incentives
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 8** · **Fundamental Limit:** `incentive_or_proxy_gap`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 8** · **Fundamental Limit:** `incentive_or_proxy_gap`
 > `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources

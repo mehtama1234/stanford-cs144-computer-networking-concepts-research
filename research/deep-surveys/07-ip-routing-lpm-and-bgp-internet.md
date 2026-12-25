@@ -1,6 +1,6 @@
 # Hierarchical Prefix Matching and Commercial Path-Vector Policies Govern Global Packet Forwarding
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 7** · **Fundamental Limit:** `boundary_constraint`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 7** · **Fundamental Limit:** `boundary_constraint`
 > `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources

@@ -1,6 +1,6 @@
 # Oversized Router Buffers Convert Packet Drops Into Standing Queueing Delay Without Raising Link Rate
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 4 (Wave 1)** · **Fundamental Limit:** `waiting_or_movement`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 4 (Wave 1)** · **Fundamental Limit:** `waiting_or_movement`
 > `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/week-3-packet-switching-a.txt` (SHA-256 `b97fb8893c955338…`, Pages 1–58)

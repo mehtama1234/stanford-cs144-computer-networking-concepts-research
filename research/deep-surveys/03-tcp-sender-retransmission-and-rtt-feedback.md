@@ -1,6 +1,6 @@
 # Delayed Acknowledgments Force Retransmission Timers to Balance Stall Time Against Congestion Collapse
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 3 (Wave 1)** · **Fundamental Limit:** `feedback_or_delay`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 3 (Wave 1)** · **Fundamental Limit:** `feedback_or_delay`
 > `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/check3.txt` (SHA-256 `0378f526663139b3…`, Pages 1–9)

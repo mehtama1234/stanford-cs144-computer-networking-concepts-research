@@ -1,6 +1,6 @@
 # Decentralized Congestion Control Relies on Imperfect Loss Proxies and Voluntary Backoff
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 5** · **Fundamental Limit:** `incentive_or_proxy_gap`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 5** · **Fundamental Limit:** `incentive_or_proxy_gap`
 > `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources

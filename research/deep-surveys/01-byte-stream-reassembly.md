@@ -1,6 +1,6 @@
 # End-Host Sequence Positions Turn Unreliable Datagrams Into an Exact Bounded Byte Stream
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 1 (Wave 1)** · **Fundamental Limit:** `information`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 1 (Wave 1)** · **Fundamental Limit:** `information`
 > `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/check0.txt` (SHA-256 `cd8aaa61773771e8…`, Pages 3–6, 10–11)
