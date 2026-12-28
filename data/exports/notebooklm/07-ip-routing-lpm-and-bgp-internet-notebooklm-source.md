@@ -1,6 +1,9 @@
 # stanford-cs144-computer-networking-concepts-research — How do independent networks pick paths across the world without a central map or boss?
 
-# Deep Survey 07: IP Routing, Longest-Prefix Match, and the BGP Internet
+# Hierarchical Prefix Matching and Commercial Path-Vector Policies Govern Global Packet Forwarding
+
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 7** · **Fundamental Limit:** `boundary_constraint`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources
 - `raw-material/auto-ingested/check6.txt` (CS144 Lab Checkpoint 6: *Building an IP router*)
@@ -10,7 +13,7 @@
 
 ---
 
-## 1. Data Plane vs. Control Plane and the Router Abstraction
+## Why Must Global Routing Separate Fast Local Forwarding From Commercial Policy Exchange?
 An IP router connects multiple `NetworkInterface` ports and forwards arriving IP datagrams from an inbound interface to an outbound interface and next hop (`check6.txt`, pp. 1–2). CS144 cleanly separates:
 - **Forwarding (Data Plane, Checkpoint 6)**: Following an existing routing table for every arriving datagram.
 - **Routing (Control Plane, Lectures & Exams)**: Running distributed protocols—such as Bellman-Ford/RIP, OSPF (IGPs), or BGP—to populate the routing table (`check6.txt`, p. 1).
@@ -63,7 +66,7 @@ As `routing-intro.txt` (p. 18) puts it: *"Internet routing is only incidentally 
 
 ## 5. Fundamental Limit: Administrative & Topological Boundaries (`boundary_constraint`)
 IP routing and BGP bottom out in the **`boundary_constraint`** limit:
-- **Forwarding-table scalability boundary**: Routers cannot store a flat entry for every one of `2^32` IPv4 hosts; hierarchical CIDR prefix aggregation and Longest-Prefix Match compress global reachability into prefix rules while allowing specific subnetwork exceptions, and TTL bounds packet lifetime across loops.
+- **Forwarding-table scale-out growth boundary**: Routers cannot store a flat entry for every one of `2^32` IPv4 hosts; hierarchical CIDR prefix aggregation and Longest-Prefix Match compress global reachability into prefix rules while allowing specific subnetwork exceptions, and TTL bounds packet lifetime across loops.
 - **Administrative & economic boundary**: Because the Internet is partitioned across thousands of self-interested ASes with no central authority, routing cannot simply optimize global shortest paths. BGP's path-vector advertisements and import/export filters exist specifically to enforce commercial valley-free boundaries (transit vs. peering) across independent administrative domains.
 
 ---

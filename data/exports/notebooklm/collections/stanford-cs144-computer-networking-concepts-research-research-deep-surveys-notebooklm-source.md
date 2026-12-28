@@ -1,12 +1,13 @@
 # stanford-cs144-computer-networking-concepts-research — Collection: research-deep-surveys
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-21`) | Files: 8
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-28`) | Files: 8
 
 ## Source: `research/deep-surveys/01-byte-stream-reassembly.md`
 
-# Deep Survey: Byte-Stream Abstraction and Bounded Out-of-Order Reassembly
+# End-Host Sequence Positions Turn Unreliable Datagrams Into an Exact Bounded Byte Stream
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 1 (Wave 1)** · **Fundamental Limit:** `information`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 1 (Wave 1)** · **Fundamental Limit:** `information`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/check0.txt` (SHA-256 `cd8aaa61773771e8…`, Pages 3–6, 10–11)
 > - `raw-material/auto-ingested/check1.txt` (SHA-256 `25bd175ac8f5506d…`, Pages 1, 4–7)
@@ -16,7 +17,7 @@
 
 ---
 
-## 1. The Abstraction Gap: Best-Effort Datagrams vs. Reliable Byte Streams
+## Why Can End Hosts Build an Exact Ordered Byte Stream Over a Network That Drops, Reorders, and Duplicates Packets?
 
 The Internet does not natively provide reliable, ordered byte streams. As stated in `check0.txt` (Page 6) and `week-1-reliability.txt` (Page 2), the network layer only offers **"best-effort" delivery of Internet datagrams** (short packets up to roughly 1,500 bytes). Under best-effort delivery, any datagram may be:
 
@@ -62,13 +63,14 @@ Because a TCP sender slices its byte stream into segments (at most ~1,460 payloa
 - Every byte in the stream has a unique 64-bit `stream index` starting at `0`.
 - `insert(uint64_t first_index, std::string data, bool is_last_substring)` feeds an excerpt into the `Reassembler`.
 - `count_bytes_pending()` reports how many unassembled bytes are currently stored inside the `Reassembler`.
-- The `Reassembler` uses **only** the `Writer` side of the `ByteStream`; the application uses the `Reader` side (`check1.txt`, 
+- The `Reas
 
 ## Source: `research/deep-surveys/02-tcp-receiver-wraparound-and-flow-control.md`
 
-# Deep Survey: TCP Receiver, 32-Bit Sequence Wraparound, and Flow Control
+# Fixed-Width 32-Bit Sequence Headers Force Unwrapping Within Half a Wrap Cycle
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 2 (Wave 1)** · **Fundamental Limit:** `boundary_constraint`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 2 (Wave 1)** · **Fundamental Limit:** `boundary_constraint`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/check2.txt` (SHA-256 `2de9a21b29b903d7…`, Pages 1–7)
 > - `raw-material/auto-ingested/week-2-tcp.txt` (SHA-256 `b27c045555968b1e…`, Pages 7–8)
@@ -76,7 +78,7 @@ Because a TCP sender slices its byte stream into segments (at most ~1,460 payloa
 
 ---
 
-## 1. The Header Boundary Problem: Fitting Unbounded Streams into 32 Bits
+## Why Does Fitting Unbounded Byte Streams Into 32-Bit Headers Impose a Hard Distance Limit?
 
 In `check1.txt`, the `Reassembler` indexes every byte with a 64-bit unsigned integer (`uint64_t`) starting at `0`. At 100 Gbit/s, a 64-bit counter takes nearly 50 years to overflow (`check2.txt`, Page 3 footnote 1). However, TCP headers have a strict fixed-width **32-bit sequence number (`seqno`)** field (`check2.txt`, Page 3). At 100 Gbit/s, $2^{32}$ bytes (4 GiB) wraps around in **about one-third of a second** (`check2.txt`, Page 3 footnote 1).
 
@@ -121,13 +123,14 @@ If an arriving segment's true absolute sequence number differs from `checkpoint`
 The `TCPReceiver` connects the wire format (`TCPSenderMessage` / `TCPReceiverMessage`) to the `Reassembler` without duplicating state (`check2.txt`, Page 7):
 
 ### 3.1 Receiving Segments (`receive(TCPSenderMessage)`)
-- **Before `SYN` arrives:** The receiver has no `ISN` (`zero_point`), so `ackno` is `std::nullopt` and incoming data without `SYN` canno
+- **Before `SYN` arrives:** The receiver has no `ISN
 
 ## Source: `research/deep-surveys/03-tcp-sender-retransmission-and-rtt-feedback.md`
 
-# Deep Survey: TCP Sender, Retransmission Timers, Exponential Backoff, and RTT Feedback
+# Delayed Acknowledgments Force Retransmission Timers to Balance Stall Time Against Congestion Collapse
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 3 (Wave 1)** · **Fundamental Limit:** `feedback_or_delay`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 3 (Wave 1)** · **Fundamental Limit:** `feedback_or_delay`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/check3.txt` (SHA-256 `0378f526663139b3…`, Pages 1–9)
 > - `raw-material/auto-ingested/check4.txt` (SHA-256 `d9586f708aba5707…`, Pages 1–3)
@@ -136,15 +139,15 @@ The `TCPReceiver` connects the wire format (`TCPSenderMessage` / `TCPReceiverMes
 
 ---
 
-## 1. The Sender's Core Problem: Detecting Loss Across Delayed Feedback
+## Why Can a Sender Never Immediately Tell a Dropped Packet From a Delayed One?
 
 A `TCPSender` reads bytes from an outbound `ByteStream`, slices them into segments up to `TCPConfig::MAX_PAYLOAD_SIZE` (~1,460 bytes), and transmits them into an unreliable datagram network (`check3.txt`, Pages 2, 5). Because the network gives **no explicit notification** when a packet is dropped, the sender must rely entirely on delayed cumulative acknowledgments (`ackno`) and receiver window advertisements (`window_size`) returning from the peer (`week-2-tcp.txt`, Pages 3–4; `check3.txt`, Page 2).
 
 This creates an inherent **feedback-and-delay dilemma** (`check3.txt`, Page 3):
-- **Wait too short (RTO too small):** The sender falsely declares a delayed packet lost and retransmits it prematurely, wasting link capacity and worsening congestion.
-- **Wait too long (RTO too large):** A genuinely lost segment stalls the receiver's in-order `Reassembler` for the entire timeout duration, delaying byte delivery to the application.
+- **Wait too short (resend timer too small):** The sender falsely declares a delayed packet lost and retransmits it prematurely, wasting link capacity and worsening congestion.
+- **Wait too long (resend timer too large):** A genuinely lost segment stalls the receiver's in-order `Reassembler` for the entire timeout duration, delaying byte delivery to the application.
 
-Real Internet paths make this dilemma sharp: as `check4.txt` (Pages 2–3) demonstrates via hour-long ICMP ping traces (`ping -D -n -i 0.2`), real paths exhibit both **bursty packet loss** (positive loss autocorrelation at lags $k \in [-10, 10]$) and **time-correlated RTT variation** (wide gap between `MinRTT` and `MaxRTT`, visible in RTT CDFs and lag-1 scatter plots).
+Real Internet paths make this dilemma sharp: as `check4.txt` (Pages 2–3) demonstrates via hour-long ICMP ping traces (`ping -D -n -i 0.2`), real paths exhibit both **bursty packet loss** (positive loss autocorrelation at lags $k \in [-10, 10]$) and **time-correlated round-trip delay variation** (wide gap between `MinRTT` and `MaxRTT`, visible in round-trip delay CDFs and lag-1 scatter plots).
 
 ---
 
@@ -164,20 +167,20 @@ The `TCPSender` maintains an **outstanding queue** of segments that have been tr
 
 Based on simplified RFC 6298 recommendations 5.1–5.6 (`check3.txt`, Page 3 footnote 2), CS144's `TCPSender` advances time purely through `tick(ms_since_last_tick, transmit)` (never OS wall-clock calls) to remain deterministic and testable:
 
-1. **Timer start:** Whenever a segment with nonzero sequence length is sent and the retransmission timer is not running, start it to expire after the current `RTO` milliseconds.
+1. **Timer start:** Whenever a segment with nonzero sequence length is sent and the retransmission timer is not running, start it to expire after the current `resend timer` milliseconds.
 2. **Timer stop:** When all outstanding segments are acknowledged (`sequence_numbers_in_flight() == 0`), stop the timer.
-3. **Timer expiration (`elapsed >= RTO`):**
+3. **Timer expiration (`elapsed >= resend timer`):**
    - Retransmit the **earliest** (lowest sequence number) outstanding segment.
    - **If `window_size > 0`:**
      - Increment `consecutive_retransmissions`.
-     - **Double `RTO`** (`RTO *= 2`, so after $k$ consecutive timeouts $\text{RTO}_k = 2^k \cdot \text{initial\_RTO}$). This **exponential backoff** prevents the sender from flooding a congested or broken path (`check3.txt`, Page 4).
-   - **If `window_size == 0`:** Do **not** double `RTO` and do **not** increment `consecutive_retransmissions` (the receiver is simply full, not experiencing network 
+     - **Double `resend timer`** (`resend timer *= 2`, so after $k$ consecutive timeouts $\text{resend timer}_k = 2^k \cdot \text{initial\_RTO}$). This **exponential backoff** prevents the sender from flooding a congested or broken path (`check3.txt`, Pag
 
 ## Source: `research/deep-surveys/04-packet-switching-buffers-and-queueing.md`
 
-# Deep Survey: Packet Switching, Router Buffers, Queueing Delay, and Scheduling
+# Oversized Router Buffers Convert Packet Drops Into Standing Queueing Delay Without Raising Link Rate
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 4 (Wave 1)** · **Fundamental Limit:** `waiting_or_movement`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 4 (Wave 1)** · **Fundamental Limit:** `waiting_or_movement`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/week-3-packet-switching-a.txt` (SHA-256 `b97fb8893c955338…`, Pages 1–58)
 > - `raw-material/auto-ingested/21fa-midterm-ans.txt` (SHA-256 `726683283316e318…`, Pages 9–15)
@@ -185,9 +188,9 @@ Based on simplified RFC 6298 recommendations 5.1–5.6 (`check3.txt`, Page 3 foo
 
 ---
 
-## 1. End-to-End Delay Decomposition (`week-3-packet-switching-a.txt`, Pages 3–8)
+## Why Does Making a Drop-Tail Router Buffer Deeper Inflate Latency Without Increasing Throughput?
 
-In a store-and-forward packet-switched network, a packet of length $p$ bits crossing links $i = 1, \dots, H$ (each with length $l_i$, propagation speed $c_i$, link rate $r_i$, and queueing delay $Q_i(t)$ at switch $i$) experiences total one-way end-to-end delay (`week-3-packet-switching-a.txt`, Page 8; `21fa-midterm-ans.txt`, Pages 12–13):
+In a store-and-forward packet-switched network, a packet of length $p$ bits crossing links $i = 1, \dots, H$ (each with length $l_i$, propagation speed $c_i$, link rate $r_i$, and queueing delay $Q_i(t)$ at switch $i$) experiences total one-way sender-to-receiver delay (`week-3-packet-switching-a.txt`, Page 8; `21fa-midterm-ans.txt`, Pages 12–13):
 
 $$t = \sum_{i} \left(\frac{p}{r_i} + \frac{l_i}{c_i} + Q_i(t)\right)$$
 
@@ -214,18 +217,21 @@ From `week-3-packet-switching-a.txt` (Page 13):
 
 ---
 
-## 3. Buffer Sizing, Bandwidth-Delay Product (BDP), and Bufferbloat
+## 3. Buffer Sizing, Bandwidth-Delay Product (pipe-full size), and Bufferbloat
 
 A router buffer absorbs transient bursts so the bottleneck link stays busy, but **oversizing a FIFO drop-tail buffer creates standing queueing delay ("bufferbloat")** without increasing throughput.
 
-### 3.1 The 1-BDP Rule for a Single AIMD Flow (`21fa-midterm-ans.txt`, Pages 14–15; `sp23-midterm-ans.txt`, Page 5)
+### 3.1 The 1-pipe-full size Rule for a Single AIMD Flow (`21fa-midterm-ans.txt`, Pages 14–15; `sp23-midterm-ans.txt`, Page 5)
 Consider a single TCP AIMD sender (halving its window on loss: $W_{\min} = W_{\max}/2$) over a bottleneck link of rate $r_2$ and minimum round-trip time $\text{MinRTT}$:
-- The **Bandwidth-Delay Product** is $\text{BDP} = r_2 \times \text{MinRTT}$ (e.g., $1\,\text{Mbit/s} \times 300\,\text{ms} = 300\,\text{kbit}$ in `sp23-midterm-ans.txt`, Page 5 Q3(a)).
-- To keep the bottleneck link 100% utilized immediately after a multiplicative halving, we need $W_{\min} = \text{BDP}$ and therefore $W_{\max} = 2\,\text{BDP}$ (`sp23-midterm-ans.txt`, Page 5 Q3(b)–(c); `21fa-midterm-ans.txt`, Page 15 Q7(g)–(i)).
+- The **Bandwidth-Delay Product** is $\text{pipe-full size} = r_2 \times \text{MinRTT}$ (e.g., $1\,\text{Mbit/s} \times 300\,\text{ms} = 300\,\text{kbit}$ in `sp23-midterm-ans.txt`, Page 5 Q3(a)).
+- To keep the bottleneck link 100% utilized immediately after a multiplicative halving, we need $W_{\min} =
 
 ## Source: `research/deep-surveys/05-congestion-control-aimd-bbr-and-fairness.md`
 
-# Deep Survey 05: Congestion Control, AIMD, Rate/Delay Probing, and Fairness
+# Decentralized Congestion Control Relies on Imperfect Loss Proxies and Voluntary Backoff
+
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 5** · **Fundamental Limit:** `incentive_or_proxy_gap`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources
 - `raw-material/auto-ingested/week-4-why-congestion-control.txt` (CS144 Week 4: *Why congestion control?*)
@@ -236,7 +242,7 @@ Consider a single TCP AIMD sender (halving its window on loss: $W_{\min} = W_{\m
 
 ---
 
-## 1. The Core Problem: Flow Control Is Not Congestion Control
+## Why Is Receiver Flow Control Not Enough to Prevent Network Collapse?
 TCP provides a flow-controlled, reliable, bidirectional byte stream (`week-4-why-congestion-control.txt`, p. 2). Flow control only protects the **receiver's buffer** via the receiver-advertised window, which caps the number of outstanding (sent, not yet acknowledged or judged lost) bytes (`week-4-why-congestion-control.txt`, p. 8).
 
 If the receiver advertises a very large window, a sender can inject segments faster than an intermediate bottleneck router can drain them. From the sender's perspective, packets in flight sit in one of three places (`week-4-why-congestion-control.txt`, p. 4; `week-4-what-congestion-control.txt`, p. 3):
@@ -255,15 +261,15 @@ To protect the network, TCP adds a second window maintained by the sender: the *
 
 Using a window rather than an open-loop sending rate gives TCP **self-clocking**: a new byte can be sent only when a previous byte is acknowledged (or judged lost). Even a 1% error in an open-loop sending rate causes unbounded queue growth or underutilization, whereas a window naturally paces transmissions to the bottleneck's ACK return rate (`week-4-what-congestion-control.txt`, p. 5).
 
-The ideal number of outstanding bytes is the **Bandwidth-Delay Product (BDP)** (`week-4-what-congestion-control.txt`, pp. 6–7):
+The ideal number of outstanding bytes is the **Bandwidth-Delay Product (pipe-full size)** (`week-4-what-congestion-control.txt`, pp. 6–7):
 - Example from CS144: `(5 Mbit/s) × (100 ms) = 62.5 kilobytes`.
-- At `cwnd = BDP`, a single flow keeps the bottleneck link 100% busy with **zero bytes queued** in the router.
-- With `N` flows sharing a bottleneck, each flow's ideal window is `BDP / N`.
-- The "no loss" window is anything strictly less than `BDP + max_queue_size`.
+- At `cwnd = pipe-full size`, a single flow keeps the bottleneck link 100% busy with **zero bytes queued** in the router.
+- With `N` flows sharing a bottleneck, each flow's ideal window is `pipe-full size / N`.
+- The "no loss" window is anything strictly less than `pipe-full size + max_queue_size`.
 
 However, an end-host TCP sender is **not omniscient** at runtime (`week-4-what-congestion-control.txt`, p. 8; `week-4-how-congestion-control.txt`, p. 4). It does not know:
 1. The bottleneck link rate.
-2. The minimum RTT without queueing.
+2. The minimum round-trip delay without queueing.
 3. The number of other flows currently contending for the same bottleneck.
 
 ---
@@ -275,13 +281,14 @@ CS144 compares concrete allocations on a two-link topology where Flow `A` crosse
 
 | Objective | `week-4` Example (links 20 & 10) `(A, B, C) -> Total` | `sp23-final` Q8 (links 6 & 6) `(A, B, C)` | Principle |
 | :--- | :--- | :--- | :--- |
-| **Max Utilization** | `(20, 10, 0) -> 30` | `(6, 6, 0)` | Maximize total throughput; starves multi-hop flow `C`. |
-| **Max-Min Fair** | `(15, 5, 5) -> 25` | `(3, 3, 3)` | Make the worst-off flow as good as possible. |
-| **Proportionally Fair** | `(16, 6, 4) -> 26` | `(4, 4, 2)` | Maximize sum o
+| **Max Utilization** | `
 
 ## Source: `research/deep-surveys/06-arp-link-layer-and-network-interface.md`
 
-# Deep Survey 06: ARP, the Link Layer, and the Network Interface
+# Expiring Soft-State Address Resolution Bridges Global IP Routing and Single-Hop Ethernet Frames
+
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 6** · **Fundamental Limit:** `information`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources
 - `raw-material/auto-ingested/check5.txt` (CS144 Lab Checkpoint 5: *Down the stack — the network interface*)
@@ -290,14 +297,14 @@ CS144 compares concrete allocations on a two-link topology where Flow `A` crosse
 
 ---
 
-## 1. Bridging Two Addressing Worlds
+## Why Must a Host Broadcast Locally Before Any Internet Packet Can Leave the Wire?
 An Internet host or router operates across two distinct addressing layers (`check5.txt`, pp. 1–3):
-- **Internet layer (IP)**: Global 32-bit IPv4 datagrams that travel end-to-end across multiple hops around the world.
+- **Internet layer (IP)**: Global 32-bit IPv4 datagrams that travel sender-to-receiver across multiple hops around the world.
 - **Link layer (Ethernet)**: Local Ethernet frames that travel exactly **one hop** over a physical or virtual link (such as `eth0`, `eth1`, `wlan0`, or a Linux TAP device).
 
 CS144 contrasts three encapsulation boundaries (`check5.txt`, pp. 1–3):
-1. **TCP-in-UDP-in-IP** (`UDPSocket`): The OS kernel writes UDP, IP, and Ethernet headers and enforces port/address isolation between applications.
-2. **TCP-in-IP** (Linux `TUN` device): The application constructs full IP datagrams; the kernel resolves next-hop Ethernet addresses and sends Ethernet frames.
+1. **TCP-in-UDP-in-IP** (`UDPSocket`): The operating system core writes UDP, IP, and Ethernet headers and enforces port/address isolation between applications.
+2. **TCP-in-IP** (Linux `TUN` device): The application constructs full IP datagrams; the operating system core resolves next-hop Ethernet addresses and sends Ethernet frames.
 3. **TCP-in-IP-in-Ethernet** (Linux `TAP` device): The application itself implements the **NetworkInterface**, translating outbound IP datagrams into raw Ethernet frames and parsing inbound Ethernet frames back into IP datagrams.
 
 Crucially, the exact same `NetworkInterface` abstraction sits at the bottom of a host's TCP/IP stack (underneath `TCPConnection`) AND inside every port of an IP router (`check5.txt`, Figure 1, p. 2).
@@ -324,14 +331,14 @@ The three methods of `NetworkInterface` specify the exact state machine (`check5
    - **Rate-limit throttling**: If an ARP request for `next_hop` was already sent within the last 5 seconds, do **not** send a duplicate request—simply queue the datagram and wait for the reply.
    - **Pending queue expiration**: Per `check5.txt` Q&A (p. 5), the interface should not hold queued datagrams beyond the 5-second ARP retry window if no reply ever arrives.
 
-2. **`recv_frame(const EthernetFrame &frame)`**:
-   - **Destination filtering**: Ignore any frame whose destination Ethernet address is neither our own `ethernet_address_` nor the Ethernet broadcast address.
-   - **IPv4 payload (`TYPE_IPv4`)**: Parse as `InternetDatagram`; if valid, push onto `datagrams_received_`.
-   - **ARP payload (`T
+2. **`recv_frame(const EthernetFrame &fram
 
 ## Source: `research/deep-surveys/07-ip-routing-lpm-and-bgp-internet.md`
 
-# Deep Survey 07: IP Routing, Longest-Prefix Match, and the BGP Internet
+# Hierarchical Prefix Matching and Commercial Path-Vector Policies Govern Global Packet Forwarding
+
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 7** · **Fundamental Limit:** `boundary_constraint`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources
 - `raw-material/auto-ingested/check6.txt` (CS144 Lab Checkpoint 6: *Building an IP router*)
@@ -341,7 +348,7 @@ The three methods of `NetworkInterface` specify the exact state machine (`check5
 
 ---
 
-## 1. Data Plane vs. Control Plane and the Router Abstraction
+## Why Must Global Routing Separate Fast Local Forwarding From Commercial Policy Exchange?
 An IP router connects multiple `NetworkInterface` ports and forwards arriving IP datagrams from an inbound interface to an outbound interface and next hop (`check6.txt`, pp. 1–2). CS144 cleanly separates:
 - **Forwarding (Data Plane, Checkpoint 6)**: Following an existing routing table for every arriving datagram.
 - **Routing (Control Plane, Lectures & Exams)**: Running distributed protocols—such as Bellman-Ford/RIP, OSPF (IGPs), or BGP—to populate the routing table (`check6.txt`, p. 1).
@@ -370,12 +377,14 @@ However, naive distance-vector routing suffers from the **count-to-infinity** pa
 
 ---
 
-## 4. Inter-Domain Routing: Autonomous Systems, Economics, and BGP
-At global scale, the Internet is not a single hierarchy; it is a loosely coordinated federation of thousands of independently managed **Autonomous Systems (ASes)**, each identified by a unique ASN (originally 16-bit, now 3
+## 4. Inter-Domain Routing: Autonomous Syste
 
 ## Source: `research/deep-surveys/08-internet-security-tls-and-trust-boundaries.md`
 
-# Deep Survey 08: Internet Security, TLS, and Trust Boundaries
+# Internet Security Fails Where Delegated Trust Proxies Diverge From User Incentives
+
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 8** · **Fundamental Limit:** `incentive_or_proxy_gap`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources
 - `raw-material/auto-ingested/winstein-bad-attitude-guide-8april2016.txt` (Keith Winstein: *The Bad-Attitude Guide to Computer Security*)
@@ -385,7 +394,7 @@ At global scale, the Internet is not a single hierarchy; it is a loosely coordin
 
 ---
 
-## 1. Accidental Errors vs. Malicious Adversaries: Checksums vs. MAC/AEAD
+## Why Do Unkeyed Checksums, Browser Trust Roots, and Unauthenticated Routes Break Under Active Attack?
 Standard Internet headers (IP, UDP, TCP) include checksums, but checksums provide **zero protection against an active attacker** (`sp23-final-ans.txt`, Q2, p. 3). An adversary on the network path can alter the payload and recompute a matching checksum (or craft modifications that leave the checksum unchanged).
 
 To preserve integrity against intentional tampering, protocols use a **Message Authentication Code (MAC)** or an **Authenticated Encryption with Associated Data (AEAD)** cipher—such as AES-OCB in Mosh (`winstein-bad-attitude-guide-8april2016.txt`, p. 6)—which relies on a **shared secret session key** known only to the sender and receiver (`sp23-final-ans.txt`, Q2, p. 3). Without that secret key, an on-path attacker cannot forge a valid authentication tag for a modified payload.
@@ -408,5 +417,4 @@ TLS runs on top of TCP to establish an encrypted, integrity-protected byte strea
 Keith Winstein's *Bad-Attitude Guide to Computer Security* (`winstein-bad-attitude-guide-8april2016.txt`) exposes how real-world security fails not merely from missing math, but from **protocol bloat, weak trust proxies, and misaligned vendor incentives**:
 
 - **Committee Complexity & Logic Bugs Over Memory Safety** (pp. 6–20): During Mosh's lifetime, TLS and SSH suffered major vulnerabilities (`goto fail`, `GnuTLS verify`, `Heartbleed`, `Lucky Thirteen`, `BEAST`, `CRIME`, `POODLE`, `FREAK`, `Logjam`, RC4 attacks, plus SSH auth/trust bugs). Only a small minority (`Heartbleed`, 2 SSH bugs) would have been prevented by memory safety; most were protocol and verification logic flaws caused by feature bloat. Mosh's minimal UDP + AES-OCB design omitted TLS, cipher negotiation, public-key crypto, replay caches, and root privileges.
-- **HTTPS's Weak Promise & Browser Incentive Gaps** (pp. 23–29): HTTPS promises only that *one of ~173 root CAs* once attested to domain control, and provides no post-download proof of file authorship. Worse, when sites attempt **certificate pinning** (HSTS or hardcoded browser pins), browsers still allow locally installed "private" root CAs (used by corporate virus-scanning middleboxes) to MITM sessions without a persistent warning—because a browser that breaks corporate firewalls risks losing market share.
-- **Unconfirmed Forward Secrecy** (pp. 36–38): Forward secrecy requires a ratchet at time `t` and a key-deletion event at time `u`, after which key compromise cannot dec
+- **HTTPS's Weak Promise & Browser Incentive Gaps** (pp. 23–29): HTTPS promises only that *one of ~173 root CAs* once attested to domain control, and provides no post-download proof of file authorship. Worse, when sites attempt **certificate pinning** (HSTS or hardcoded browser pins), browsers still allow locally installed "private" root CAs (used by corporate virus-scanning middleboxes) to MITM sessions without a persistent warning—b

@@ -1,6 +1,9 @@
 # stanford-cs144-computer-networking-concepts-research — Why can a locked web connection still be fooled when we trust the wrong middleman?
 
-# Deep Survey 08: Internet Security, TLS, and Trust Boundaries
+# Internet Security Fails Where Delegated Trust Proxies Diverge From User Incentives
+
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 8** · **Fundamental Limit:** `incentive_or_proxy_gap`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
 ## Provenance & Verified Local Sources
 - `raw-material/auto-ingested/winstein-bad-attitude-guide-8april2016.txt` (Keith Winstein: *The Bad-Attitude Guide to Computer Security*)
@@ -10,7 +13,7 @@
 
 ---
 
-## 1. Accidental Errors vs. Malicious Adversaries: Checksums vs. MAC/AEAD
+## Why Do Unkeyed Checksums, Browser Trust Roots, and Unauthenticated Routes Break Under Active Attack?
 Standard Internet headers (IP, UDP, TCP) include checksums, but checksums provide **zero protection against an active attacker** (`sp23-final-ans.txt`, Q2, p. 3). An adversary on the network path can alter the payload and recompute a matching checksum (or craft modifications that leave the checksum unchanged).
 
 To preserve integrity against intentional tampering, protocols use a **Message Authentication Code (MAC)** or an **Authenticated Encryption with Associated Data (AEAD)** cipher—such as AES-OCB in Mosh (`winstein-bad-attitude-guide-8april2016.txt`, p. 6)—which relies on a **shared secret session key** known only to the sender and receiver (`sp23-final-ans.txt`, Q2, p. 3). Without that secret key, an on-path attacker cannot forge a valid authentication tag for a modified payload.
@@ -36,7 +39,7 @@ Keith Winstein's *Bad-Attitude Guide to Computer Security* (`winstein-bad-attitu
 - **HTTPS's Weak Promise & Browser Incentive Gaps** (pp. 23–29): HTTPS promises only that *one of ~173 root CAs* once attested to domain control, and provides no post-download proof of file authorship. Worse, when sites attempt **certificate pinning** (HSTS or hardcoded browser pins), browsers still allow locally installed "private" root CAs (used by corporate virus-scanning middleboxes) to MITM sessions without a persistent warning—because a browser that breaks corporate firewalls risks losing market share.
 - **Unconfirmed Forward Secrecy** (pp. 36–38): Forward secrecy requires a ratchet at time `t` and a key-deletion event at time `u`, after which key compromise cannot decode pre-`t` ciphertext. Yet clients have no authenticated way to verify that `u` actually occurred on the server.
 - **Password Hashing & Delegation** (pp. 32–33): Collecting user passwords creates unnecessary server-side breach liability; delegating authentication (public-key auth or OpenID Connect) avoids ever handling user passwords.
-- **End-to-End Encryption vs. Unpatched Endpoints** (pp. 41–44): When cheap \$10 IoT devices communicate end-to-end with manufacturers without patches, opaque encryption prevents the device's owner from auditing or firewalling their own network, turning every cheap endpoint into a single point of failure.
+- **Sender-to-Receiver Encryption vs. Unpatched Endpoints** (pp. 41–44): When cheap \$10 IoT devices communicate sender-to-receiver with manufacturers without patches, opaque encryption prevents the device's owner from auditing or firewalling their own network, turning every cheap endpoint into a single point of failure.
 - **Unconsented Auto-Updates** (pp. 62–64): Retaining silent auto-update power makes the software vendor itself part of the user's attack surface ("we might become bad").
 
 ---

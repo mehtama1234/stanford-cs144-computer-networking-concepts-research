@@ -1,8 +1,9 @@
 # stanford-cs144-computer-networking-concepts-research — Why does adding a bigger waiting room make everyone wait longer without speeding up the checkout?
 
-# Deep Survey: Packet Switching, Router Buffers, Queueing Delay, and Scheduling
+# Oversized Router Buffers Convert Packet Drops Into Standing Queueing Delay Without Raising Link Rate
 
-> **Domain:** `stanford-cs144-computer-networking-concepts-research` · **Theme 4 (Wave 1)** · **Fundamental Limit:** `waiting_or_movement`
+> **Domain:** `Stanford CS144 · Computer Networking` · **Theme 4 (Wave 1)** · **Fundamental Limit:** `waiting_or_movement`
+> `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 > **Primary Local Sources:**
 > - `raw-material/auto-ingested/week-3-packet-switching-a.txt` (SHA-256 `b97fb8893c955338…`, Pages 1–58)
 > - `raw-material/auto-ingested/21fa-midterm-ans.txt` (SHA-256 `726683283316e318…`, Pages 9–15)
@@ -10,9 +11,9 @@
 
 ---
 
-## 1. End-to-End Delay Decomposition (`week-3-packet-switching-a.txt`, Pages 3–8)
+## Why Does Making a Drop-Tail Router Buffer Deeper Inflate Latency Without Increasing Throughput?
 
-In a store-and-forward packet-switched network, a packet of length $p$ bits crossing links $i = 1, \dots, H$ (each with length $l_i$, propagation speed $c_i$, link rate $r_i$, and queueing delay $Q_i(t)$ at switch $i$) experiences total one-way end-to-end delay (`week-3-packet-switching-a.txt`, Page 8; `21fa-midterm-ans.txt`, Pages 12–13):
+In a store-and-forward packet-switched network, a packet of length $p$ bits crossing links $i = 1, \dots, H$ (each with length $l_i$, propagation speed $c_i$, link rate $r_i$, and queueing delay $Q_i(t)$ at switch $i$) experiences total one-way sender-to-receiver delay (`week-3-packet-switching-a.txt`, Page 8; `21fa-midterm-ans.txt`, Pages 12–13):
 
 $$t = \sum_{i} \left(\frac{p}{r_i} + \frac{l_i}{c_i} + Q_i(t)\right)$$
 
@@ -39,15 +40,15 @@ From `week-3-packet-switching-a.txt` (Page 13):
 
 ---
 
-## 3. Buffer Sizing, Bandwidth-Delay Product (BDP), and Bufferbloat
+## 3. Buffer Sizing, Bandwidth-Delay Product (pipe-full size), and Bufferbloat
 
 A router buffer absorbs transient bursts so the bottleneck link stays busy, but **oversizing a FIFO drop-tail buffer creates standing queueing delay ("bufferbloat")** without increasing throughput.
 
-### 3.1 The 1-BDP Rule for a Single AIMD Flow (`21fa-midterm-ans.txt`, Pages 14–15; `sp23-midterm-ans.txt`, Page 5)
+### 3.1 The 1-pipe-full size Rule for a Single AIMD Flow (`21fa-midterm-ans.txt`, Pages 14–15; `sp23-midterm-ans.txt`, Page 5)
 Consider a single TCP AIMD sender (halving its window on loss: $W_{\min} = W_{\max}/2$) over a bottleneck link of rate $r_2$ and minimum round-trip time $\text{MinRTT}$:
-- The **Bandwidth-Delay Product** is $\text{BDP} = r_2 \times \text{MinRTT}$ (e.g., $1\,\text{Mbit/s} \times 300\,\text{ms} = 300\,\text{kbit}$ in `sp23-midterm-ans.txt`, Page 5 Q3(a)).
-- To keep the bottleneck link 100% utilized immediately after a multiplicative halving, we need $W_{\min} = \text{BDP}$ and therefore $W_{\max} = 2\,\text{BDP}$ (`sp23-midterm-ans.txt`, Page 5 Q3(b)–(c); `21fa-midterm-ans.txt`, Page 15 Q7(g)–(i)).
-- Thus, the **optimal router buffer size** for a single AIMD flow is exactly **$B = 1\,\text{BDP}$**:
+- The **Bandwidth-Delay Product** is $\text{pipe-full size} = r_2 \times \text{MinRTT}$ (e.g., $1\,\text{Mbit/s} \times 300\,\text{ms} = 300\,\text{kbit}$ in `sp23-midterm-ans.txt`, Page 5 Q3(a)).
+- To keep the bottleneck link 100% utilized immediately after a multiplicative halving, we need $W_{\min} = \text{pipe-full size}$ and therefore $W_{\max} = 2\,\text{pipe-full size}$ (`sp23-midterm-ans.txt`, Page 5 Q3(b)–(c); `21fa-midterm-ans.txt`, Page 15 Q7(g)–(i)).
+- Thus, the **optimal router buffer size** for a single AIMD flow is exactly **$B = 1\,\text{pipe-full size}$**:
   - If $B < 1\,\text{BDP}$, the queue empties after halving and the link goes underutilized.
   - If $B \gg 1\,\text{BDP}$ (deep drop-tail buffer), loss-based TCP fills the entire oversized buffer before seeing a drop, inflating queueing delay up to $B/r_2$ while throughput remains capped at $r_2$.
 
@@ -66,8 +67,8 @@ Every packet must physically move across links ($l_i / c_i$), serialize onto fin
 ---
 
 ## 5. Evidence Boundaries & Scope Limits
-- `week-3-packet-switching-a.txt` (Page 57) explicitly notes that while most routers implement WFQ, **public Internet paths do not provide end-to-end deterministic delay guarantees** because doing so requires coordinating every router along the path; in practice, over-provisioning, priorities, and congestion control/AQM are used instead.
-- The 1-BDP buffer rule in `21fa-midterm-ans.txt` and `sp23-midterm-ans.txt` is derived for a single synchronized AIMD flow; multiplexed independent flows can achieve high utilization with smaller buffers (e.g., $O(\text{BDP}/\sqrt{N})$ in later networking theory, outside the midterm problem's single-flow model).
+- `week-3-packet-switching-a.txt` (Page 57) explicitly notes that while most routers implement WFQ, **public Internet paths do not provide sender-to-receiver deterministic delay guarantees** because doing so requires coordinating every router along the path; in practice, over-provisioning, priorities, and congestion control/AQM are used instead.
+- The 1-pipe-full size buffer rule in `21fa-midterm-ans.txt` and `sp23-midterm-ans.txt` is derived for a single synchronized AIMD flow; multiplexed independent flows can achieve high utilization with smaller buffers (e.g., $O(\text{pipe-full size}/\sqrt{N})$ in later networking theory, outside the midterm problem's single-flow model).
 
 ---
 

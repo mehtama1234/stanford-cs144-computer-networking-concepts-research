@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-21T08:11:53+00:00",
+  "generated_at": "2026-12-28T08:11:26+00:00",
   "domain_id": "stanford-cs144-computer-networking-concepts-research",
   "source_type": "course",
   "drive_subfolder": "stanford-cs144-computer-networking-concepts-research",
   "files_scanned": 45,
   "new_files": 0,
-  "changed_files": 0,
-  "unchanged_files": 45,
+  "changed_files": 8,
+  "unchanged_files": 37,
   "existing_mml_packets": 8,
   "cluster_count": 3,
   "wave_size": 4,
@@ -14,13 +14,38 @@
     {
       "wave": 1,
       "clusters": [
-        "raw-material",
         "research-deep-surveys",
+        "raw-material",
         "analysis"
       ]
     }
   ],
   "clusters": [
+    {
+      "cluster": "research-deep-surveys",
+      "file_count": 8,
+      "new_or_changed": 8,
+      "total_kb": 63.2,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "research/deep-surveys/01-byte-stream-reassembly.md",
+        "research/deep-surveys/02-tcp-receiver-wraparound-and-flow-control.md",
+        "research/deep-surveys/03-tcp-sender-retransmission-and-rtt-feedback.md",
+        "research/deep-surveys/04-packet-switching-buffers-and-queueing.md",
+        "research/deep-surveys/05-congestion-control-aimd-bbr-and-fairness.md"
+      ],
+      "all_files": [
+        "research/deep-surveys/01-byte-stream-reassembly.md",
+        "research/deep-surveys/02-tcp-receiver-wraparound-and-flow-control.md",
+        "research/deep-surveys/03-tcp-sender-retransmission-and-rtt-feedback.md",
+        "research/deep-surveys/04-packet-switching-buffers-and-queueing.md",
+        "research/deep-surveys/05-congestion-control-aimd-bbr-and-fairness.md",
+        "research/deep-surveys/06-arp-link-layer-and-network-interface.md",
+        "research/deep-surveys/07-ip-routing-lpm-and-bgp-internet.md",
+        "research/deep-surveys/08-internet-security-tls-and-trust-boundaries.md"
+      ]
+    },
     {
       "cluster": "raw-material",
       "file_count": 35,
@@ -71,31 +96,6 @@
         "raw-material/frontier-sources/ietf-rfc9330-l4s-architecture.md",
         "raw-material/frontier-sources/meta-sigcomm24-roce-ai-training.md",
         "raw-material/frontier-sources/uec-ultra-ethernet-spec-1-1.md"
-      ]
-    },
-    {
-      "cluster": "research-deep-surveys",
-      "file_count": 8,
-      "new_or_changed": 0,
-      "total_kb": 61.3,
-      "has_mml_packet": false,
-      "needs_action": true,
-      "sample_files": [
-        "research/deep-surveys/01-byte-stream-reassembly.md",
-        "research/deep-surveys/02-tcp-receiver-wraparound-and-flow-control.md",
-        "research/deep-surveys/03-tcp-sender-retransmission-and-rtt-feedback.md",
-        "research/deep-surveys/04-packet-switching-buffers-and-queueing.md",
-        "research/deep-surveys/05-congestion-control-aimd-bbr-and-fairness.md"
-      ],
-      "all_files": [
-        "research/deep-surveys/01-byte-stream-reassembly.md",
-        "research/deep-surveys/02-tcp-receiver-wraparound-and-flow-control.md",
-        "research/deep-surveys/03-tcp-sender-retransmission-and-rtt-feedback.md",
-        "research/deep-surveys/04-packet-switching-buffers-and-queueing.md",
-        "research/deep-surveys/05-congestion-control-aimd-bbr-and-fairness.md",
-        "research/deep-surveys/06-arp-link-layer-and-network-interface.md",
-        "research/deep-surveys/07-ip-routing-lpm-and-bgp-internet.md",
-        "research/deep-surveys/08-internet-security-tls-and-trust-boundaries.md"
       ]
     },
     {
